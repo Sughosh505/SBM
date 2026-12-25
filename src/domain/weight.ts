@@ -1,0 +1,54 @@
+import { diffDays, type Day } from './day';
+import type { Weight } from './types';
+
+export const WEIGHT_RANGE = { min: 30, max: 200, step: 0.1 } as const;
+/** A weigh-in is due this many days after the last one. */
+export const WEIGH_EVERY = 7;
+
+export const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+export const latestWeight = (weights: readonly Weight[]): Weight | null =>
+  weights.reduce<Weight | null>((a, b) => (!a || b.day > a.day ? b : a), null);
+
+export function weighInDue(weights: readonly Weight[], today: Day): boolean {
+  const last = latestWeight(weights);
+  return !last || diffDays(last.day, today) >= WEIGH_EVERY;
+}
+
+export const bmi = (kg: number, heightCm: number | null): number | null =>
+  heightCm ? round1(kg / (heightCm / 100) ** 2) : null;
+
+export interface Milestone {
+  /** Where this stretch began: the start, or the milestone before. */
+  from: number;
+  to: number;
+  /** 0 to 1 between the two. */
+  progress: number;
+  isGoal: boolean;
+}
+
+/**
+ * The next stop on the way to the goal weight: every 5% of the starting weight, or the goal
+ * itself when that is nearer. Works for losing and gaining. Null with no goal, or once it is met.
+ */
+export function nextMilestone(
+  start: number,
+  current: number,
+  goal: number | null,
+): Milestone | null {
+  if (goal === null || goal === start) return null;
+  const sign = goal < start ? -1 : 1;
+  const total = Math.abs(goal - start);
+  const done = (current - start) * sign;
+  if (done >= total) return null;
+  const size = start * 0.05;
+  const passed = Math.max(0, Math.floor(done / size + 1e-9));
+  const isGoal = (passed + 1) * size >= total;
+  const reach = isGoal ? total : (passed + 1) * size;
+  return {
+    from: round1(start + sign * passed * size),
+    to: round1(start + sign * reach),
+    progress: Math.min(1, Math.max(0, (done - passed * size) / (reach - passed * size))),
+    isGoal,
+  };
+}

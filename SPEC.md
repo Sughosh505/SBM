@@ -1,0 +1,180 @@
+# SBM: specification
+
+SBM is a private Android app for two people. Each evening it asks a short set of fixed questions
+about sleep, steps, exercise and food, compares the answers with goals that were set in advance,
+and shows how the week is going. There is no calorie counting. Food is counted in servings.
+
+Status of each part: [`docs/RULES.md`](docs/RULES.md). Decisions here are final for version 1
+unless marked **open**.
+
+## 1. Shape of the product
+
+| Part | Choice | Why |
+|---|---|---|
+| Phone app | Android APK, installed directly | Only an installed app can read steps and sleep from Health Connect, and reminders fire from the phone itself |
+| Screens | React and TypeScript, bundled in the APK | Opens instantly and offline |
+| Updates | The APK fetches new screens from Vercel and uses them at the next start | A small fix never means reinstalling |
+| Data and sign-in | Supabase (Postgres, Auth, one Edge Function) | Row level security keeps each person's data their own |
+
+The web build on Vercel exists to host updates. It also works in a browser, without steps, sleep
+or reminders.
+
+## 2. The day
+
+- The check-in for a day opens at 18:00 that day and closes at 18:00 the next day. So exactly one
+  check-in is open at any time: today's from 18:00, yesterday's before that.
+- Answers can be changed until the check-in closes. After that the day is read only.
+- A day that closed without a check-in is shown as missed. Days before the person joined are not.
+- "Last night's sleep" on day D is the sleep that ended on day D.
+- A week runs Monday to Sunday.
+- All days are the phone's own calendar days.
+
+## 3. The check-in
+
+One question per screen, in this order. Steps 4 and 5 appear only after "Yes" in step 3.
+
+| # | Question | Answer | Default goal |
+|---|---|---|---|
+| 1 | How long did you sleep last night? | 0 to 14 h, steps of 15 min | 8 h |
+| 2 | How many steps did you walk today? | 0 to 40,000, steps of 50 | 12,000 |
+| 3 | Did you exercise today? | Yes, Rest day, No | 4 days a week |
+| 4 | What kind of exercise? | Strength, Cardio, Both | |
+| 5 | How hard was it? | Light, Moderate, Hard | |
+| 6 | How long did you feel hungry today? | Not at all, 1 to 2 hours, 3 to 4 hours, Most of the day | |
+| 7 | How many protein servings? | 0 to 8, steps of 0.5 | 3.5 |
+| 8 | How many fiber servings? | 0 to 8, steps of 0.5 | 3 |
+| 9 | How many starch servings? | 0 to 8, steps of 0.5 | 3.5 |
+| 10 | How many fun food servings? | 0 to 8, steps of 0.5 | 1 |
+| 11 | How many milk or curd servings? | 0 to 8, steps of 0.5 | 1 |
+| 12 | How much water did you drink? | 0 to 6 litres, steps of 0.25 | 2 |
+
+- Steps and sleep are filled in when the watch has sent them, and can be changed by hand.
+- Food questions link to the matching page of the food guide.
+- A half-finished check-in is kept on the phone and picked up again.
+- If there is no internet the check-in is kept on the phone and sent later.
+
+## 4. Scoring
+
+Every answer about food gets one of three levels.
+
+| Answer | On target | Close | Off target |
+|---|---|---|---|
+| Hunger | 1 to 4 hours | Not at all | Most of the day |
+| Protein | goal to goal + 1.5 | up to 1 below, or more than 1.5 above | more than 1 below |
+| Fiber | goal or more | up to 1 below | more than 1 below |
+| Starch | goal - 0.5 to goal | goal - 1.5 to goal + 1 | anything else |
+| Fun foods | goal or less | up to 0.5 above | more than 0.5 above |
+| Milk or curd | goal or less | up to 0.5 above | more than 0.5 above |
+| Water | goal or more | up to 0.5 litre below | more than 0.5 litre below |
+
+**Food points**, out of 100:
+
+| | Protein | Fiber | Starch | Hunger | Fun foods | Milk | Water |
+|---|---|---|---|---|---|---|---|
+| On target | 20 | 20 | 15 | 15 | 10 | 10 | 10 |
+| Close | 12 | 12 | 9 | 9 | 6 | 6 | 6 |
+
+The default food goal is 62 points a day.
+
+**Stars**, up to four a day:
+
+- Sleep: within one hour of the goal, or more.
+- Steps: at least 95% of the goal, so nobody loses a star over 50 steps.
+- Exercise: done, or a rest day the week has room for (7 minus the weekly goal).
+- Food: the points goal is reached.
+
+**Day score**, out of 100: the average of sleep (share of goal), steps (share of goal), exercise
+(done or a planned rest day is 100) and food points.
+
+The goals in force are stored with each check-in, so changing a goal never rewrites the past.
+
+## 5. Screens
+
+**Home.** Greeting, total stars, weigh-in card when the last one is 7 or more days old, the week
+with arrows to earlier weeks, each day's status (tap for that day's answers), the four daily
+goals, weekly effort for sleep, steps, exercise and food, the check-in button with when it closes
+or opens, and update weight.
+
+**Food guide.** Fiber, protein, starch, milk or curd, fun foods, water, other drinks, and a sample
+day that adds up exactly to the default goals.
+
+**Stats.** *Effort*: week picker, day score, and one chart for every check-in question with its
+goal band, average and stars, plus an 8 week view of weekly averages. *Progress*: weight from
+start to next milestone, BMI, weight chart, badges.
+
+**Profile.** Name, height, goals, reminders, watch connection, help, sign out, app version.
+
+**Design.** Graphite (`design/canvas-5.png`), chosen by the owner on 26 December 2026: near black
+background, quiet dark tiles, one typeface (Geist), and one colour for each of the four pillars.
+Every tile on Home is a small live chart. Each person sees only their own results.
+
+| Pillar | Colour |
+|---|---|
+| Steps, and every main action | Mint |
+| Sleep | Blue |
+| Exercise | Pink |
+| Food | Yellow |
+
+## 6. Weight
+
+- 30 to 200 kg, steps of 0.1. One entry a day; a second one that day replaces the first.
+- The next milestone is the next 5% of the starting weight on the way to the goal weight, or the
+  goal itself if that is nearer. With no goal weight there is no milestone.
+- BMI is shown as a number only, and only when height is known.
+
+## 7. Badges
+
+First check-in, 7 days in a row, 30 days in a row, Perfect day (four stars), Full plate (100 food
+points), Well rested (sleep star on 5 days of a week), Week of walking (weekly step goal reached),
+100 stars.
+
+## 8. Reminders
+
+Scheduled on the phone, so they work offline. Tapping one opens the right screen.
+
+| Reminder | Default | On by default |
+|---|---|---|
+| Today's check-in | 20:30 every day | Yes |
+| Last call for yesterday's check-in | 16:00, only if it is still open | Yes |
+| Weekly weigh-in | Sunday 07:30 | Yes |
+| Evening walk | 18:00 | No |
+| Drink water | 11:00, 14:00 and 17:00 | No |
+| Bedtime | 22:00 | No |
+
+A check-in reminder is cancelled as soon as that check-in is saved.
+
+## 9. Steps and sleep from the watch
+
+- Samsung Health and OHealth write to Android's Health Connect. SBM reads steps and sleep from
+  there, and nothing else. It never writes.
+- On every opening, and when a check-in starts, SBM reads the last 30 days and stores one row per
+  day.
+- Steps are Health Connect's own daily total, which already removes double counting.
+- Sleep for a day is every session that ended that day, overlaps merged.
+- An answer that came from the watch keeps following the watch, so steps walked after the evening
+  check-in still count. An answer typed by hand stays as typed.
+- Weekly totals and trends also use watch numbers from days without a check-in. Stars do not.
+
+## 10. Accounts
+
+- A new account needs the family code, checked by an Edge Function with a limit on wrong tries. So
+  a stranger who finds the app cannot join.
+- Email and password, then signed in for good on that phone.
+
+## 11. Data
+
+| Table | One row per | Holds |
+|---|---|---|
+| `profiles` | person | name, height, start and goal weight, reminders |
+| `targets` | person | the goals |
+| `checkins` | person and day | answers, where steps and sleep came from, goals that day |
+| `health_days` | person and day | steps and sleep read from the watch |
+| `weights` | person and day | kilograms |
+
+A person can read and write only their own rows. Scores are never stored; they are worked out from
+the answers.
+
+## 12. Later
+
+Google sign-in, a shared view for both people, reading steps while the app is closed, languages
+other than English, a library of guides and recipes.

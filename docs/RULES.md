@@ -1,0 +1,78 @@
+# Working rules and module tracker
+
+This is the document the coding agent returns to after every module. It holds the rules of the
+build and the one list of what is done. If something is not ticked here, it is not done, whatever
+a chat message or a commit title says.
+
+## The loop
+
+1. Open this file. Take the first module that is not fully ticked.
+2. Read that module's section in [`SPEC.md`](../SPEC.md). Build only what it says.
+3. Build it, with unit tests for every rule that has a number in it.
+4. Test it: `npm run check`, then the module's Playwright run against the local Supabase. Open the
+   screenshots and look at them.
+5. Tick the module below and write the evidence: test counts and what was looked at.
+6. Update `SPEC.md` if a decision changed, `CLAUDE.md` if a command or convention changed, and
+   write `docs/modules/NN-name.md`.
+7. Commit, push to `main`, then go back to step 1.
+
+## Rules
+
+**Truth**
+
+- Never tick a box from memory. Tick it from a command that ran in this session.
+- Read a file before describing it. Check a package's installed version and its own docs in
+  `node_modules` before using its API.
+- A skipped or failing test is written down as skipped or failing.
+- If the code and the spec disagree, stop and fix one of them in the same change.
+
+**Scope**
+
+- Version 1 is what `SPEC.md` lists. New ideas go under "Later" in the spec, not into the code.
+- Business rules live in `src/domain/` as pure functions with tests. Screens only show them.
+
+**Privacy and safety**
+
+- This repository is public. No names, emails, weights, screenshots of real data, family code,
+  keystore or service key, ever. Local secrets live in files that `.gitignore` covers.
+- Every table has row level security and a test that a second person cannot read or write it.
+- Test accounts exist only in the local Supabase. Never create them in the live project.
+
+**The people using it**
+
+- Two people, reading on a phone in the evening, possibly without glasses. Body text is 17 px or larger, tap
+  targets are 48 px or larger, contrast is 4.5:1 or better.
+- One question per screen. Plain words. Nothing scolds: a missed day is quiet, not red.
+- Every animation has a reduced motion version, and nothing waits for an animation to finish.
+
+**Design**
+
+- The design is Graphite, `design/canvas-5.png`. Do not drift from it.
+- Every colour, font, radius and duration comes from a token in `src/styles/tokens.css`.
+- No tracked capitals, no middle dots joining facts, no emoji as icons, no purple to blue gradient.
+
+## Tracker
+
+A module is done when all three boxes are ticked.
+
+| # | Module | Built | Tested | Pushed | Evidence |
+|---|---|---|---|---|---|
+| 0 | Foundation: tooling, docs, tokens, app shell | [ ] | [ ] | [ ] | |
+| 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
+| 2 | Database: tables, security, join function | [ ] | [ ] | [ ] | |
+| 3 | Sign-in, joining and first setup | [ ] | [ ] | [ ] | |
+| 4 | Daily check-in | [ ] | [ ] | [ ] | |
+| 5 | Home | [ ] | [ ] | [ ] | |
+| 6 | Food guide | [ ] | [ ] | [ ] | |
+| 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |
+| 8 | Profile, goals and help | [ ] | [ ] | [ ] | |
+| 9 | Reminders | [ ] | [ ] | [ ] | |
+| 10 | Steps and sleep from the watch | [ ] | [ ] | [ ] | |
+| 11 | Android app, signing and updates | [ ] | [ ] | [ ] | |
+| 12 | Live Supabase and Vercel | [ ] | [ ] | [ ] | |
+| 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
+
+## Waiting on the owner
+
+- A free Supabase slot. The free plan allows two live projects and both are in use, so module 12
+  needs one of them paused.

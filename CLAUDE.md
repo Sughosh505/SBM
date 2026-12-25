@@ -1,0 +1,48 @@
+# SBM
+
+Private Android app for two people: a daily check-in with fixed questions and goals, reminders, and
+steps and sleep read from the watch. React inside Capacitor, Supabase for data, Vercel for updates.
+
+**Start every session with [`docs/RULES.md`](docs/RULES.md).** It has the working loop, the rules and
+the module tracker. After every module go back to it, tick what was built and tested with evidence,
+then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per module are in
+`docs/modules/`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | App on http://localhost:5280 |
+| `npm run check` | Types, lint and unit tests, side by side. Must pass before every commit |
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `src/domain/` | Every business rule, as pure functions with tests next to them. No React, no network |
+| `design/` | The five canvases. Graphite, number 5, is the one in use |
+| `docs/` | Rules and tracker, one note per module, phone setup |
+
+## Conventions
+
+- A day is a `YYYY-MM-DD` string in the phone's own time (`src/domain/day.ts`). Never use
+  `toISOString()` on "now" to get a day.
+- Goals are copied into each check-in. Score a day with its own copy, never with today's goals.
+- Scores, stars and streaks are never stored. `buildHistory()` works them out from the rows.
+- `src/domain/testing.ts` has `perfect(day, change)` for tests.
+- Interface text uses plain words and sentence case. It says "fiber" and "litres".
+- Commits go straight to `main`, one module at a time, and only when `npm run check` passes.
+
+## Never in this repository
+
+It is public. No real names, emails, weights or health data, no family code, no keys, no keystore.
+`.gitignore` covers `.env*`, `private/`, `*.jks` and `*.apk`.
+
+## Design skills
+
+Hallmark and ui-ux-pro-max are used for all interface work. They are installed locally in
+`.claude/skills/` and not committed. Before finishing a screen run:
+
+```
+node .claude/skills/hallmark/scripts/sloplint.mjs <files> --scope app
+```

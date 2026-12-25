@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.DS_Store
+.vscode/*
+# tests
+test-results/
+playwright-report/
+e2e/.auth/
+e2e/shots/
+coverage/
+# supabase
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+android/**/capacitor.config.json
+android/**/capacitor.plugins.json
+*.jks
+*.keystore
+*.apk
+*.aab
+.idea/
+# private notes and keys, never public
+private/
+# design skills, installed locally (see CLAUDE.md)
+.claude/skills/
+.claude/settings.local.json
+.hallmark/
