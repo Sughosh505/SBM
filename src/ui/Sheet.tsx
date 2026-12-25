@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent } from 'motion/r
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useBack } from '@/app/back';
 import { IconButton } from './Button';
+import { MOVE } from './springs';
 
 interface Props {
   open: boolean;
@@ -77,8 +78,8 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', stiffness: 380, damping: 40 }}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col rounded-t-sheet bg-tile"
+        transition={MOVE}
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col rounded-t-sheet bg-tile after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-tile"
       >
         <header onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} className="shrink-0 cursor-grab px-5 pt-3">
           <span aria-hidden className="mx-auto block h-1.25 w-10 rounded-full bg-edge" />

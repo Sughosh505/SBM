@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { Mark } from '@/ui/Mark';
+import { MOVE } from '@/ui/springs';
 
 export function AuthFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -10,7 +11,7 @@ export function AuthFrame({ title, children }: { title: string; children: ReactN
         className="flex flex-1 flex-col"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 34 }}
+        transition={MOVE}
       >
         <h1 className="mt-6 mb-6 text-3xl leading-tight font-semibold tracking-tight">{title}</h1>
         {children}

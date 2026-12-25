@@ -1,5 +1,6 @@
 import { animate, useReducedMotion } from 'motion/react';
 import { useEffect, useRef } from 'react';
+import { OUT } from './springs';
 
 /** A number that runs up to its value. Screen readers get the final one at once. */
 export function CountUp({ to, format = String, className }: { to: number; format?: (n: number) => string; className?: string }) {
@@ -15,7 +16,7 @@ export function CountUp({ to, format = String, className }: { to: number; format
       write(to);
       return;
     }
-    const run = animate(shown.current, to, { duration: 0.9, ease: [0.16, 1, 0.3, 1], onUpdate: write });
+    const run = animate(shown.current, to, { duration: 0.9, ease: OUT, onUpdate: write });
     return () => run.stop();
   }, [to, still, format]);
   return (

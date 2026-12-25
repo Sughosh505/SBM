@@ -11,6 +11,7 @@ import { success } from '@/native/haptics';
 import { Button } from '@/ui/Button';
 import { CountUp } from '@/ui/CountUp';
 import { QuestionTitle } from '@/ui/Flow';
+import { FILL, POP } from '@/ui/springs';
 import { TONE } from '@/ui/tone';
 import { Confetti } from './Confetti';
 
@@ -41,7 +42,7 @@ export function Celebration({ day, onlyHere, onDone }: { day: Day; onlyHere: boo
               className="text-3xl"
               initial={{ scale: 0, rotate: -40 }}
               animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.45 + i * 0.12 }}
+              transition={{ ...POP, delay: 0.45 + i * 0.12 }}
             >
               <StarIcon
                 weight={r.stars[k] ? 'fill' : 'regular'}
@@ -54,7 +55,7 @@ export function Celebration({ day, onlyHere, onDone }: { day: Day; onlyHere: boo
                 className={clsx('absolute inset-0 rounded-field', TONE[k].fill)}
                 initial={{ y: '100%' }}
                 animate={{ y: `${(1 - full[k]) * 100}%` }}
-                transition={{ type: 'spring', stiffness: 120, damping: 20, delay: 0.1 + i * 0.08 }}
+                transition={{ ...FILL, delay: 0.1 + i * 0.08 }}
               />
             </div>
             <span className="text-sm text-soft">{NAME[k]}</span>

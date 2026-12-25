@@ -29,7 +29,7 @@ export function BigNumber({ text, unit, edit }: Props) {
   const id = useId();
   if (!edit) {
     return (
-      <p className="flex items-baseline gap-2">
+      <p className="flex flex-wrap items-baseline gap-x-2">
         <span className={LOOK}>{text}</span>
         {unit && <span className="text-lg text-quiet">{unit}</span>}
       </p>
@@ -46,7 +46,7 @@ export function BigNumber({ text, unit, edit }: Props) {
     edit.onChange(Math.min(edit.max, Math.max(edit.min, Math.round(n * factor) / factor)));
   };
   return (
-    <p className="flex items-baseline gap-2">
+    <p className="flex flex-wrap items-baseline gap-x-2">
       {/* The hidden copy gives the field exactly the width of its number. */}
       <span className="relative min-w-[1ch]">
         <span aria-hidden className={`${LOOK} invisible whitespace-pre`}>

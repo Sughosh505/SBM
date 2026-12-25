@@ -52,7 +52,7 @@ a chat message or a commit title says.
 - The design is Graphite, `design/canvas-5.png`. Do not drift from it.
 - No colour or font is invented. Every one is a token in `src/styles/tokens.css` and a row in
   [`design.md`](design.md). A new one needs the owner's yes first.
-- Every motion is a row in [`motion.md`](motion.md), and uses one of its three springs.
+- Every motion is a row in [`motion.md`](motion.md), and uses one of its four springs.
 - No tracked capitals, no middle dots joining facts, no emoji as icons, no purple to blue gradient.
 
 ## Tracker
@@ -65,7 +65,7 @@ A module is done when all three boxes are ticked.
 | 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
 | 2 | Database: tables, security, join function | [x] | [x] | [x] | 46 tests through the real API pass. Security switched off on purpose in 9 places, all caught |
 | 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 9 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
-| 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 126 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
+| 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
 | 5 | Home | [ ] | [ ] | [ ] | |
 | 6 | Food guide | [ ] | [ ] | [ ] | |
 | 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |

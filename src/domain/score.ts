@@ -87,6 +87,10 @@ export interface DayResult {
   score: number;
 }
 
+/** The star comes a little before the goal, so nobody loses it over 50 steps. */
+export const SLEEP_SLACK = 60;
+export const STEPS_SHARE = 0.95;
+
 const share = (value: number, goal: number) => (goal > 0 ? Math.min(1, value / goal) : 1);
 
 export function scoreDay(c: CheckIn, all: readonly CheckIn[]): DayResult {
@@ -94,8 +98,8 @@ export function scoreDay(c: CheckIn, all: readonly CheckIn[]): DayResult {
   const food = foodPoints(c, t);
   const exercised = c.exercise === 'done' || (c.exercise === 'rest' && restIsPlanned(c, all));
   const stars: Record<StarKey, boolean> = {
-    sleep: c.sleepMinutes >= t.sleepMinutes - 60,
-    steps: c.steps >= t.steps * 0.95,
+    sleep: c.sleepMinutes >= t.sleepMinutes - SLEEP_SLACK,
+    steps: c.steps >= t.steps * STEPS_SHARE,
     exercise: exercised,
     food: food >= t.foodPoints,
   };

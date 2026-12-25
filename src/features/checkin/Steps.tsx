@@ -17,7 +17,9 @@ import { Stepper } from '@/ui/Stepper';
 import { TAPES } from '@/ui/tapes';
 import { Portions, Tips } from '../food/Portions';
 import { followsWatch, shownValue, watchValue, type Working } from './draft';
+import { Glass } from './Glass';
 import { choicesFor, HELP, QUESTION_TONE, SHORT } from './labels';
+import { NightSky } from './NightSky';
 
 interface AmountProps {
   q: AmountQuestion;
@@ -39,7 +41,9 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
   const fromWatch = followsWatch(working, q.id, watch);
   const seen = watchValue(q.id, watch);
   const goal = targets[q.id];
-  const { text } = verdict(q.id, value, targets);
+  const { text, hit } = verdict(q.id, value, targets);
+  const tone = QUESTION_TONE(q.id);
+  const sleep = q.id === 'sleepMinutes';
   const topic = HELP[q.id];
   const unit = UNIT[q.unit];
   const shortGoal = q.unit === 'time' ? formatMinutes(goal) : `${formatNumber(goal)}${q.unit === 'litres' ? ' L' : ''}`;
@@ -71,11 +75,14 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
           current={day}
           goal={goal}
           goalLabel={shortGoal}
-          tone={QUESTION_TONE(q.id)}
+          tone={tone}
+          reached={hit ? (tone === 'food' ? 'tick' : 'star') : null}
+          behind={sleep && <NightSky share={value / goal} />}
           summary={`${SHORT[q.id]} over the last seven days. Goal ${shortGoal}.`}
-          className="max-h-52 min-h-32 flex-1"
+          className={sleep ? 'max-h-64 min-h-48 flex-1 pt-20' : 'max-h-52 min-h-32 flex-1'}
         />
-        <div>
+        <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 flex-1">
           <BigNumber
             text={formatAmount(q, value)}
             unit={unit && value === 1 ? unit.slice(0, -1) : unit}
@@ -90,6 +97,8 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
             {text}.
           </p>
         </div>
+          {q.id === 'water' && <Glass share={value / goal} className="h-32 shrink-0" />}
+        </div>
         <Stepper
           name={SHORT[q.id]}
           value={value}
@@ -97,7 +106,7 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
           min={q.min}
           max={q.max}
           tape={TAPES[q.unit]}
-          tone={QUESTION_TONE(q.id)}
+          tone={tone}
           onChange={onChange}
         />
         {seen !== null && (

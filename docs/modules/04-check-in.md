@@ -5,6 +5,11 @@ them can be changed until the check-in closes.
 
 - **Amounts** (sleep, steps, servings, water): the last six days and today as bars, the goal as a dashed
   line, the number in large figures, and the ruler. The bar follows the finger. Tap the number to type.
+- **Reaching a goal**: the line lights up and a star pops, for sleep and steps. A single food earns no star
+  of its own, so there it is a tick. Sleep within an hour of the goal and 95% of the steps already earn the
+  day's star, and the words under the number say so.
+- **Sleep** has a moon that climbs behind the bars with every hour. **Water** has a glass that is full at
+  the goal, and sloshes.
 - **Choices** (exercise, kind, effort, hunger): large cards. The mint fill slides to the picked one.
 - **Watch numbers** are filled in and keep following the watch until the person changes them. One tap
   goes back to the watch.

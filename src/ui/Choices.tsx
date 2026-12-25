@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { tap } from '@/native/haptics';
+import { MOVE, POP, SNAP } from './springs';
 
 export interface Choice {
   value: string;
@@ -31,7 +32,7 @@ export function Choices({ name, legend, choices, value, onChange }: Props) {
             key={c.value}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 34, delay: 0.035 * i }}
+            transition={{ ...MOVE, delay: 0.035 * i }}
             whileTap={{ scale: 0.98 }}
             className="relative flex min-h-21 cursor-pointer items-center gap-5 rounded-tile bg-tile px-6 py-4 outline-offset-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-text"
           >
@@ -50,7 +51,7 @@ export function Choices({ name, legend, choices, value, onChange }: Props) {
             {on && (
               <motion.span
                 layoutId={`picked-${name}`}
-                transition={{ type: 'spring', stiffness: 480, damping: 40 }}
+                transition={SNAP}
                 className="absolute inset-0 rounded-tile bg-steps"
               />
             )}
@@ -66,7 +67,7 @@ export function Choices({ name, legend, choices, value, onChange }: Props) {
                 aria-hidden
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+                transition={POP}
                 className="relative text-2xl text-steps-ink"
               >
                 <CheckIcon weight="bold" />

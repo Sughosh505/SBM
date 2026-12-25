@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { MOVE } from './springs';
 
 const BARS = [
   { x: 27, top: 51, fill: 'var(--color-sleep)' },
@@ -23,7 +24,7 @@ export function Mark({ className }: { className?: string }) {
           style={{ originY: 1 }}
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.05 * i }}
+          transition={{ ...MOVE, delay: 0.05 * i }}
         />
       ))}
     </svg>

@@ -1,6 +1,6 @@
 import { addDays, weekOf, weekStart, type Day } from './day';
 import type { History } from './history';
-import { level, type FoodKey, type Level } from './score';
+import { level, SLEEP_SLACK, STEPS_SHARE, type FoodKey, type Level } from './score';
 import type { Hunger, Intensity, Targets } from './types';
 
 /** Everything with its own trend: the two overall scores, then each check-in question. */
@@ -57,9 +57,9 @@ export function goalRange(t: Targets, id: TrendId): Goal {
     case 'score':
       return { from: 80, to: null };
     case 'sleep':
-      return { from: t.sleepMinutes - 60, to: null };
+      return { from: t.sleepMinutes - SLEEP_SLACK, to: null };
     case 'steps':
-      return { from: t.steps * 0.95, to: null };
+      return { from: t.steps * STEPS_SHARE, to: null };
     case 'exercise':
       return { from: 1, to: null };
     case 'food':

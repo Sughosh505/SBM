@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { IconButton } from './Button';
+import { OUT, SNAP } from './springs';
 
 interface Props {
   /** Counting from 0. */
@@ -38,7 +39,7 @@ export function Flow({ step, total, id, direction, onBack, onClose, footer, chil
                 className="block size-full rounded-full bg-steps"
                 initial={false}
                 animate={{ x: i <= step ? '0%' : '-101%' }}
-                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.25, ease: OUT }}
               />
             </span>
           ))}
@@ -64,7 +65,7 @@ export function Flow({ step, total, id, direction, onBack, onClose, footer, chil
             initial="enter"
             animate="rest"
             exit="leave"
-            transition={{ type: 'spring', stiffness: 420, damping: 42, opacity: { duration: 0.16 } }}
+            transition={{ ...SNAP, opacity: { duration: 0.16 } }}
             className="flex w-full flex-1 flex-col"
           >
             {children}

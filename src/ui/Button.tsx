@@ -1,6 +1,7 @@
 import { CircleNotchIcon } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Tick } from './Tick';
 
 const LOOK = {
   main: 'bg-steps text-steps-ink',
@@ -12,10 +13,12 @@ const LOOK = {
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   look?: keyof typeof LOOK;
   busy?: boolean;
+  /** Just saved: a tick draws itself. */
+  done?: boolean;
   icon?: ReactNode;
 }
 
-export function Button({ look = 'main', busy = false, icon, className, children, disabled, ...rest }: Props) {
+export function Button({ look = 'main', busy = false, done = false, icon, className, children, disabled, ...rest }: Props) {
   return (
     <button
       type="button"
@@ -29,7 +32,7 @@ export function Button({ look = 'main', busy = false, icon, className, children,
       {...rest}
     >
       {children}
-      {busy ? <CircleNotchIcon weight="bold" className="animate-spin" aria-hidden /> : icon}
+      {busy ? <CircleNotchIcon weight="bold" className="animate-spin" aria-hidden /> : done ? <Tick className="text-2xl" /> : icon}
     </button>
   );
 }
