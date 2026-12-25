@@ -62,7 +62,7 @@ export function Join() {
         <Field label="Email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" {...field('email')} />
         <Field label="Password" type="password" autoComplete="new-password" hint="At least 8 characters" maxLength={72} {...field('password')} />
         <Field label="Family code" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} {...field('code')} />
-        <p role="alert" className="min-h-[1lh] text-sm text-alert">
+        <p role="alert" className="min-h-[1lh] text-sm text-fault">
           {problems.form}
         </p>
         <div className="mt-auto flex flex-col gap-2 pt-4">

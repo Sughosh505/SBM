@@ -19,5 +19,5 @@
     "noEmit": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "e2e", "scripts", "supabase/tests", "*.config.ts"]
+  "include": ["src", "e2e", "scripts", "supabase/tests", "design/motion", "*.config.ts"]
 }

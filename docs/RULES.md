@@ -10,11 +10,12 @@ a chat message or a commit title says.
 2. Read that module's section in [`SPEC.md`](../SPEC.md). Build only what it says.
 3. Build it, with unit tests for every rule that has a number in it.
 4. Test it: `npm run check`, then the module's Playwright tests and its Playwright MCP walk
-   (`node e2e/mcp.mjs NN`) against the local Supabase. Open the screenshots and look at them.
+   (`node e2e/mcp.mjs NN`) against the test database. Open the screenshots and look at them.
 5. Tick the module below and write the evidence: test counts and what was looked at.
-6. Update `SPEC.md` if a decision changed, `CLAUDE.md` if a command or convention changed, and
-   write `docs/modules/NN-name.md`.
-7. Commit, push to `main`, then go back to step 1.
+6. Update `SPEC.md` if a decision changed, `CLAUDE.md` if a command or convention changed,
+   `docs/motion.md` if something moves, and write `docs/modules/NN-name.md`.
+7. Commit and push to `next`. GitHub runs every test again, there against the real Supabase. When
+   it is green, push the same commit to `main`, then go back to step 1.
 
 ## Rules
 
@@ -36,7 +37,8 @@ a chat message or a commit title says.
 - This repository is public. No names, emails, weights, screenshots of real data, family code,
   keystore or service key, ever. Local secrets live in files that `.gitignore` covers.
 - Every table has row level security and a test that a second person cannot read or write it.
-- Test accounts exist only in the local Supabase. Never create them in the live project.
+- Test accounts exist only in test databases. Never create them in the live project.
+- Docker stays off on the owner's computer. Tests there use the stand-in, `npm run db`.
 
 **The people using it**
 
@@ -48,7 +50,9 @@ a chat message or a commit title says.
 **Design**
 
 - The design is Graphite, `design/canvas-5.png`. Do not drift from it.
-- Every colour, font, radius and duration comes from a token in `src/styles/tokens.css`.
+- No colour or font is invented. Every one is a token in `src/styles/tokens.css` and a row in
+  [`design.md`](design.md). A new one needs the owner's yes first.
+- Every motion is a row in [`motion.md`](motion.md), and uses one of its three springs.
 - No tracked capitals, no middle dots joining facts, no emoji as icons, no purple to blue gradient.
 
 ## Tracker
@@ -61,7 +65,7 @@ A module is done when all three boxes are ticked.
 | 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
 | 2 | Database: tables, security, join function | [x] | [x] | [x] | 46 tests through the real API pass. Security switched off on purpose in 9 places, all caught |
 | 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 9 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
-| 4 | Daily check-in | [x] | [ ] | [x] | 12 browser tests and 119 unit tests passed on 26 December 2026. Still to do: MCP walk 04 stops at the protein question, because the page stays blocked while the help sheet slides away |
+| 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 126 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
 | 5 | Home | [ ] | [ ] | [ ] | |
 | 6 | Food guide | [ ] | [ ] | [ ] | |
 | 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |

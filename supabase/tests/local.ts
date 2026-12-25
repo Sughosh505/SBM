@@ -7,8 +7,27 @@ export interface Local {
   secret: string;
 }
 
-/** Reads the address and keys of the stack on this computer. Never the live project. */
+const standInUrl = () => `http://127.0.0.1:${process.env.SBM_DB_PORT ?? 55321}/stand-in`;
+const ask = (path = '', input?: string) =>
+  execFileSync('curl', ['-sS', '--fail-with-body', '-m', '10', ...(input === undefined ? [] : ['--data-binary', '@-']), standInUrl() + path], {
+    input,
+    encoding: 'utf8',
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+
+/** The stand-in from `npm run db`, or null when the real Supabase is running in Docker. */
+function standIn(): Local | null {
+  try {
+    return JSON.parse(ask());
+  } catch {
+    return null;
+  }
+}
+
+/** Reads the address and keys of the database on this computer. Never the live project. */
 export function readLocal(): Local {
+  const here = standIn();
+  if (here) return here;
   const out = execFileSync('npx', ['supabase', 'status', '-o', 'json'], {
     shell: true,
     encoding: 'utf8',
@@ -23,13 +42,18 @@ const quiet = { auth: { persistSession: false, autoRefreshToken: false } };
 export const client = (l: Local): SupabaseClient => createClient(l.url, l.publishable, quiet);
 export const admin = (l: Local): SupabaseClient => createClient(l.url, l.secret, quiet);
 
-/** Runs SQL as the owner, inside the local database container. */
-export const sql = (query: string): string =>
-  execFileSync(
+let direct: boolean | undefined;
+
+/** Runs SQL as the owner. */
+export function sql(query: string): string {
+  direct ??= standIn() !== null;
+  if (direct) return ask('/sql', query).trim();
+  return execFileSync(
     'docker',
     ['exec', '-i', 'supabase_db_sbm', 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1'],
     { input: query, encoding: 'utf8' },
   ).trim();
+}
 
 export const FAMILY_CODE = 'local test code';
 export const PASSWORD = 'local-only-password';

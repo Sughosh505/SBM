@@ -264,6 +264,9 @@ test('help says what one serving is, and closes in every usual way', async ({ pa
   await expect(sheet).toBeHidden();
   await help.click();
   await button(page, 'Got it').click();
+  // The page does not wait for the sheet to finish leaving.
+  await page.getByLabel('Protein, as a number').fill('2');
+  await expect(page.getByRole('slider', { name: 'Protein' })).toHaveValue('2');
   await expect(sheet).toBeHidden();
   await asks(page, 'How many protein servings today?');
 });

@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 
 @layer base {
   html {
@@ -54,9 +55,12 @@
   }
 }
 
+/* A number read as data: Geist Mono, every digit equally wide. */
 @utility figure {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
+  word-spacing: -0.3em;
 }
 
 /* Anything that can be pressed gives a little under the finger. */

@@ -50,7 +50,7 @@ export function DayBars({ bars, current, goal, goalLabel, tone, summary, classNa
         <span className="w-14 shrink-0" />
         <motion.div className="pointer-events-none absolute inset-0" initial={false} animate={{ y: down(goal) }} transition={spring}>
           <span className="absolute top-0 right-14 left-0 border-t-[1.5px] border-dashed border-soft" />
-          <span className="absolute top-0 right-0 -translate-y-1/2 text-sm text-soft">{goalLabel}</span>
+          <span className="absolute top-0 right-0 -translate-y-1/2 font-mono text-sm tracking-tight text-soft">{goalLabel}</span>
         </motion.div>
       </div>
       <div aria-hidden className="mr-14 flex justify-between border-t border-line pt-1.5">

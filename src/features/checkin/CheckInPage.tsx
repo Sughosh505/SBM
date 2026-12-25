@@ -161,7 +161,7 @@ export function CheckInPage() {
         footer={
           <>
             {problem && (
-              <p role="alert" className="text-alert">
+              <p role="alert" className="text-fault">
                 That could not be saved. Try again in a minute.
               </p>
             )}

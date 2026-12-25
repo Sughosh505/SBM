@@ -4,15 +4,11 @@ The tools, the look, and the parts every screen is made of.
 
 ## The look
 
-Graphite, `design/canvas-5.png`. All of it is in `src/styles/tokens.css`: page, tile and text
-colours, one colour for each pillar, text sizes in rem (so the phone's text size setting works),
-spacing in pixels, four corner sizes and one curve. `src/styles/app.css` holds the few rules that
-are not a component: focus rings, the press feel, reduced motion.
-
-Pillar colours were checked against `#15181d` for colour blindness and contrast. Every pair stays
-apart and every colour passes 3:1. All four are lighter than the usual advice for dark charts. They
-were kept because the design was chosen with them, and no colour ever carries meaning alone: every
-tile and chart has its name next to it.
+Graphite, `design/canvas-5.png`. All of it is in `src/styles/tokens.css`: colours, fonts, text sizes
+in rem (so the phone's text size setting works), spacing in pixels, four corner sizes and one curve.
+`src/styles/app.css` holds the few rules that are not a component: focus rings, the press feel,
+figures, reduced motion. Names, jobs and contrast are in [`design.md`](../design.md), and how things
+move is in [`motion.md`](../motion.md).
 
 ## Shared parts (`src/ui`)
 
@@ -22,6 +18,10 @@ tile and chart has its name next to it.
 | `Ruler` | A tape to drag or flick. It coasts, snaps, clicks under the finger, and gives a little at both ends |
 | `Stepper` | The ruler with minus and plus. Holding a button keeps going, faster and faster |
 | `BigNumber` | The answer in large figures. Tap it to type |
+| `Choices` | Large cards to pick one of |
+| `DayBars` | Seven days as bars, with the goal as a dashed line |
+| `Sheet` | Comes up from the bottom, can be dragged away |
+| `CountUp` | A number that runs up |
 | `Button`, `Field`, `Mark` | As they sound |
 
 The ruler is drawn on a canvas, because a steps ruler has hundreds of marks. A real range input sits
@@ -41,7 +41,7 @@ inside it, so TalkBack and the keyboard work it like any slider.
 ## Tests
 
 - `npm run test:e2e` builds the app and runs the browser tests in Chrome at phone size, in India
-  time, against the local Supabase. Every screen is also checked for accessibility rules, for
+  time, against the test database. Every screen is also checked for accessibility rules, for
   anything wider than the screen, and with the largest text on a 360 px phone. A test fails when
   anything is written to the console as an error.
 - `node e2e/mcp.mjs 03` walks through a module with the Playwright MCP server. It finds things only by

@@ -164,7 +164,7 @@ export function Ruler({ name, value, valueText, min, max, tape, tone, onChange, 
         value={value}
         onChange={(e) => onChange(tidy(Number(e.target.value)))}
       />
-      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full text-sm" />
+      <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full font-mono text-sm" />
       <span aria-hidden className={clsx('absolute top-0 left-1/2 -ml-0.5 h-12 w-1 rounded-full', TONE[tone].fill)} />
     </div>
   );

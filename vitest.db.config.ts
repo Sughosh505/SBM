@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
-// Talks to the local Supabase through its real API. Start it first with `npm run db:start`.
+// Talks to whichever database runs on this computer through its real API, and starts the stand-in
+// when there is none.
 export default defineConfig({
   test: {
     include: ['supabase/tests/**/*.test.ts'],

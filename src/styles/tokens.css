@@ -1,32 +1,46 @@
-/* Every colour, size, radius and curve in the app. Screens use these names and nothing else. */
+/*
+ * The one theme file: every colour, font, text size, radius and curve in the app. Tailwind's own
+ * palette is cleared, so a value that is not here cannot be used by accident.
+ *
+ * Colours are Graphite, picked by the owner on 26 December 2026. Names, jobs and measured contrast
+ * are in docs/design.md. tokens.test.ts fails when this file and that document differ, so a new
+ * colour needs the owner's yes and a row in the document first.
+ */
 @theme {
   --color-*: initial;
-  --color-page: #0b0d10;
-  --color-tile: #15181d;
-  --color-raised: #20242b;
-  --color-line: #2a2f37;
-  --color-edge: #5b6472;
-  --color-text: #f2f4f7;
-  --color-soft: #c3cad4;
-  --color-quiet: #98a1ae;
-  --color-alert: #ffb199;
 
-  /* One colour for each pillar: full strength, quiet, and the ink that sits on it. */
-  --color-steps: #46f0ae;
-  --color-steps-dim: #22604d;
-  --color-steps-ink: #062418;
-  --color-sleep: #69c3ff;
-  --color-sleep-dim: #2c5270;
-  --color-sleep-ink: #062031;
-  --color-exercise: #ff7f98;
-  --color-exercise-dim: #6e3a47;
-  --color-exercise-ink: #33060f;
-  --color-food: #ffc658;
-  --color-food-dim: #6b5530;
-  --color-food-ink: #2e1f00;
+  /* Grounds, darkest first. */
+  --color-page: #0b0d10; /* Graphite: behind everything */
+  --color-tile: #15181d; /* Coal: tiles, cards, fields, sheets */
+  --color-raised: #23272e; /* Iron: what sits on a tile */
+  --color-line: #2a2f37; /* Steel: hairlines and empty tracks. Decoration only */
+  --color-edge: #7d8693; /* Pewter: borders of fields, quiet icons */
 
+  /* Type, three strengths only. */
+  --color-text: #f2f4f7; /* Chalk: headings, answers, the light button */
+  --color-soft: #c3cad4; /* Silver: sentences */
+  --color-quiet: #98a1ae; /* Ash: units, dates, axis labels */
+
+  /* One colour for each pillar. For marks, never for words. */
+  --color-steps: #46f0ae; /* Mint: steps, and every main action */
+  --color-sleep: #69c3ff; /* Sky */
+  --color-exercise: #ff7f98; /* Rose */
+  --color-food: #ffc658; /* Amber */
+  --color-steps-ink: #062418; /* Pine: words and icons on Mint */
+
+  /* Something failed, and nothing else. */
+  --color-fault: #f07a7a; /* Coral */
+
+  /* Days gone by: the pillar at 60% over Coal, so nothing here is picked by hand. */
+  --color-steps-dim: color-mix(in srgb, var(--color-steps) 60%, var(--color-tile));
+  --color-sleep-dim: color-mix(in srgb, var(--color-sleep) 60%, var(--color-tile));
+  --color-exercise-dim: color-mix(in srgb, var(--color-exercise) 60%, var(--color-tile));
+  --color-food-dim: color-mix(in srgb, var(--color-food) 60%, var(--color-tile));
+
+  /* Geist for words, Geist Mono for numbers that are read as data. */
   --font-*: initial;
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   /* Sizes are in rem so the phone's own text size setting still works. Spacing stays put. */
   --text-*: initial;

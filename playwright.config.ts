@@ -15,7 +15,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5281',
-    channel: 'chrome',
+    // Cloud machines have Chrome in a place that Playwright does not look in, and say where.
+    ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : { channel: 'chrome' }),
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
@@ -28,10 +29,14 @@ export default defineConfig({
   },
   // A fresh build each run: closer to what ships than the dev server, and it loads faster. React's
   // own warnings stay on, and a test fails when one appears.
-  webServer: {
-    command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build --port 5281 --strictPort',
-    url: 'http://localhost:5281',
-    env: { NODE_ENV: 'development' },
-    reuseExistingServer: false,
-  },
+  webServer: [
+    // The stand-in, unless a database is running already. On GitHub that is the real Supabase.
+    { command: 'node --no-warnings scripts/database.mjs', port: 55321, reuseExistingServer: true },
+    {
+      command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build --port 5281 --strictPort',
+      url: 'http://localhost:5281',
+      env: { NODE_ENV: 'development' },
+      reuseExistingServer: false,
+    },
+  ],
 });

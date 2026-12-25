@@ -1,5 +1,6 @@
 import { XIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion, useDragControls } from 'motion/react';
+import { clsx } from 'clsx';
+import { AnimatePresence, motion, useDragControls, useIsPresent } from 'motion/react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useBack } from '@/app/back';
 import { IconButton } from './Button';
@@ -30,6 +31,16 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
     return () => el.close();
   }, []);
 
+  // The page works again the moment the sheet starts to leave. Until its slide is over the dialog
+  // stays on screen, but no longer as a modal one.
+  const present = useIsPresent();
+  useEffect(() => {
+    if (present) return;
+    const el = dialog.current!;
+    el.close();
+    el.setAttribute('open', '');
+  }, [present]);
+
   return (
     <dialog
       ref={dialog}
@@ -38,7 +49,10 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         e.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-text backdrop:bg-transparent"
+      className={clsx(
+        'fixed inset-0 z-50 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-text backdrop:bg-transparent',
+        !present && 'pointer-events-none',
+      )}
     >
       <motion.button
         type="button"

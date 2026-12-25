@@ -35,8 +35,13 @@ owner can set a new password from [the setup guide](../setup.md).
 
 ## Tests
 
-`npm run db:start`, then `npm run test:db`. The tests go through the real API with two people, an
-account that never joined, and a signed-out visitor.
+`npm run test:db`. The tests go through the API with two people, an account that never joined, and a
+signed-out visitor.
+
+On a computer without Docker they use a stand-in, `scripts/database.mjs`: a real Postgres inside Node
+(PGlite) with the same migrations, the same `join` function, and only the parts of Supabase's API that the
+app uses. So row security is tested for real, while sign-in is imitated. GitHub runs the same tests
+against the real Supabase, and that run is the one that counts.
 
 Protections were also switched off on purpose: row security on all five tables, reading while signed
 out, adding profiles, and calling the code check directly. The tests failed for every one of them.

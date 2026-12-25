@@ -27,7 +27,7 @@ export function Field({ label, hint, error, type = 'text', className, ...rest }:
           className={clsx(
             'h-14 w-full rounded-field border bg-tile px-4 text-base text-text outline-offset-0 placeholder:text-quiet',
             secret && 'pr-14',
-            error ? 'border-alert' : 'border-edge',
+            error ? 'border-fault' : 'border-edge',
           )}
           {...rest}
         />
@@ -43,7 +43,7 @@ export function Field({ label, hint, error, type = 'text', className, ...rest }:
           </button>
         )}
       </div>
-      <p id={`${id}-note`} className={clsx('mt-1.5 min-h-[1lh] text-sm', error ? 'text-alert' : 'text-quiet')}>
+      <p id={`${id}-note`} className={clsx('mt-1.5 min-h-[1lh] text-sm', error ? 'text-fault' : 'text-quiet')}>
         {note}
       </p>
     </div>

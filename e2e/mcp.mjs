@@ -1,5 +1,5 @@
 // Walks through a module with the Playwright MCP server, the way a person would:
-//   node e2e/mcp.mjs 03          (needs `npm run dev` and `npm run db:start`)
+//   node e2e/mcp.mjs 03          (needs `npm run dev` and a database)
 // Every step reads the page's accessibility tree, so a button that a screen reader cannot find
 // stops the walk. Pictures land in e2e/shots/mcp-*.png.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -7,15 +7,13 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const SERVER = '@playwright/mcp@0.0.88';
 const module = process.argv[2] ?? '03';
 const shots = resolve('e2e/shots');
 mkdirSync(shots, { recursive: true });
 
-const args = ['-y', SERVER, '--browser', 'chrome', '--headless', '--isolated', '--viewport-size', '390x844', '--output-dir', resolve('e2e/.results/mcp'), '--allow-unrestricted-file-access'];
-const [command, commandArgs] = process.platform === 'win32' ? ['cmd', ['/c', 'npx', ...args]] : ['npx', args];
+const args = ['e2e/mcp-server.mjs', '--headless', '--isolated', '--output-dir', resolve('e2e/.results/mcp'), '--allow-unrestricted-file-access'];
 const mcp = new Client({ name: 'sbm-walk', version: '1.0.0' });
-await mcp.connect(new StdioClientTransport({ command, args: commandArgs, stderr: 'ignore' }));
+await mcp.connect(new StdioClientTransport({ command: process.execPath, args, env: { ...process.env }, stderr: 'ignore' }));
 
 async function call(name, input = {}) {
   const r = await mcp.callTool({ name, arguments: input });
@@ -72,7 +70,7 @@ try {
   await steps(walk);
   const errors = await call('browser_console_messages', { level: 'error' });
   if (!/Errors: 0/.test(errors)) throw new Error(`Errors in the console:\n${errors}`);
-  console.log(`Module ${module}: walked through with ${SERVER}, no errors in the console.`);
+  console.log(`Module ${module}: walked through with the Playwright MCP server, no errors in the console.`);
 } catch (error) {
   failed = true;
   console.error(String(error.message ?? error));

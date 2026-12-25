@@ -1,0 +1,62 @@
+# Every test, against the real Supabase in Docker, so nobody needs Docker on their own computer.
+name: Tests
+on:
+  push:
+    branches: [main, next]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Types, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  database:
+    name: Database and joining
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run test:db
+
+  app:
+    name: The app in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run test:e2e
+      - name: Walk through every module with the Playwright MCP server
+        run: |
+          npm run dev > dev.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf http://localhost:5280 > /dev/null; do sleep 0.5; done'
+          for walk in e2e/walks/[0-9]*.mjs; do node e2e/mcp.mjs "$(basename "$walk" .mjs)"; done
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screens
+          path: |
+            e2e/shots
+            e2e/.results
+          include-hidden-files: true
+          retention-days: 7

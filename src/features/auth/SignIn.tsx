@@ -39,7 +39,7 @@ export function SignIn() {
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <Field label="Email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <p role="alert" className="min-h-[2lh] text-sm text-alert">
+        <p role="alert" className="min-h-[2lh] text-sm text-fault">
           {configured ? problem : 'This copy of SBM is not connected to its database yet.'}
         </p>
         <div className="mt-auto flex flex-col gap-2 pt-4">
