@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { Join } from '@/features/auth/Join';
 import { SignIn } from '@/features/auth/SignIn';
 import { CheckInPage } from '@/features/checkin/CheckInPage';
+import { FoodGuide } from '@/features/food/FoodGuide';
 import { Home } from '@/features/home/Home';
 import { WeighIn } from '@/features/weight/WeighIn';
 import { Welcome } from '@/features/welcome/Welcome';
@@ -21,7 +22,7 @@ const routes: RouteObject[] = [
             element: <Shell />,
             children: [
               { path: '/', element: <Home /> },
-              { path: '/food', element: <Soon title="Food guide" /> },
+              { path: '/food', element: <FoodGuide /> },
               { path: '/stats', element: <Soon title="Stats" /> },
               { path: '/profile', element: <Soon title="Profile" /> },
             ],

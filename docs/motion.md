@@ -47,7 +47,7 @@ go of it, and the water in the glass.
 | 18 | The line bends from one week into the next | Stats | planned |
 | 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | planned |
 | 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | planned |
-| 21 | A food group unfolds and the ones below make room | Food guide | planned |
+| 21 | A food group unfolds and the ones below make room | Food guide | works |
 | 22 | The switch slides and the bell swings | Reminders | planned |
 | 23 | An example of the reminder drops in | Reminders | planned |
 | 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | planned |

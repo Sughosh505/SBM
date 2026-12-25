@@ -67,7 +67,7 @@ A module is done when all three boxes are ticked.
 | 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 9 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
 | 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
 | 5 | Home | [x] | [x] | [x] | 11 browser tests pass, MCP walk 05 passes, 141 unit tests pass. The tests found taps lost behind the header and an endless loading page without internet. Both fixed. Looked at 17 screens, and at three motions frame by frame |
-| 6 | Food guide | [ ] | [ ] | [ ] | |
+| 6 | Food guide | [x] | [x] | [x] | 3 browser tests pass, MCP walk 06 passes, 141 unit tests pass. Looked at 8 screens, 2 of them with the largest text |
 | 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |
 | 8 | Profile, goals and help | [ ] | [ ] | [ ] | |
 | 9 | Reminders | [ ] | [ ] | [ ] | |

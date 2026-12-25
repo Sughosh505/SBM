@@ -60,7 +60,7 @@ export const walk = {
     throw new Error(`"${text}" never appeared:\n${await tree()}`);
   },
   shot: async (name) => {
-    await wait(450);
+    await wait(1_000);
     await call('browser_take_screenshot', { type: 'png', scale: 'device', filename: resolve(shots, `mcp-${name}.png`) });
   },
   say: (text) => console.log(`  ${text}`),
