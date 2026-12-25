@@ -1,0 +1,165 @@
+import { QuestionIcon, WatchIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { useMe } from '@/data/me';
+import { addDays, weekOf } from '@/domain/day';
+import { formatMinutes, formatNumber, HUNGER_LABEL } from '@/domain/format';
+import { guide } from '@/domain/guide';
+import { ask, formatAmount, type AmountQuestion, type ChoiceQuestion } from '@/domain/questions';
+import type { Targets } from '@/domain/types';
+import { glasses, verdict } from '@/domain/verdict';
+import { BigNumber } from '@/ui/BigNumber';
+import { Button } from '@/ui/Button';
+import { Choices } from '@/ui/Choices';
+import { DayBars } from '@/ui/DayBars';
+import { QuestionTitle } from '@/ui/Flow';
+import { Sheet } from '@/ui/Sheet';
+import { Stepper } from '@/ui/Stepper';
+import { TAPES } from '@/ui/tapes';
+import { Portions, Tips } from '../food/Portions';
+import { followsWatch, shownValue, watchValue, type Working } from './draft';
+import { choicesFor, HELP, QUESTION_TONE, SHORT } from './labels';
+
+interface AmountProps {
+  q: AmountQuestion;
+  working: Working;
+  targets: Targets;
+  now: Date;
+  onChange: (value: number) => void;
+  onFollow: () => void;
+}
+
+const UNIT = { time: undefined, steps: undefined, servings: 'servings', litres: 'litres' } as const;
+
+export function AmountStep({ q, working, targets, now, onChange, onFollow }: AmountProps) {
+  const { history } = useMe();
+  const [help, setHelp] = useState(false);
+  const { day } = working;
+  const watch = history.health.get(day);
+  const value = shownValue(working, q, targets, watch);
+  const fromWatch = followsWatch(working, q.id, watch);
+  const seen = watchValue(q.id, watch);
+  const goal = targets[q.id];
+  const { text } = verdict(q.id, value, targets);
+  const topic = HELP[q.id];
+  const unit = UNIT[q.unit];
+  const shortGoal = q.unit === 'time' ? formatMinutes(goal) : `${formatNumber(goal)}${q.unit === 'litres' ? ' L' : ''}`;
+
+  const bars = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(day, i - 6);
+    const known = history.byDay.get(d)?.[q.id] ?? watchValue(q.id, history.health.get(d));
+    return { day: d, value: d === day ? value : known };
+  });
+
+  return (
+    <>
+      <div className="flex items-start gap-2">
+        <QuestionTitle className="flex-1">{ask(q.id, day, now)}</QuestionTitle>
+        {topic && (
+          <button
+            type="button"
+            aria-label={`What counts as ${SHORT[q.id].toLowerCase()}?`}
+            onClick={() => setHelp(true)}
+            className="press mt-3 -mr-2 grid size-12 shrink-0 place-content-center rounded-full text-3xl text-soft"
+          >
+            <QuestionIcon />
+          </button>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col justify-end gap-6 pt-6">
+        <DayBars
+          bars={bars}
+          current={day}
+          goal={goal}
+          goalLabel={shortGoal}
+          tone={QUESTION_TONE(q.id)}
+          summary={`${SHORT[q.id]} over the last seven days. Goal ${shortGoal}.`}
+          className="max-h-52 min-h-32 flex-1"
+        />
+        <div>
+          <BigNumber
+            text={formatAmount(q, value)}
+            unit={unit && value === 1 ? unit.slice(0, -1) : unit}
+            edit={
+              q.unit === 'time'
+                ? undefined
+                : { value, min: q.min, max: q.max, decimals: q.unit === 'steps' ? 0 : 2, label: `${SHORT[q.id]}, as a number`, onChange }
+            }
+          />
+          <p className="mt-2 min-h-[2lh] text-soft">
+            {q.unit === 'litres' && value > 0 && `That is ${glasses(value)}. `}
+            {text}.
+          </p>
+        </div>
+        <Stepper
+          name={SHORT[q.id]}
+          value={value}
+          valueText={`${formatAmount(q, value)}${unit ? ` ${unit}` : ''}`}
+          min={q.min}
+          max={q.max}
+          tape={TAPES[q.unit]}
+          tone={QUESTION_TONE(q.id)}
+          onChange={onChange}
+        />
+        {seen !== null && (
+          <div className="-mt-3 flex min-h-12 items-center">
+            {fromWatch ? (
+              <p className="flex items-center gap-2 text-soft">
+                <WatchIcon className="text-xl" aria-hidden />
+                From your watch
+              </p>
+            ) : (
+              <button type="button" onClick={onFollow} className="press flex min-h-12 items-center gap-2 rounded-full text-soft underline decoration-edge underline-offset-4">
+                <WatchIcon className="text-xl" aria-hidden />
+                Use {formatAmount(q, seen)} from your watch
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {topic && (
+        <Sheet open={help} onClose={() => setHelp(false)} title={guide(topic).name}>
+          <Portions guide={guide(topic)} />
+          <h3 className="mt-6 mb-3 text-lg font-semibold">Good to know</h3>
+          <Tips guide={guide(topic)} />
+          <Button look="light" className="mt-6" onClick={() => setHelp(false)}>
+            Got it
+          </Button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+interface ChoiceProps {
+  q: ChoiceQuestion;
+  working: Working;
+  targets: Targets;
+  now: Date;
+  onChange: (value: string) => void;
+}
+
+export function ChoiceStep({ q, working, targets, now, onChange }: ChoiceProps) {
+  const { history } = useMe();
+  const { day, answers } = working;
+  const done = weekOf(day).filter((d) => d !== day && history.byDay.get(d)?.exercise === 'done').length;
+  const room = 7 - targets.exerciseDays;
+  const note = {
+    exercise:
+      `${done} of ${targets.exerciseDays} days done this week. ` +
+      (room > 0 ? `A rest day keeps its star up to ${room} ${room === 1 ? 'time' : 'times'} a week.` : ''),
+    exerciseType: undefined,
+    intensity: undefined,
+    hunger: `Feeling hungry for ${HUNGER_LABEL.short} or ${HUNGER_LABEL.medium} is right on target.`,
+  }[q.id];
+  const title = ask(q.id, day, now);
+  return (
+    <>
+      <QuestionTitle>{title}</QuestionTitle>
+      <div className="mt-6">
+        <Choices name={q.id} legend={title} choices={choicesFor(q.id)} value={answers[q.id] ?? undefined} onChange={onChange} />
+      </div>
+      {note && <p className="mt-5 text-soft">{note}</p>}
+    </>
+  );
+}
+

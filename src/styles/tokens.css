@@ -38,7 +38,8 @@
   --text-2xl: 1.75rem;
   --text-3xl: 2.0625rem;
   --text-4xl: 2.875rem;
-  --text-5xl: 4.5rem;
+  /* The answer itself. Never wider than "12h 45m" fits, whatever the text size. */
+  --text-5xl: min(4.5rem, 20vw);
   --spacing: 4px;
 
   --radius-*: initial;

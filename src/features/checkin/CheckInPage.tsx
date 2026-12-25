@@ -1,0 +1,195 @@
+import { ArrowRightIcon, CaretRightIcon, CheckIcon, XIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
+import { useBack } from '@/app/back';
+import { useNow } from '@/app/now';
+import { useMe } from '@/data/me';
+import { openDay } from '@/domain/day';
+import { longDate } from '@/domain/format';
+import { flow, type Draft, type QuestionId } from '@/domain/questions';
+import { Button, IconButton } from '@/ui/Button';
+import { Flow, QuestionTitle } from '@/ui/Flow';
+import { TONE } from '@/ui/tone';
+import { Celebration } from './Celebration';
+import { dropDraft, finish, followsWatch, fromCheckIn, keepDraft, loadDraft, shownValue, type Measured, type Working } from './draft';
+import { answerText, QUESTION_TONE, SHORT } from './labels';
+import { AmountStep, ChoiceStep } from './Steps';
+
+/** On a slow connection the person is not kept waiting longer than this. The answers are safe. */
+const PATIENCE = 4_000;
+const patience = () => new Promise<'offline'>((done) => setTimeout(done, PATIENCE, 'offline'));
+
+type View = 'asking' | 'review' | 'editing' | 'saved';
+
+export function CheckInPage() {
+  const me = useMe();
+  const now = useNow();
+  const navigate = useNavigate();
+  // The day stays the same while this page is open, also when the clock passes 6 pm.
+  const [day] = useState(() => openDay(now));
+  const saved = me.history.byDay.get(day);
+  const [working, setWorking] = useState<Working>(
+    () => (saved ? fromCheckIn(saved) : loadDraft(me.profile.id, day)) ?? { day, answers: {}, typed: [], at: 'sleepMinutes' },
+  );
+  const [view, setView] = useState<View>(saved ? 'review' : 'asking');
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(false);
+  const [onlyHere, setOnlyHere] = useState(false);
+
+  const targets = saved?.targets ?? me.targets;
+  const watch = me.history.health.get(day);
+  const questions = flow(working.answers);
+  const index = Math.max(0, questions.findIndex((q) => q.id === working.at));
+  const q = questions[index]!;
+
+  const leave = () => navigate('/');
+  const back = () => {
+    if (busy) return;
+    if (view === 'editing') {
+      setWorking(fromCheckIn(saved!));
+      setView('review');
+    } else if (view === 'asking' && index > 0) {
+      setDirection(-1);
+      update({ ...working, at: questions[index - 1]!.id });
+    } else leave();
+  };
+  useBack(back);
+
+  if (day < me.profile.firstDay) return <Navigate to="/" replace />;
+
+  function update(next: Working) {
+    setProblem(false);
+    setWorking(next);
+    if (!saved) keepDraft(me.profile.id, next);
+  }
+  const answer = (id: QuestionId, value: unknown) => {
+    const typed = id === 'steps' || id === 'sleepMinutes' ? [...new Set<Measured>([...working.typed, id])] : working.typed;
+    update({ ...working, answers: { ...working.answers, [id]: value }, typed });
+  };
+
+  /** The question that comes next. While editing, only one that still needs an answer. */
+  const after = (answers: Draft) => {
+    const path = flow(answers);
+    if (view !== 'editing') return path[path.findIndex((p) => p.id === q.id) + 1];
+    return path.find((p) => p.id !== q.id && (answers[p.id] ?? null) === null);
+  };
+
+  /** Moves on, and keeps the number that was on screen even when it was never touched. */
+  const next = async () => {
+    const answers = q.kind === 'amount' ? { ...working.answers, [q.id]: shownValue(working, q, targets, watch) } : working.answers;
+    const settled = { ...working, answers };
+    const following = after(answers);
+    if (following) {
+      setDirection(1);
+      update({ ...settled, at: following.id });
+      return;
+    }
+    const checkIn = finish(settled, targets, watch);
+    if (!checkIn) return;
+    setBusy(true);
+    setProblem(false);
+    try {
+      const result = await Promise.race([me.save({ kind: 'checkin', checkIn }), patience()]);
+      setOnlyHere(result === 'offline');
+      dropDraft(me.profile.id);
+      setWorking(fromCheckIn(checkIn));
+      setView(view === 'editing' ? 'review' : 'saved');
+    } catch {
+      setProblem(true);
+    }
+    setBusy(false);
+  };
+
+  if (view === 'saved') return <Celebration day={day} onlyHere={onlyHere} onDone={leave} />;
+
+  if (view === 'review' && saved) {
+    return (
+      <main className="mx-auto min-h-dvh max-w-md px-5 pt-(--edge-top) pb-(--edge-bottom)">
+        <header className="-mx-2 flex h-14 items-center justify-end">
+          <IconButton label="Close" onClick={leave}>
+            <XIcon weight="bold" />
+          </IconButton>
+        </header>
+        <QuestionTitle>Your answers</QuestionTitle>
+        <p className="mt-2 text-soft">
+          {longDate(day)}. Tap one to change it.
+        </p>
+        <ul className="mt-6 overflow-hidden rounded-tile bg-tile">
+          {questions.map((item) => (
+            <li key={item.id} className="border-line not-first:border-t">
+              <button
+                type="button"
+                onClick={() => {
+                  setDirection(1);
+                  setWorking({ ...working, at: item.id });
+                  setView('editing');
+                }}
+                className="press flex min-h-15 w-full items-center gap-3 px-5 py-3 text-left"
+              >
+                <span aria-hidden className={`h-5 w-1 shrink-0 rounded-full ${TONE[QUESTION_TONE(item.id)].fill}`} />
+                <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-soft">{SHORT[item.id]}</span>
+                  <span className="font-semibold">{answerText(item.id, saved)}</span>
+                </span>
+                <CaretRightIcon weight="bold" className="shrink-0 text-quiet" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <Button look="light" className="mt-6" onClick={leave}>
+          Done
+        </Button>
+      </main>
+    );
+  }
+
+  const value = q.kind === 'amount' ? shownValue(working, q, targets, watch) : working.answers[q.id];
+  const last = !after(working.answers);
+  const nothing = q.kind === 'amount' && value === 0 && !followsWatch(working, q.id, watch);
+  const label = last ? 'Save' : 'Next';
+
+  return (
+    <main>
+      <Flow
+        step={index}
+        total={questions.length}
+        id={q.id}
+        direction={direction}
+        onBack={back}
+        onClose={leave}
+        footer={
+          <>
+            {problem && (
+              <p role="alert" className="text-alert">
+                That could not be saved. Try again in a minute.
+              </p>
+            )}
+            <Button
+              look={last ? 'main' : 'light'}
+              busy={busy}
+              disabled={value === undefined || value === null}
+              icon={last ? <CheckIcon weight="bold" /> : <ArrowRightIcon weight="bold" />}
+              onClick={() => void next()}
+            >
+              {nothing && !last ? 'None' : label}
+            </Button>
+          </>
+        }
+      >
+        {q.kind === 'amount' ? (
+          <AmountStep
+            q={q}
+            working={working}
+            targets={targets}
+            now={now}
+            onChange={(v) => answer(q.id, v)}
+            onFollow={() => update({ ...working, typed: working.typed.filter((t) => t !== q.id) })}
+          />
+        ) : (
+          <ChoiceStep q={q} working={working} targets={targets} now={now} onChange={(v) => answer(q.id, v)} />
+        )}
+      </Flow>
+    </main>
+  );
+}

@@ -114,3 +114,13 @@ export function scoreDay(c: CheckIn, all: readonly CheckIn[]): DayResult {
     score: Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100),
   };
 }
+
+/** How full each pillar is against its own goal, from 0 to 1. */
+export function shares(c: CheckIn, r: DayResult): Record<StarKey, number> {
+  return {
+    sleep: share(c.sleepMinutes, c.targets.sleepMinutes),
+    steps: share(c.steps, c.targets.steps),
+    exercise: r.stars.exercise ? 1 : 0,
+    food: share(r.food, c.targets.foodPoints),
+  };
+}

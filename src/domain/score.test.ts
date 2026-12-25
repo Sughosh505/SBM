@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './day';
-import { foodPoints, level, maxPoints, FOOD_KEYS, scoreDay, withWatch, type FoodKey, type Level } from './score';
+import { foodPoints, level, maxPoints, FOOD_KEYS, scoreDay, shares, withWatch, type FoodKey, type Level } from './score';
 import { perfect } from './testing';
 import { DEFAULT_TARGETS as T, type CheckIn } from './types';
 
@@ -101,5 +101,13 @@ describe('watch numbers', () => {
     expect(withWatch(watch, { day: DAY, steps: null, sleepMinutes: null })).toMatchObject({ steps: 9_000, sleepMinutes: 480 });
     expect(withWatch(watch)).toBe(watch);
     expect(addDays(DAY, 0)).toBe(DAY);
+  });
+});
+
+describe('shares', () => {
+  it('fill up at the goal and stop there', () => {
+    const c = perfect('2026-12-25', { sleepMinutes: 240, steps: 30_000, exercise: 'missed' });
+    const r = scoreDay(c, [c]);
+    expect(shares(c, r)).toEqual({ sleep: 0.5, steps: 1, exercise: 0, food: 1 });
   });
 });

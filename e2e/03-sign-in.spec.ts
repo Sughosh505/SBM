@@ -164,11 +164,17 @@ test('the ruler follows a finger, a flick, the keys and the buttons', async ({ p
   await page.mouse.up();
   await expect(slider).toHaveValue('170');
 
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 90, y, { steps: 3 });
-  await page.mouse.up();
-  await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(160);
+  // The drag alone gives 7 or 8 cm. More than that is the throw. A busy computer can lift the finger
+  // too late for a throw, so it may try again.
+  await expect(async () => {
+    const before = Number(await slider.inputValue());
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 90, y, { steps: 3 });
+    await page.mouse.up();
+    await page.waitForTimeout(1_000);
+    expect(before - Number(await slider.inputValue())).toBeGreaterThan(10);
+  }).toPass({ timeout: 10_000 });
   await page.waitForTimeout(900);
 
   await page.getByLabel('Height in cm').fill('150');

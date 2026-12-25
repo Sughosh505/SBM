@@ -199,7 +199,10 @@ function drawTape(el: HTMLCanvasElement, at: number, tape: Tape, lo: number, hi:
     ctx.beginPath();
     ctx.roundRect(x - 1, 46 - length, 2, length, 1);
     ctx.fill();
-    if (labelled) ctx.fillText(tape.label(tidy(i * tape.step)), x, 70);
+    if (!labelled) continue;
+    const text = tape.label(tidy(i * tape.step));
+    // A label that would be cut off at the edge is left out.
+    if (away + ctx.measureText(text).width / 2 <= middle) ctx.fillText(text, x, 70);
   }
   ctx.globalAlpha = 1;
 }

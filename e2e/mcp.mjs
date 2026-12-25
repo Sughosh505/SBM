@@ -44,6 +44,13 @@ export const walk = {
   open: (path) => call('browser_navigate', { url: `http://localhost:5280${path}` }),
   click: async (role, name) => call('browser_click', { element: name, target: await find(role, name) }),
   type: async (name, text, role = 'textbox') => call('browser_type', { element: name, target: await find(role, name), text }),
+  /** Freezes the page's clock at the last time it was this hour, since check-ins open at 6 pm. */
+  clock: async (hour) => {
+    const t = new Date();
+    t.setHours(hour, 0, 0, 0);
+    if (t > new Date()) t.setDate(t.getDate() - 1);
+    await call('browser_run_code_unsafe', { code: `async (page) => { await page.clock.setFixedTime(new Date(${t.getTime()})); }` });
+  },
   press: (key) => call('browser_press_key', { key }),
   see: async (text) => {
     for (let i = 0; i < 24; i++) {

@@ -11,7 +11,7 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? 2 : 8,
   timeout: 40_000,
-  expect: { timeout: 8_000 },
+  expect: { timeout: 6_000 },
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:5281',
@@ -23,8 +23,8 @@ export default defineConfig({
     colorScheme: 'dark',
     locale: 'en-IN',
     timezoneId: 'Asia/Kolkata',
-    actionTimeout: 8_000,
-    trace: 'retain-on-failure',
+    actionTimeout: 5_000,
+    screenshot: 'only-on-failure',
   },
   // A fresh build each run: closer to what ships than the dev server, and it loads faster. React's
   // own warnings stay on, and a test fails when one appears.
