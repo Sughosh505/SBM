@@ -90,7 +90,83 @@
   }
 }
 
+/*
+ * "Start check-in" grows into the first question, and the check-in shrinks back into the button. Both
+ * are called check-in; src/app/grow.ts says which way it goes. Taps still reach the page meanwhile.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(check-in) {
+  animation-duration: var(--grow-time);
+  animation-timing-function: var(--grow-curve);
+}
+::view-transition-image-pair(check-in) {
+  overflow: clip;
+  animation: grow var(--grow-time) var(--grow-curve) both;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+::view-transition-old(check-in) {
+  animation: grow-gone 90ms linear both;
+}
+::view-transition-new(check-in) {
+  animation: grow-seen 160ms linear 130ms both;
+}
+:root[data-grow='in']::view-transition-new(root),
+:root[data-grow='out']::view-transition-old(root) {
+  opacity: 0;
+}
+:root[data-grow='out']::view-transition-image-pair(check-in) {
+  animation-name: shrink;
+}
+@keyframes grow {
+  0% {
+    background: var(--grow-from);
+    border-radius: 29px;
+  }
+  55%,
+  100% {
+    background: var(--color-page);
+  }
+  100% {
+    border-radius: 0;
+  }
+}
+@keyframes shrink {
+  0% {
+    background: var(--color-page);
+    border-radius: 0;
+  }
+  60%,
+  100% {
+    background: var(--grow-from);
+  }
+  100% {
+    border-radius: 29px;
+  }
+}
+@keyframes grow-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes grow-seen {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {

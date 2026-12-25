@@ -3,8 +3,11 @@ import { Join } from '@/features/auth/Join';
 import { SignIn } from '@/features/auth/SignIn';
 import { CheckInPage } from '@/features/checkin/CheckInPage';
 import { Home } from '@/features/home/Home';
+import { WeighIn } from '@/features/weight/WeighIn';
 import { Welcome } from '@/features/welcome/Welcome';
 import { Ready, SignedIn } from './Gate';
+import { Shell } from './Shell';
+import { Soon } from './Soon';
 
 const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignIn /> },
@@ -14,8 +17,17 @@ const routes: RouteObject[] = [
     children: [
       { path: '/welcome', element: <Welcome /> },
       { element: <Ready />, children: [
-          { path: '/', element: <Home /> },
+          {
+            element: <Shell />,
+            children: [
+              { path: '/', element: <Home /> },
+              { path: '/food', element: <Soon title="Food guide" /> },
+              { path: '/stats', element: <Soon title="Stats" /> },
+              { path: '/profile', element: <Soon title="Profile" /> },
+            ],
+          },
           { path: '/check-in', element: <CheckInPage /> },
+          { path: '/weigh-in', element: <WeighIn /> },
         ],
       },
     ],

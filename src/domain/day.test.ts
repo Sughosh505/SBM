@@ -88,10 +88,10 @@ describe('words', () => {
     expect(formatMinutes(45)).toBe('45m');
     expect(formatMinutes(0)).toBe('0m');
     expect(formatMinutes(424.6)).toBe('7h 5m');
-    expect(formatTime('20:30')).toBe('8:30 pm');
-    expect(formatTime('00:05')).toBe('12:05 am');
-    expect(formatTime('12:00')).toBe('12 pm');
-    expect(formatTime('07:30')).toBe('7:30 am');
+    expect(formatTime('20:30')).toBe('8:30\u00a0pm');
+    expect(formatTime('00:05')).toBe('12:05\u00a0am');
+    expect(formatTime('12:00')).toBe('12\u00a0pm');
+    expect(formatTime('07:30')).toBe('7:30\u00a0am');
   });
 
   it('greets by the clock', () => {

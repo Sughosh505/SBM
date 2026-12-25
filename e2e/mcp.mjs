@@ -26,9 +26,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Finds the element with this role and name in the page's tree, waiting for it if needed. */
 async function find(role, name, tries = 24) {
-  const exact = `${role} "${name}"`;
+  const exact = name instanceof RegExp ? name : `${role} "${name}"`;
+  const fits = (l) => (name instanceof RegExp ? name.test(l) : l.includes(exact));
   for (let i = 0; i < tries; i++) {
-    const line = (await tree()).split('\n').find((l) => l.includes(exact) && l.includes('[ref='));
+    const line = (await tree()).split('\n').find((l) => fits(l) && l.includes('[ref='));
     if (line) return line.match(/\[ref=([^\]]+)\]/)[1];
     await wait(250);
   }
@@ -38,9 +39,10 @@ async function find(role, name, tries = 24) {
 export const walk = {
   call,
   tree,
+  find,
   wait,
   open: (path) => call('browser_navigate', { url: `http://localhost:5280${path}` }),
-  click: async (role, name) => call('browser_click', { element: name, target: await find(role, name) }),
+  click: async (role, name) => call('browser_click', { element: String(name), target: await find(role, name) }),
   type: async (name, text, role = 'textbox') => call('browser_type', { element: name, target: await find(role, name), text }),
   /** Freezes the page's clock at the last time it was this hour, since check-ins open at 6 pm. */
   clock: async (hour) => {

@@ -42,6 +42,8 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
   `toISOString()` on "now" to get a day.
 - Goals are copied into each check-in. Score a day with its own copy, never with today's goals.
 - Scores, stars and streaks are never stored. `buildHistory()` works them out from the rows.
+- A number that changes is a `Roll`, a save is a `SaveButton` with `useSaver()`. Springs come from
+  `src/ui/springs.ts`.
 - `src/domain/testing.ts` has `perfect(day, change)` for tests.
 - Screens change data only through `useMe().save()`, which keeps it safe without internet.
 - A new table needs row security, explicit grants and privacy tests in the same commit.

@@ -96,6 +96,8 @@ export interface Me extends Snapshot {
   /** Changes still on this phone only. */
   waiting: number;
   save: (change: Change) => Promise<SendResult>;
+  /** Sends what is waiting and loads everything again. False when that did not work. */
+  refresh: () => Promise<boolean>;
   /** Clears everything kept on this phone, before signing out. */
   forget: () => void;
 }
@@ -132,6 +134,9 @@ export function MeProvider({ person, children, loading, failed, stranger }: Prop
     initialData: () => readCache(id),
     initialDataUpdatedAt: 0,
     staleTime: 30_000,
+    // Without internet it fails at once and says so, where the default would wait in silence.
+    networkMode: 'always',
+    retry: (failures) => navigator.onLine && failures < 2,
   });
 
   useEffect(() => {
@@ -169,6 +174,11 @@ export function MeProvider({ person, children, loading, failed, stranger }: Prop
     [client, outbox, queryKey, refetch],
   );
 
+  const refresh = useCallback(async () => {
+    await outbox.flush().catch(() => {});
+    return !(await refetch()).isError;
+  }, [outbox, refetch]);
+
   const forget = useCallback(() => {
     outbox.clear();
     localStorage.removeItem(cacheKey(id));
@@ -188,10 +198,11 @@ export function MeProvider({ person, children, loading, failed, stranger }: Prop
             }),
             waiting,
             save,
+            refresh,
             forget,
           }
         : null,
-    [data, waiting, save, forget],
+    [data, waiting, save, refresh, forget],
   );
 
   if (me) return <Context value={me}>{children}</Context>;

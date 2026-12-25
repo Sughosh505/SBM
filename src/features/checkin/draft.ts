@@ -26,6 +26,8 @@ export function loadDraft(id: string, day: Day): Working | null {
   localStorage.removeItem(key(id));
   return null;
 }
+/** Is there one for this day? Only looks. */
+export const hasDraft = (id: string, day: Day): boolean => localStorage.getItem(key(id))?.includes(`"day":"${day}"`) ?? false;
 export const keepDraft = (id: string, w: Working) => localStorage.setItem(key(id), JSON.stringify(w));
 export const dropDraft = (id: string) => localStorage.removeItem(key(id));
 

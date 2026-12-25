@@ -1,15 +1,127 @@
-import { Link } from 'react-router';
+import { ArrowRightIcon, CaretRightIcon, CheckIcon, CloudSlashIcon, ScalesIcon } from '@phosphor-icons/react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { grow, GROWS } from '@/app/grow';
+import { useNow } from '@/app/now';
 import { useMe } from '@/data/me';
+import { toDay, type Day } from '@/domain/day';
+import { dayDate, daysAgo, formatKg, greeting } from '@/domain/format';
+import { totalStars } from '@/domain/history';
+import { checkInCard } from '@/domain/home';
+import { latestWeight, weighInDue } from '@/domain/weight';
+import { hasDraft } from '@/features/checkin/draft';
+import { Button } from '@/ui/Button';
+import { Pull } from '@/ui/Pull';
+import { DayPanel } from './DayPanel';
+import { StarCounter, type Landing } from './StarCounter';
+import { Rise, Tiles } from './Tiles';
+import { useFirstLook, useOpening, Waking } from './waking';
+import { Week } from './Week';
 
-/** Filled in by module 5. */
 export function Home() {
-  const { profile } = useMe();
+  return <Today key={useOpening()} />;
+}
+
+function Today() {
+  const { profile, history, weights, waiting, refresh } = useMe();
+  const now = useNow();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Stars that were just earned. Read once, then dropped, so a reload does not fly them again.
+  const [landing] = useState<Landing[]>(() => location.state?.stars ?? []);
+  const first = useFirstLook() && !landing.length;
+  useEffect(() => {
+    if (location.state) navigate('.', { replace: true, preventScrollReset: true });
+  }, [location.state, navigate]);
+
+  const [opened, setOpened] = useState<Day | null>(null);
+  const [stale, setStale] = useState(false);
+  const stars = useMemo(() => totalStars(history), [history]);
+  const due = weighInDue(weights, toDay(now));
+  const checkIn = (from: 'steps' | 'tile') => navigate('/check-in', grow('in', from));
+
   return (
-    <main className="px-5 pt-(--edge-top)">
-      <h1 className="pt-6 text-2xl font-semibold">Hello {profile.name}</h1>
-      <Link to="/check-in" className="mt-6 inline-block py-3 underline">
-        Start check-in
-      </Link>
-    </main>
+    <Waking value={first}>
+      <Pull onPull={async () => setStale(!(await refresh()))}>
+        <main className="mx-auto max-w-md px-5 pt-(--edge-top)">
+          <header className="pt-1">
+            <div className="flex items-center gap-2.5">
+              <p className="flex-1 text-quiet">{dayDate(toDay(now))}</p>
+              <StarCounter total={stars} landing={landing} />
+              <Link to="/profile" aria-label="Your profile" className="press -mr-1 grid size-12 shrink-0 place-content-center">
+                <span aria-hidden className="grid size-11 place-content-center rounded-full bg-raised text-lg font-semibold">
+                  {[...profile.name][0]?.toUpperCase()}
+                </span>
+              </Link>
+            </div>
+            <h1 className="mt-0.5 text-2xl leading-tight font-semibold tracking-tight">
+              <span className="whitespace-nowrap">{greeting(now)},</span> <span className="inline-block max-w-full">{profile.name}</span>
+            </h1>
+          </header>
+
+          {(waiting > 0 || stale) && (
+            <output className="mt-4 flex items-center gap-2 text-sm text-soft">
+              <CloudSlashIcon className="shrink-0 text-xl" aria-hidden />
+              {waiting > 0 ? 'Your last change is safe on this phone. It is sent as soon as there is internet.' : 'No connection. This is what the phone remembers.'}
+            </output>
+          )}
+
+          <div className="mt-4 flex flex-col gap-2.5">
+            {due && <WeightTile now={now} due />}
+            <Tiles now={now} />
+            <Rise order={4}>
+              <CheckIn now={now} onStart={checkIn} />
+            </Rise>
+          </div>
+
+          <Rise order={5}>
+            <Week now={now} opened={opened} onOpen={setOpened} />
+            {!due && (
+              <div className="mt-2.5">
+                <WeightTile now={now} />
+              </div>
+            )}
+          </Rise>
+        </main>
+      </Pull>
+      <DayPanel day={opened} now={now} onClose={() => setOpened(null)} onCheckIn={() => navigate('/check-in')} />
+    </Waking>
+  );
+}
+
+/** The one thing to do today, and until when. */
+function CheckIn({ now, onStart }: { now: Date; onStart: (from: 'steps' | 'tile') => void }) {
+  const { profile, history } = useMe();
+  const { day, state, note } = checkInCard(history, now);
+  const begun = useMemo(() => state === 'open' && hasDraft(profile.id, day), [profile.id, day, state]);
+  return (
+    <div className="mt-1.5 text-center">
+      {state === 'done' ? (
+        <Button look="quiet" style={GROWS} onClick={() => onStart('tile')} icon={<CheckIcon weight="bold" className="text-steps" aria-hidden />}>
+          Check-in complete
+        </Button>
+      ) : (
+        <Button style={GROWS} disabled={state === 'first'} onClick={() => onStart('steps')} icon={<ArrowRightIcon weight="bold" aria-hidden />}>
+          {begun ? 'Continue check-in' : 'Start check-in'}
+        </Button>
+      )}
+      <p className="mt-2 text-sm text-quiet">{state === 'done' ? `Tap to see it. ${note}` : note}</p>
+    </div>
+  );
+}
+
+/** Sits at the top when a week has gone by since the last weigh-in, and at the bottom otherwise. */
+function WeightTile({ now, due = false }: { now: Date; due?: boolean }) {
+  const { weights } = useMe();
+  const last = latestWeight(weights);
+  return (
+    <Link to="/weigh-in" className="press flex min-h-18 items-center gap-4 rounded-tile bg-tile py-3 pr-4 pl-5">
+      <ScalesIcon weight={due ? 'fill' : 'regular'} className="shrink-0 text-2xl text-soft" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg leading-tight font-semibold tracking-tight">{due ? 'Time to weigh in' : 'Update weight'}</span>
+        <span className="block text-sm text-quiet">{last ? `${formatKg(last.kg)} kg, ${daysAgo(last.day, now)}` : 'No weight yet'}</span>
+      </span>
+      <CaretRightIcon weight="bold" className="shrink-0 text-quiet" aria-hidden />
+    </Link>
   );
 }

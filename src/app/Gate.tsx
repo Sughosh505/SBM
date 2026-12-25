@@ -1,7 +1,8 @@
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration } from 'react-router';
 import { MeProvider, useMe } from '@/data/me';
 import { signOut, usePerson } from '@/data/session';
 import { Button } from '@/ui/Button';
+import { FourBars } from '@/ui/FourBars';
 import { Mark } from '@/ui/Mark';
 
 /** Signed-in screens. Their data is loaded here, so no screen has to handle "not there yet". */
@@ -11,6 +12,7 @@ export function SignedIn() {
   return (
     <MeProvider key={person.id} person={person} loading={<Loading />} failed={failed} stranger={<Stranger />}>
       <Outlet />
+      <ScrollRestoration />
     </MeProvider>
   );
 }
@@ -20,17 +22,19 @@ export function Ready() {
   return useMe().profile.ready ? <Outlet /> : <Navigate to="/welcome" replace />;
 }
 
+/** Lies where Home will be, so nothing jumps when the numbers arrive. */
 function Loading() {
   return (
-    <main aria-busy="true" aria-label="Loading" className="mx-auto flex max-w-md flex-col gap-2.5 px-5 pt-(--edge-top)">
-      <div className="shimmer mt-6 h-8 w-48 rounded-full bg-tile" />
-      <div className="shimmer mt-4 h-28 rounded-tile bg-tile" />
+    <main aria-busy="true" aria-label="Loading" className="relative mx-auto flex max-w-md flex-col gap-2.5 px-5 pt-(--edge-top)">
+      <div className="shimmer mt-4 mb-2.5 h-11 w-52 rounded-full bg-tile" />
+      <div className="shimmer h-31 rounded-tile bg-tile" />
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="shimmer h-36 rounded-tile bg-tile" />
-        <div className="shimmer h-36 rounded-tile bg-tile" />
+        <div className="shimmer h-44 rounded-tile bg-tile" />
+        <div className="shimmer h-44 rounded-tile bg-tile" />
       </div>
-      <div className="shimmer h-24 rounded-tile bg-tile" />
-      <div className="shimmer h-14.5 rounded-full bg-tile" />
+      <div className="shimmer h-25 rounded-tile bg-tile" />
+      <div className="shimmer mt-1.5 h-14.5 rounded-full bg-tile" />
+      <FourBars className="absolute inset-0 m-auto h-16 w-fit" />
     </main>
   );
 }

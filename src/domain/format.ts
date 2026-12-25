@@ -23,6 +23,9 @@ export function formatMinutes(minutes: number): string {
 const dayMonth = fmt({ day: 'numeric', month: 'long' });
 /** "21 Dec" */
 export const shortDate = fmt({ day: 'numeric', month: 'short' });
+/** "Fri 25 Dec" */
+export const dayDate = (day: Day): string => `${weekdayShort(day)} ${shortDate(day)}`;
+const weekdayShort = fmt({ weekday: 'short' });
 /** "Friday" */
 export const weekdayName = fmt({ weekday: 'long' });
 /** "Friday 25 December" */
@@ -45,11 +48,18 @@ export function relativeDay(day: Day, now: Date): string {
   return ago === 1 ? 'yesterday' : `on ${weekdayName(day)}`;
 }
 
-/** "8:30 pm" from "20:30" */
+/** "today", "yesterday" or "5 days ago" */
+export function daysAgo(day: Day, now: Date): string {
+  const ago = diffDays(day, toDay(now));
+  if (ago <= 0) return 'today';
+  return ago === 1 ? 'yesterday' : `${ago} days ago`;
+}
+
+/** "8:30 pm" from "20:30". Never breaks between the two. */
 export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number) as [number, number];
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'am' : 'pm'}`;
+  return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''}\u00a0${h < 12 ? 'am' : 'pm'}`;
 }
 
 export function greeting(now: Date): string {

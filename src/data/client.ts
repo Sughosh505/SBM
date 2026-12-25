@@ -8,6 +8,9 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 export const configured = Boolean(url && key);
 
 export const supabase = createClient(url || 'http://localhost', key || 'missing', {
+  // Trying again is decided in one place, me.tsx. This client would quietly add seven seconds. A
+  // request that hangs is given up, so a weak connection ends in an answer too.
+  db: { retry: false, timeout: 15_000 },
   auth: {
     persistSession: true,
     autoRefreshToken: true,

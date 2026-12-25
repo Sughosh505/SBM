@@ -27,15 +27,15 @@ go of it, and the water in the glass.
 
 | # | Motion | Where | State |
 |---|---|---|---|
-| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | planned |
-| 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar | planned |
+| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | works |
+| 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar | works |
 | 3 | Buttons give under the finger. Saving says so, then a tick draws itself | Everywhere | works |
-| 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | planned |
-| 5 | Pulling down stretches the four bars, they bounce while the watch is read, digits roll | Home | planned |
-| 6 | The week follows the finger and snaps | Home | planned |
-| 7 | A day grows into everything that was logged | Home | planned |
-| 8 | "Start check-in" grows into the first question | Home to check-in | planned |
-| 9 | New stars fly into the counter, which ticks up | Check-in to Home | planned |
+| 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | works |
+| 5 | Pulling down stretches the four bars, they bounce while the watch is read, digits roll | Home | works |
+| 6 | The week follows the finger and snaps | Home | works |
+| 7 | A day grows into everything that was logged | Home | works |
+| 8 | "Start check-in" grows into the first question | Home to check-in | works |
+| 9 | New stars fly into the counter, which ticks up | Check-in to Home | works |
 | 10 | Questions slide in from the right, back from the left, dashes fill | Check-in | works |
 | 11 | The ruler glides and snaps with a soft tick, number and bar follow | Check-in, setup | works |
 | 12 | Passing the goal lights the line, pops a star and gives a firm tap. For food a tick, since single foods earn no star | Check-in | works |

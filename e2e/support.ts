@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { fromCheckIn, fromHealth, fromWeight } from '../src/data/rows';
 import { addDays, toDay, type Day } from '../src/domain/day';
 import { perfect } from '../src/domain/testing';
@@ -145,10 +145,32 @@ export async function sound(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 140)).join(' | ')}`)).toEqual([]);
 }
 
+/** What a screen reader finds in here, without the parts that are only for the eye. */
+export const said = (part: Locator) =>
+  part.evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+    return copy.textContent!.replace(/\s+/g, ' ').trim();
+  });
+
 /** The phone set to the largest text, on a narrow screen. */
 export async function largeText(page: Page) {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.addStyleTag({ content: 'html{font-size:20.8px}' });
+}
+
+/** A finger that is put down, moved and lifted, as the phone reports it. */
+export async function swipe(page: Page, from: [number, number], to: [number, number], { steps = 12, lift = true } = {}) {
+  const phone = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+    phone.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await send('touchStart', ...from);
+  for (let i = 1; i <= steps; i++) {
+    await send('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
+    await page.waitForTimeout(10);
+  }
+  if (lift) await send('touchEnd');
+  return () => send('touchEnd');
 }
 
 export const test = base.extend<{ errors: string[] }>({

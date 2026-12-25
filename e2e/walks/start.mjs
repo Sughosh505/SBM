@@ -1,6 +1,6 @@
-/** Joins as a new person and answers the first setup. Returns the email it used. */
+/** Joins as a new person (not @example.test, which the browser tests clean up when they end) and answers the first setup. Returns the email it used. */
 export async function start(w, { name = 'Asha' } = {}) {
-  const email = `mcp-${Date.now()}@example.test`;
+  const email = `mcp-${Date.now()}@walk.test`;
   await w.open('/join');
   await w.type('First name', name);
   await w.type('Email', email);

@@ -2,8 +2,10 @@ import { ArrowRightIcon, CaretRightIcon, CheckIcon, XIcon } from '@phosphor-icon
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useBack } from '@/app/back';
+import { grow, GROWS } from '@/app/grow';
 import { useNow } from '@/app/now';
 import { useMe } from '@/data/me';
+import { inTime } from '@/data/saver';
 import { openDay } from '@/domain/day';
 import { longDate } from '@/domain/format';
 import { flow, type Draft, type QuestionId } from '@/domain/questions';
@@ -14,10 +16,6 @@ import { Celebration } from './Celebration';
 import { dropDraft, finish, followsWatch, fromCheckIn, keepDraft, loadDraft, shownValue, type Measured, type Working } from './draft';
 import { answerText, QUESTION_TONE, SHORT } from './labels';
 import { AmountStep, ChoiceStep } from './Steps';
-
-/** On a slow connection the person is not kept waiting longer than this. The answers are safe. */
-const PATIENCE = 4_000;
-const patience = () => new Promise<'offline'>((done) => setTimeout(done, PATIENCE, 'offline'));
 
 type View = 'asking' | 'review' | 'editing' | 'saved';
 
@@ -43,7 +41,7 @@ export function CheckInPage() {
   const index = Math.max(0, questions.findIndex((q) => q.id === working.at));
   const q = questions[index]!;
 
-  const leave = () => navigate('/');
+  const leave = () => navigate('/', grow('out', saved ? 'tile' : 'steps'));
   const back = () => {
     if (busy) return;
     if (view === 'editing') {
@@ -90,7 +88,7 @@ export function CheckInPage() {
     setBusy(true);
     setProblem(false);
     try {
-      const result = await Promise.race([me.save({ kind: 'checkin', checkIn }), patience()]);
+      const result = await inTime(me.save({ kind: 'checkin', checkIn }));
       setOnlyHere(result === 'offline');
       dropDraft(me.profile.id);
       setWorking(fromCheckIn(checkIn));
@@ -101,11 +99,11 @@ export function CheckInPage() {
     setBusy(false);
   };
 
-  if (view === 'saved') return <Celebration day={day} onlyHere={onlyHere} onDone={leave} />;
+  if (view === 'saved') return <Celebration day={day} onlyHere={onlyHere} onDone={(stars) => navigate('/', { state: { stars } })} />;
 
   if (view === 'review' && saved) {
     return (
-      <main className="mx-auto min-h-dvh max-w-md px-5 pt-(--edge-top) pb-(--edge-bottom)">
+      <main style={GROWS} className="mx-auto min-h-dvh max-w-md px-5 pt-(--edge-top) pb-(--edge-bottom)">
         <header className="-mx-2 flex h-14 items-center justify-end">
           <IconButton label="Close" onClick={leave}>
             <XIcon weight="bold" />
@@ -150,7 +148,7 @@ export function CheckInPage() {
   const label = last ? 'Save' : 'Next';
 
   return (
-    <main>
+    <main style={GROWS}>
       <Flow
         step={index}
         total={questions.length}
