@@ -14,12 +14,16 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 |---|---|
 | `npm run dev` | App on http://localhost:5280 |
 | `npm run check` | Types, lint and unit tests, side by side. Must pass before every commit |
+| `npm run db:start` | Local Supabase in Docker, on ports 5532x. Family code there: `local test code` |
+| `npm run db:reset` | Rebuilds the local database from the migrations |
+| `npm run test:db` | Security and joining tests against the local Supabase |
 
 ## Layout
 
 | Path | Holds |
 |---|---|
 | `src/domain/` | Every business rule, as pure functions with tests next to them. No React, no network |
+| `supabase/` | Migrations, the `join` function, and their tests |
 | `design/` | The five canvases. Graphite, number 5, is the one in use |
 | `docs/` | Rules and tracker, one note per module, phone setup |
 
@@ -30,6 +34,7 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 - Goals are copied into each check-in. Score a day with its own copy, never with today's goals.
 - Scores, stars and streaks are never stored. `buildHistory()` works them out from the rows.
 - `src/domain/testing.ts` has `perfect(day, change)` for tests.
+- A new table needs row security, explicit grants and privacy tests in the same commit.
 - Interface text uses plain words and sentence case. It says "fiber" and "litres".
 - Commits go straight to `main`, one module at a time, and only when `npm run check` passes.
 

@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:stop": "supabase stop",
+    "test:db": "vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

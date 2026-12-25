@@ -1,0 +1,42 @@
+# 2. Database and security
+
+`supabase/migrations/` holds the tables, the rules about who may touch them, and the family code.
+`supabase/functions/join` is the only way to get an account.
+
+## Who can do what
+
+| Table | Own row | Someone else's | Signed out |
+|---|---|---|---|
+| `profiles` | read, change (not the joining day) | nothing | nothing |
+| `targets` | read, change | nothing | nothing |
+| `checkins`, `health_days`, `weights` | read, add, change | nothing | nothing |
+
+- Nobody can delete rows from the app.
+- `profiles` can only be created by the join function, and every other table depends on it. An
+  account made any other way can sign in and store nothing.
+- A row can be dated tomorrow in UTC at the latest, which is the furthest ahead a phone can be.
+
+## Joining
+
+1. The app sends the family code, name, email, password and the phone's date to `join`.
+2. `check_family_code` compares it with the stored hash. Ten wrong tries in an hour lock joining for
+   everyone until the hour has passed.
+3. The function makes the account, the profile and the standard goals. If any part fails, the account
+   is removed again.
+
+To set or change the code, the owner runs this in the Supabase SQL editor:
+
+```sql
+select private.set_family_code('YOUR-CODE-HERE');
+```
+
+There is no "forgot password" in version 1, because the free plan cannot send emails to them. The
+owner can set a new password from [the setup guide](../setup.md).
+
+## Tests
+
+`npm run db:start`, then `npm run test:db`. The tests go through the real API with two people, an
+account that never joined, and a signed-out visitor.
+
+Protections were also switched off on purpose: row security on all five tables, reading while signed
+out, adding profiles, and calling the code check directly. The tests failed for every one of them.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "sbm",
+  // Its own ports, so it can run next to other local projects.
+  "api": { "port": 55321, "schemas": ["public"], "extra_search_path": ["public", "extensions"], "max_rows": 1000 },
+  "db": { "port": 55322, "shadow_port": 55320, "major_version": 17, "seed": { "enabled": true, "sql_paths": ["./seed.sql"] } },
+  "auth": {
+    "site_url": "http://127.0.0.1:5280",
+    // Accounts are made only by the join function. The live project needs the same switch turned off.
+    "enable_signup": false,
+    "minimum_password_length": 8,
+    "rate_limit": { "sign_in_sign_ups": 1000, "token_refresh": 1000 }
+  },
+  "edge_runtime": { "enabled": true, "policy": "per_worker", "inspector_port": 8093 },
+  "functions": { "join": { "verify_jwt": false } },
+  // Not used by SBM.
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "storage": { "enabled": false },
+  "analytics": { "enabled": false }
+}

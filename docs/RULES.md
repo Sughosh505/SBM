@@ -59,7 +59,7 @@ A module is done when all three boxes are ticked.
 |---|---|---|---|---|---|
 | 0 | Foundation: tooling, docs, tokens, app shell | [ ] | [ ] | [ ] | |
 | 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
-| 2 | Database: tables, security, join function | [ ] | [ ] | [ ] | |
+| 2 | Database: tables, security, join function | [x] | [x] | [x] | 46 tests through the real API pass. Security switched off on purpose in 9 places, all caught |
 | 3 | Sign-in, joining and first setup | [ ] | [ ] | [ ] | |
 | 4 | Daily check-in | [ ] | [ ] | [ ] | |
 | 5 | Home | [ ] | [ ] | [ ] | |
