@@ -1,0 +1,37 @@
+import { defineConfig } from '@playwright/test';
+
+// Tests and app agree on the phone's time zone, on every computer.
+process.env.TZ = 'Asia/Kolkata';
+
+export default defineConfig({
+  testDir: 'e2e',
+  outputDir: 'e2e/.results',
+  globalSetup: './e2e/global-setup.ts',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  workers: process.env.CI ? 2 : 8,
+  timeout: 40_000,
+  expect: { timeout: 8_000 },
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://localhost:5281',
+    channel: 'chrome',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+    locale: 'en-IN',
+    timezoneId: 'Asia/Kolkata',
+    actionTimeout: 8_000,
+    trace: 'retain-on-failure',
+  },
+  // A fresh build each run: closer to what ships than the dev server, and it loads faster. React's
+  // own warnings stay on, and a test fails when one appears.
+  webServer: {
+    command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build --port 5281 --strictPort',
+    url: 'http://localhost:5281',
+    env: { NODE_ENV: 'development' },
+    reuseExistingServer: false,
+  },
+});

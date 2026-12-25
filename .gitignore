@@ -3,6 +3,7 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.development
 *.local
 *.log
 .DS_Store
@@ -37,3 +38,5 @@ private/
 .claude/skills/
 .claude/settings.local.json
 .hallmark/
+e2e/.results/
+e2e/.build/

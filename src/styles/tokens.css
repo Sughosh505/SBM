@@ -1,0 +1,60 @@
+/* Every colour, size, radius and curve in the app. Screens use these names and nothing else. */
+@theme {
+  --color-*: initial;
+  --color-page: #0b0d10;
+  --color-tile: #15181d;
+  --color-raised: #20242b;
+  --color-line: #2a2f37;
+  --color-edge: #5b6472;
+  --color-text: #f2f4f7;
+  --color-soft: #c3cad4;
+  --color-quiet: #98a1ae;
+  --color-alert: #ffb199;
+
+  /* One colour for each pillar: full strength, quiet, and the ink that sits on it. */
+  --color-steps: #46f0ae;
+  --color-steps-dim: #22604d;
+  --color-steps-ink: #062418;
+  --color-sleep: #69c3ff;
+  --color-sleep-dim: #2c5270;
+  --color-sleep-ink: #062031;
+  --color-exercise: #ff7f98;
+  --color-exercise-dim: #6e3a47;
+  --color-exercise-ink: #33060f;
+  --color-food: #ffc658;
+  --color-food-dim: #6b5530;
+  --color-food-ink: #2e1f00;
+
+  --font-*: initial;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Sizes are in rem so the phone's own text size setting still works. Spacing stays put. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.0625rem;
+  --text-4xl: 2.875rem;
+  --text-5xl: 4.5rem;
+  --spacing: 4px;
+
+  --radius-*: initial;
+  --radius-bar: 4px;
+  --radius-field: 18px;
+  --radius-tile: 24px;
+  --radius-sheet: 32px;
+  --radius-full: 999px;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --time-press: 120ms;
+  --time-short: 220ms;
+  --edge-top: max(env(safe-area-inset-top, 0px), 12px);
+  --edge-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+}
