@@ -160,8 +160,9 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 
 ## 10. Accounts
 
-- A new account needs the family code, checked by an Edge Function with a limit on wrong tries. So
-  a stranger who finds the app cannot join.
+- A new account needs a first name, an email and a password. There is no code to type.
+- There is room for 6 accounts, a number the owner can change. SBM is for two people, and this keeps
+  strangers who find the address from filling the database. Nobody sees another person's days.
 - Email and password, then signed in for good on that phone.
 
 ## 11. Data

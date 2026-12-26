@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { weekday } from '../src/domain/day';
+import { toDay, weekday } from '../src/domain/day';
 import { formatMinutes, formatNumber, longDate, weekRange } from '../src/domain/format';
 import { buildHistory, summariseWeek, totalStars } from '../src/domain/history';
 import { perfect } from '../src/domain/testing';
@@ -167,9 +167,9 @@ test('new stars fly into the counter', async ({ page }) => {
 });
 
 test('the very first day', async ({ page }) => {
-  const who = await makePerson({ profile: { goal_weight_kg: null, start_weight_kg: null } });
-  await enter(page, who, '/', last(9));
-  // The person joined on the day of EVENING, which may be a day later than this 9 am.
+  const at = last(9);
+  const who = await makePerson({ firstDay: toDay(at), profile: { goal_weight_kg: null, start_weight_kg: null } });
+  await enter(page, who, '/', at);
   await expect(page.getByRole('heading', { level: 1, name: 'Good morning, Asha' })).toBeVisible();
   await expect(button(page, 'Start check-in')).toBeDisabled();
   await expect(page.getByText('Your first check-in opens at 6 pm')).toBeVisible();
@@ -251,7 +251,7 @@ test('the tab bar', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const [name, path] of [['Food', '/food'], ['Stats', '/stats'], ['Profile', '/profile'], ['Home', '/']] as const) {
     await nav.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp(`:5281${path}$`));
+    await expect(page).toHaveURL(path);
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
     await expect(nav.locator('[aria-current]')).toHaveCount(1);
   }

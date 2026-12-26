@@ -1,2 +1,2 @@
--- Local development only. This code opens nothing but the copy on your own computer.
-select private.set_family_code('LOCAL-TEST-CODE');
+-- Test databases only: nearly every test makes a person of its own.
+update private.room set places = 100000;

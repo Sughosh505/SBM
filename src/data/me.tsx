@@ -36,7 +36,7 @@ async function everyDay(table: 'checkins' | 'health_days' | 'weights', id: strin
   }
 }
 
-/** Null for an account that never joined with the family code. */
+/** Null for an account that never joined. */
 async function load(id: string): Promise<Snapshot | null> {
   const [profile, targets, checkIns, health, weights] = await Promise.all([
     supabase.from('profiles').select().eq('id', id).maybeSingle().throwOnError(),

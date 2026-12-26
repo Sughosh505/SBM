@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { DB_PORT, TEST_PORT } from './scripts/ports.mjs';
 
 // Tests and app agree on the phone's time zone, on every computer.
 process.env.TZ = 'Asia/Kolkata';
@@ -9,12 +10,12 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  workers: process.env.CI ? 2 : 8,
+  workers: process.env.CI || process.env.SBM_COPY ? 2 : 8,
   timeout: 40_000,
   expect: { timeout: 6_000 },
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:5281',
+    baseURL: `http://localhost:${TEST_PORT}`,
     // Cloud machines have Chrome in a place that Playwright does not look in, and say where.
     ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : { channel: 'chrome' }),
     viewport: { width: 390, height: 844 },
@@ -31,10 +32,10 @@ export default defineConfig({
   // own warnings stay on, and a test fails when one appears.
   webServer: [
     // The stand-in, unless a database is running already. On GitHub that is the real Supabase.
-    { command: 'node --no-warnings scripts/database.mjs', port: 55321, reuseExistingServer: true },
+    { command: 'node --no-warnings scripts/database.mjs', port: DB_PORT, reuseExistingServer: true },
     {
-      command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build --port 5281 --strictPort',
-      url: 'http://localhost:5281',
+      command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build',
+      url: `http://localhost:${TEST_PORT}`,
       env: { NODE_ENV: 'development' },
       reuseExistingServer: false,
     },

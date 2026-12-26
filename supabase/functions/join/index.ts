@@ -1,5 +1,5 @@
-// Makes an account for someone who knows the family code. It is the only way in: sign-ups are
-// turned off, and without the profile made here an account can store nothing.
+// Makes someone's account, profile and goals. It is the only way in: without the profile made here
+// an account can store nothing, and the database has room for only a few of them.
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 const headers = {
@@ -10,6 +10,9 @@ const headers = {
 };
 const reply = (status: number, result: string) =>
   new Response(JSON.stringify({ result }), { status, headers });
+
+/** What the database says when every place is taken. */
+const FULL = 'SBM01';
 
 const text = (value: unknown, max: number) =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= max ? value.trim() : null;
@@ -26,11 +29,10 @@ Deno.serve(async (request) => {
   if (request.method !== 'POST') return reply(405, 'invalid');
 
   const body = await request.json().catch(() => null);
-  const code = text(body?.code, 64);
   const name = text(body?.name, 40);
   const email = text(body?.email, 254)?.toLowerCase();
   const password = body?.password;
-  if (!code || !name || !email || !/^\S+@\S+\.\S+$/.test(email)) return reply(400, 'invalid');
+  if (!name || !email || !/^\S+@\S+\.\S+$/.test(email)) return reply(400, 'invalid');
   if (typeof password !== 'string' || password.length < 8 || password.length > 72) {
     return reply(400, 'weak-password');
   }
@@ -40,14 +42,6 @@ Deno.serve(async (request) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
-
-  const check = await admin.rpc('check_family_code', { code });
-  if (check.error) {
-    console.error('code check failed', check.error.code);
-    return reply(500, 'error');
-  }
-  if (check.data === 'locked') return reply(429, 'locked');
-  if (check.data !== 'ok') return reply(403, 'wrong-code');
 
   const made = await admin.auth.admin.createUser({ email, password, email_confirm: true });
   if (made.error || !made.data.user) {
@@ -63,8 +57,9 @@ Deno.serve(async (request) => {
     .insert({ id, display_name: name, first_day: firstDay(body?.today) });
   const targets = profile.error ? null : await admin.from('targets').insert({ user_id: id });
   if (profile.error || targets?.error) {
-    console.error('profile not made', (profile.error ?? targets?.error)?.code);
     await admin.auth.admin.deleteUser(id);
+    if (profile.error?.code === FULL) return reply(403, 'full');
+    console.error('profile not made', (profile.error ?? targets?.error)?.code);
     return reply(500, 'error');
   }
   return reply(200, 'ok');

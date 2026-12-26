@@ -37,6 +37,8 @@ private/
 # design skills, installed locally (see CLAUDE.md)
 .claude/skills/
 .claude/settings.local.json
+# other copies of the project, one per piece of work in progress
+.claude/worktrees/
 .hallmark/
 e2e/.results/
 e2e/.build/

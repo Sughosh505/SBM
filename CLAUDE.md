@@ -14,11 +14,12 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 |---|---|
 | `npm run dev` | App on http://localhost:5280 |
 | `npm run check` | Types, lint and unit tests, side by side. Must pass before every commit |
-| `npm run db` | Test database without Docker, on port 55321, empty at every start. Family code there: `local test code` |
+| `npm run db` | Test database without Docker, on port 55321, empty at every start |
 | `npm run test:db` | Security and joining tests. Starts its own test database |
 | `npm run test:e2e` | Browser tests: builds the app, then runs it in Chrome at phone size. Add `04` for one module |
 | `node e2e/mcp.mjs 03` | Walks through a module with the Playwright MCP server. Needs `npm run dev` and `npm run db` |
 | `npm run motions` | A page to try every motion by hand |
+| `SBM_COPY=1 npm run …` | The same, for a second copy of the project, such as a git worktree. Moves every port by 100 (`scripts/ports.mjs`) |
 | `npm run db:start` | The real Supabase in Docker. Only GitHub uses it: the owner does not want Docker running here |
 
 ## Layout
@@ -55,7 +56,7 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 
 ## Never in this repository
 
-It is public. No real names, emails, weights or health data, no family code, no keys, no keystore.
+It is public. No real names, emails, weights or health data, no keys, no keystore.
 `.gitignore` covers `.env*`, `private/`, `*.jks` and `*.apk`.
 
 ## Design skills

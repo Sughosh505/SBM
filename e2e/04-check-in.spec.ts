@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { perfect } from '../src/domain/testing';
 import { addDays } from '../src/domain/day';
 import { weekdayName } from '../src/domain/format';
-import { day, db, enter, expect, largeText, last, makePerson, shot, someWeeks, sound, test, TODAY } from './support';
+import { API, day, db, enter, expect, largeText, last, makePerson, shot, someWeeks, sound, test, TODAY } from './support';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const asks = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1, name: text })).toBeVisible();
@@ -155,7 +155,7 @@ test('no internet: it is kept on the phone and sent later', async ({ page }) => 
   const who = await makePerson({ checkIns: [perfect(TODAY, { water: 1 })] });
   await enter(page, who, '/check-in');
   await asks(page, 'Your answers');
-  await page.route('**/127.0.0.1:55321/**', (r) => r.abort());
+  await page.route(API, (r) => r.abort());
   await page.getByRole('button', { name: /^Water/ }).click();
   await type(page, 'Water', '3', 'Save');
   await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
@@ -163,7 +163,7 @@ test('no internet: it is kept on the phone and sent later', async ({ page }) => 
   // The app is closed, and opened again with internet.
   await page.reload();
   await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
-  await page.unroute('**/127.0.0.1:55321/**');
+  await page.unroute(API);
   await page.reload();
   await expect.poll(async () => (await row(who.id)).water).toBe(3);
 });
@@ -176,12 +176,12 @@ test('a first save without internet says where it is', async ({ page }) => {
   await pick(page, 'No');
   await pick(page, 'Most of the day');
   for (const name of ['Protein', 'Fiber', 'Starch', 'Fun foods', 'Milk or curd']) await type(page, name, '0', 'None');
-  await page.route('**/127.0.0.1:55321/**', (r) => r.abort());
+  await page.route(API, (r) => r.abort());
   await type(page, 'Water', '1', 'Save');
   await expect(page.getByText('Saved on this phone. It will be sent when there is internet.')).toBeVisible();
   await asks(page, 'One star today');
   await shot(page, '04-saved-offline');
-  await page.unroute('**/127.0.0.1:55321/**');
+  await page.unroute(API);
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect.poll(async () => (await row(who.id))?.steps).toBe(3_000);
 });

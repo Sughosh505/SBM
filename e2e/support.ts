@@ -8,6 +8,8 @@ import { admin, client, newEmail, PASSWORD, type Local } from '../supabase/tests
 
 const local: Local = JSON.parse(process.env.SBM_LOCAL ?? '{}');
 export const db = admin(local);
+/** Everything the app asks of the database. */
+export const API = `${local.url}/**`;
 
 /** The last time it was this hour. In the past, so a session made now is still good then. */
 export function last(hour: number, minute = 0): Date {

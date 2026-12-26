@@ -1,35 +1,33 @@
 import type { Page } from '@playwright/test';
-import { FAMILY_CODE, newEmail, PASSWORD } from '../supabase/tests/local';
-import { db, enter, EVENING, expect, largeText, makePerson, shot, sound, test, TODAY } from './support';
+import { newEmail, PASSWORD } from '../supabase/tests/local';
+import { API, db, enter, EVENING, expect, largeText, makePerson, shot, sound, test, TODAY } from './support';
 
-const fillJoin = async (page: Page, email: string, code: string, password = PASSWORD) => {
+const fillJoin = async (page: Page, email: string, password = PASSWORD) => {
   await page.getByLabel('First name').fill('Asha');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Family code').fill(code);
   await page.getByRole('button', { name: 'Create account' }).click();
 };
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-test('someone joins with the family code and sets up', async ({ page }) => {
+test('someone joins and sets up', async ({ page }) => {
   await page.clock.setFixedTime(EVENING);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await shot(page, '03-sign-in');
   await sound(page);
-  await page.getByRole('link', { name: 'I have a family code' }).click();
+  await page.getByRole('link', { name: 'Set up an account' }).click();
 
   await button(page, 'Create account').click();
   await expect(page.getByText('What should we call you?')).toBeVisible();
-  await expect(page.getByText('Fill in the family code you were given.')).toBeVisible();
+  await expect(page.getByText('Fill in a full email address.')).toBeVisible();
   const email = newEmail('join');
-  await fillJoin(page, email, 'not the code');
-  await expect(page.getByText('That is not the family code. Check it and try again.')).toBeVisible();
-  await shot(page, '03-join-wrong-code');
+  await fillJoin(page, email, 'short');
+  await expect(page.getByText('Use at least 8 characters.')).toBeVisible();
+  await shot(page, '03-join-short-password');
   await sound(page);
 
-  // Typed the way people type it: other capitals, other spaces.
-  await fillJoin(page, email, ` ${FAMILY_CODE.toUpperCase()} `);
+  await fillJoin(page, email);
   await expect(page.getByRole('heading', { name: 'Hello Asha. These are your goals.' })).toBeVisible();
   await expect(page.getByText('8h a night')).toBeVisible();
   await expect(page.getByText('12,000 a day')).toBeVisible();
@@ -99,11 +97,15 @@ test('signing in: wrong password, then the right one', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('joining twice with one email says so', async ({ page }) => {
+test('joining says when the email is taken, and when there is no room left', async ({ page }) => {
   const who = await makePerson();
   await page.goto('/join');
-  await fillJoin(page, who.email, FAMILY_CODE);
+  await fillJoin(page, who.email);
   await expect(page.getByText('This email already has an account. Sign in instead.')).toBeVisible();
+
+  await page.route('**/functions/v1/join', (r) => r.fulfill({ status: 403, json: { result: 'full' }, headers: { 'access-control-allow-origin': '*' } }));
+  await fillJoin(page, newEmail('late'));
+  await expect(page.getByRole('alert')).toHaveText('There is no room for another account. Ask the person who gave you SBM.');
 });
 
 test('no internet: signing in says so, and a phone that was signed in still opens', async ({ page, context }) => {
@@ -118,7 +120,7 @@ test('no internet: signing in says so, and a phone that was signed in still open
   await button(page, 'Sign in').click();
   await expect(page.getByText('Asha')).toBeVisible();
 
-  await page.route('**/127.0.0.1:55321/**', (r) => r.abort());
+  await page.route(API, (r) => r.abort());
   await page.reload();
   await expect(page.getByText('Asha')).toBeVisible();
 });

@@ -6,6 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { DEV_PORT } from '../scripts/ports.mjs';
 
 const module = process.argv[2] ?? '03';
 const shots = resolve('e2e/shots');
@@ -41,7 +42,7 @@ export const walk = {
   tree,
   find,
   wait,
-  open: (path) => call('browser_navigate', { url: `http://localhost:5280${path}` }),
+  open: (path) => call('browser_navigate', { url: `http://localhost:${DEV_PORT}${path}` }),
   click: async (role, name) => call('browser_click', { element: String(name), target: await find(role, name) }),
   type: async (name, text, role = 'textbox') => call('browser_type', { element: name, target: await find(role, name), text }),
   /** Freezes the page's clock at the last time it was this hour, since check-ins open at 6 pm. */

@@ -100,14 +100,12 @@ describe('things only the join function decides', () => {
     ]);
     expect(tries.map((t) => t.error?.code)).toEqual([DENIED, DENIED, DENIED]);
   });
-  it('leaves the family code out of reach', async () => {
+  it('leaves the number of places out of reach', async () => {
     for (const db of [visitor, asha.db]) {
-      const { error } = await db.rpc('check_family_code', { code: 'x' });
-      expect(error?.code).toBe(DENIED);
+      expect((await db.schema('private').from('room').select()).error).not.toBeNull();
+      expect((await db.schema('private').from('room').update({ places: 9 }).eq('only_one', true)).error).not.toBeNull();
     }
-    const { error } = await asha.db.schema('private').from('family_code').select();
-    expect(error).not.toBeNull();
-    expect(sql('select hash from private.family_code')).toMatch(/^\$2a\$10\$/);
+    expect(sql("select bool_or(has_schema_privilege(r, 'private', 'usage')) from unnest(array['anon', 'authenticated']) r")).toMatch(/^f/);
   });
   it('has sign-ups switched off', async () => {
     const { error } = await visitor.auth.signUp({ email: 'someone@example.test', password: 'local-only-password' });

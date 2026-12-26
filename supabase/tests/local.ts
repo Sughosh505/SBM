@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { execFileSync } from 'node:child_process';
+import { DB_PORT } from '../../scripts/ports.mjs';
 
 export interface Local {
   url: string;
@@ -7,7 +8,7 @@ export interface Local {
   secret: string;
 }
 
-const standInUrl = () => `http://127.0.0.1:${process.env.SBM_DB_PORT ?? 55321}/stand-in`;
+const standInUrl = () => `http://127.0.0.1:${process.env.SBM_DB_PORT ?? DB_PORT}/stand-in`;
 const ask = (path = '', input?: string) =>
   execFileSync('curl', ['-sS', '--fail-with-body', '-m', '10', ...(input === undefined ? [] : ['--data-binary', '@-']), standInUrl() + path], {
     input,
@@ -55,7 +56,6 @@ export function sql(query: string): string {
   ).trim();
 }
 
-export const FAMILY_CODE = 'local test code';
 export const PASSWORD = 'local-only-password';
 export const newEmail = (name: string): string =>
   `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`;

@@ -47,7 +47,7 @@ export function SignIn() {
             Sign in
           </Button>
           <Link to="/join" className="press grid min-h-14 place-content-center rounded-full text-base font-medium text-soft">
-            I have a family code
+            Set up an account
           </Link>
         </div>
       </form>

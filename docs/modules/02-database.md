@@ -1,6 +1,7 @@
 # 2. Database and security
 
-`supabase/migrations/` holds the tables, the rules about who may touch them, and the family code.
+`supabase/migrations/` holds the tables, the rules about who may touch them, and how many accounts there
+is room for.
 `supabase/functions/join` is the only way to get an account.
 
 ## Who can do what
@@ -18,16 +19,17 @@
 
 ## Joining
 
-1. The app sends the family code, name, email, password and the phone's date to `join`.
-2. `check_family_code` compares it with the stored hash. Ten wrong tries in an hour lock joining for
-   everyone until the hour has passed.
-3. The function makes the account, the profile and the standard goals. If any part fails, the account
+1. The app sends the name, email, password and the phone's date to `join`.
+2. The function makes the account, the profile and the standard goals. If any part fails, the account
    is removed again.
+3. The database refuses a new profile when every place is taken. There are 6 places. SBM is for two
+   people, and its address is public, so this keeps strangers from filling the database.
 
-To set or change the code, the owner runs this in the Supabase SQL editor:
+To change the number of places, the owner runs this in the Supabase SQL editor. With as many places
+as there are accounts, joining is closed:
 
 ```sql
-select private.set_family_code('YOUR-CODE-HERE');
+update private.room set places = 2;
 ```
 
 There is no "forgot password" in version 1, because the free plan cannot send emails to them. The
@@ -44,4 +46,4 @@ app uses. So row security is tested for real, while sign-in is imitated. GitHub 
 against the real Supabase, and that run is the one that counts.
 
 Protections were also switched off on purpose: row security on all five tables, reading while signed
-out, adding profiles, and calling the code check directly. The tests failed for every one of them.
+out, adding profiles, and the limit on accounts. The tests failed for every one of them.

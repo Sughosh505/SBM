@@ -62,7 +62,7 @@ const Failed = ({ retry }: { retry: () => void }) => (
 const failed = (retry: () => void) => <Failed retry={retry} />;
 
 const Stranger = () => (
-  <Message title="This account is not part of SBM" body="Set up an account with the family code, or sign in with the email you used for that.">
+  <Message title="This account is not part of SBM" body="Sign in with the email you used when you set up SBM, or set up a new account.">
     <Button onClick={() => void signOut()}>Sign in with another account</Button>
   </Message>
 );

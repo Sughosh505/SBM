@@ -7,12 +7,11 @@ import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { AuthFrame } from './AuthFrame';
 
-type Name = 'name' | 'email' | 'password' | 'code';
+type Name = 'name' | 'email' | 'password';
 type Problems = Partial<Record<Name | 'form', string>>;
 
 const PROBLEM: Record<Exclude<JoinResult, 'ok'>, Problems> = {
-  'wrong-code': { code: 'That is not the family code. Check it and try again.' },
-  locked: { code: 'Too many wrong codes. Wait an hour and try again.' },
+  full: { form: 'There is no room for another account. Ask the person who gave you SBM.' },
   'email-taken': { email: 'This email already has an account. Sign in instead.' },
   'weak-password': { password: 'Use at least 8 characters.' },
   invalid: { form: 'Check what you filled in and try again.' },
@@ -22,7 +21,7 @@ const PROBLEM: Record<Exclude<JoinResult, 'ok'>, Problems> = {
 
 export function Join() {
   const person = usePerson();
-  const [values, setValues] = useState<Record<Name, string>>({ name: '', email: '', password: '', code: '' });
+  const [values, setValues] = useState<Record<Name, string>>({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<Problems>({});
   if (person) return <Navigate to="/" replace />;
@@ -42,7 +41,6 @@ export function Join() {
     if (!values.name.trim()) missing.name = 'What should we call you?';
     if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) missing.email = 'Fill in a full email address.';
     if (values.password.length < 8) missing.password = 'Use at least 8 characters.';
-    if (!values.code.trim()) missing.code = 'Fill in the family code you were given.';
     setProblems(missing);
     if (Object.keys(missing).length) return;
 
@@ -61,7 +59,6 @@ export function Join() {
         <Field label="First name" autoComplete="given-name" maxLength={40} {...field('name')} />
         <Field label="Email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" {...field('email')} />
         <Field label="Password" type="password" autoComplete="new-password" hint="At least 8 characters" maxLength={72} {...field('password')} />
-        <Field label="Family code" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} {...field('code')} />
         <p role="alert" className="min-h-[1lh] text-sm text-fault">
           {problems.form}
         </p>

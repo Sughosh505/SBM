@@ -4,14 +4,14 @@
 // the parts of Supabase's API that the app and its tests use. Nothing is kept when it stops.
 // GitHub runs the same tests against the real Supabase, so a difference between the two shows up.
 import { PGlite } from '@electric-sql/pglite';
-import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { stripTypeScriptTypes } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { DB_PORT } from './ports.mjs';
 
-const PORT = Number(process.env.SBM_DB_PORT ?? 55321);
+const PORT = Number(process.env.SBM_DB_PORT ?? DB_PORT);
 const URL_HERE = `http://127.0.0.1:${PORT}`;
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(root + path, 'utf8');
@@ -22,7 +22,7 @@ const MIN_PASSWORD = 8;
 
 // ---------------------------------------------------------------- database
 
-const db = await PGlite.create({ extensions: { pgcrypto } });
+const db = await PGlite.create();
 await db.exec(`
   create role anon nologin noinherit;
   create role authenticated nologin noinherit;
@@ -272,4 +272,4 @@ const server = createServer(async (req, res) => {
   res.writeHead(response.status, { ...Object.fromEntries(response.headers), ...open });
   res.end(Buffer.from(await response.arrayBuffer()));
 });
-server.listen(PORT, '127.0.0.1', () => console.log(`Stand-in database on ${URL_HERE}. Family code: local test code. Everything in it is gone when it stops.`));
+server.listen(PORT, '127.0.0.1', () => console.log(`Stand-in database on ${URL_HERE}. Everything in it is gone when it stops.`));

@@ -66,8 +66,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
 
 export type JoinResult =
   | 'ok'
-  | 'wrong-code'
-  | 'locked'
+  | 'full'
   | 'email-taken'
   | 'weak-password'
   | 'invalid'
@@ -75,7 +74,6 @@ export type JoinResult =
   | 'error';
 
 export async function join(input: {
-  code: string;
   name: string;
   email: string;
   password: string;

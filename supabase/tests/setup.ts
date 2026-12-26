@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import type { TestProject } from 'vitest/node';
-import { admin, client, FAMILY_CODE, newEmail, PASSWORD, readLocal, sql, type Local } from './local';
+import { DB_PORT } from '../../scripts/ports.mjs';
+import { admin, client, newEmail, PASSWORD, readLocal, sql, type Local } from './local';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -11,9 +12,9 @@ declare module 'vitest' {
 
 /** The real Supabase when it is running. Else a stand-in of its own, so the app's tests can run beside these. */
 async function database(): Promise<() => void> {
-  const real = await fetch('http://127.0.0.1:55321/stand-in').then((r) => !r.ok, () => false);
+  const real = await fetch(`http://127.0.0.1:${DB_PORT}/stand-in`).then((r) => !r.ok, () => false);
   if (real) return () => {};
-  process.env.SBM_DB_PORT = '55331';
+  process.env.SBM_DB_PORT = String(DB_PORT + 10);
   const child = spawn(process.execPath, ['--no-warnings', 'scripts/database.mjs'], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise<void>((ready, failed) => {
     child.stdout.once('data', () => ready());
@@ -26,11 +27,10 @@ async function database(): Promise<() => void> {
 export default async function setup(project: TestProject) {
   const stop = await database();
   const local = readLocal();
-  sql('delete from private.wrong_codes;');
   const people = { asha: newEmail('asha'), ben: newEmail('ben'), stranger: newEmail('stranger') };
   const join = async (name: string, email: string) => {
     const { data, error } = await client(local).functions.invoke('join', {
-      body: { code: FAMILY_CODE, name, email, password: PASSWORD },
+      body: { name, email, password: PASSWORD },
     });
     if (error || data.result !== 'ok') throw new Error(`${name} could not join: ${error ?? data.result}`);
   };
@@ -47,7 +47,7 @@ export default async function setup(project: TestProject) {
   project.provide('people', people);
 
   return () => {
-    sql("delete from auth.users where email like '%@example.test'; delete from private.wrong_codes;");
+    sql("delete from auth.users where email like '%@example.test';");
     stop();
   };
 }

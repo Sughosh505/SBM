@@ -5,7 +5,6 @@ export async function start(w, { name = 'Asha' } = {}) {
   await w.type('First name', name);
   await w.type('Email', email);
   await w.type('Password', 'local-only-password');
-  await w.type('Family code', 'local test code');
   await w.click('button', 'Create account');
   await w.see(`Hello ${name}. These are your goals.`);
   await w.click('button', 'Sounds good');
