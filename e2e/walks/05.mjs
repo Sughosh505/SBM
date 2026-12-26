@@ -19,16 +19,16 @@ export default async function steps(w) {
   w.say('a weigh-in shows up on Home');
 
   await w.click('button', 'Start check-in');
-  await w.see('How long did you sleep last night?');
+  await w.see('How many hours did you sleep last night?');
   await w.click('button', 'Next');
   await w.see('How many steps did you walk today?');
   await w.click('button', 'Close');
   await w.click('button', 'Continue check-in');
   await w.type('Steps, as a number', '12000');
   await w.click('button', 'Next');
-  await w.click('radio', 'Rest day');
+  await w.click('radio', 'Took a rest day');
   await w.click('button', 'Next');
-  await w.click('radio', '1 to 2 hours');
+  await w.click('radio', '1-2 hours');
   await w.click('button', 'Next');
   for (const [name, n] of [['Protein', '3.5'], ['Fiber', '3'], ['Starch', '3.5'], ['Fun foods', '1'], ['Milk or curd', '1']]) {
     await w.type(`${name}, as a number`, n);

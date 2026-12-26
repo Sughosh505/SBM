@@ -102,12 +102,12 @@ describe('in words', () => {
   const say = (id: TrendId, v: number) => Object.values(averageText(id, v)).filter(Boolean).join(' ');
   it('gives averages as exact as they are worth', () => {
     expect([say('score', 74.6), say('sleep', 425.4), say('steps', 10_480.7), say('protein', 3.4286), say('water', 1), say('hunger', 1.4), say('exercise', 3.25), say('food', 70.5)]).toEqual([
-      '75', '7h 5m', '10,481', '3.4 servings', '1 litre', '1 to 2 hours', '3.3 days', '71 points',
+      '75', '7h 5m', '10,481', '3.4 servings', '1 litre', '1-2 hours', '3.3 days', '71 points',
     ]);
   });
   it('gives answers as they were given', () => {
     expect(answerFigure('water', 2.25)).toEqual({ text: '2.25', unit: 'litres' });
-    expect(answerFigure('exercise', 3, perfect(MON, { exerciseType: 'both' })).text).toBe('Strength, cardio');
+    expect(answerFigure('exercise', 3, perfect(MON, { exerciseType: 'both' })).text).toBe('Hybrid');
     expect(answerFigure('exercise', 0, perfect(MON, { exercise: 'rest' })).text).toBe('Rest day');
     expect(answerFigure('exercise', 0, perfect(MON, { exercise: 'missed' })).text).toBe('None');
   });
@@ -128,7 +128,7 @@ describe('in words', () => {
     const h = build([perfect(MON, { steps: 5, water: 1.5, intensity: 'hard' })], [watch(addDays(MON, 1), 9_000), watch(TODAY, 40)]);
     const note = (id: TrendId, day: string, status: 'done' | 'missed' | 'open') => dayNote(id, pointFor(h, id, day, TODAY), status, h.byDay.get(day), h.results.get(day)?.starCount);
     expect(note('steps', MON, 'done')).toBe('Mon 7 Dec, no star');
-    expect(note('exercise', MON, 'done')).toBe('Mon 7 Dec, hard, star');
+    expect(note('exercise', MON, 'done')).toBe('Mon 7 Dec, high intensity, star');
     expect(note('water', MON, 'done')).toBe('Mon 7 Dec, close');
     expect(note('score', MON, 'done')).toBe('Mon 7 Dec, 3 of 4 stars');
     expect(note('steps', addDays(MON, 1), 'missed')).toBe('Tue 8 Dec, from the watch');

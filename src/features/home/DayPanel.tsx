@@ -106,7 +106,7 @@ const LEVEL: Record<Level, string> = { on: 'On target', close: 'Close', off: 'Of
 
 function exerciseText(c: CheckIn): string {
   if (c.exercise !== 'done') return c.exercise === 'rest' ? 'Rest day' : 'None';
-  const kind = c.exerciseType === 'both' ? 'Strength and cardio' : TYPE_LABEL[c.exerciseType ?? 'cardio'];
+  const kind = TYPE_LABEL[c.exerciseType ?? 'cardio'];
   return c.intensity ? `${kind}, ${INTENSITY_LABEL[c.intensity].toLowerCase()}` : kind;
 }
 

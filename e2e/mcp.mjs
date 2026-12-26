@@ -45,12 +45,20 @@ export const walk = {
   open: (path) => call('browser_navigate', { url: `http://localhost:${DEV_PORT}${path}` }),
   click: async (role, name) => call('browser_click', { element: String(name), target: await find(role, name) }),
   type: async (name, text, role = 'textbox') => call('browser_type', { element: name, target: await find(role, name), text }),
-  /** Freezes the page's clock at the last time it was this hour, since check-ins open at 6 pm. */
+  /**
+   * Moves the page's date to the last time it was this hour, since check-ins open at 6 pm. Only the
+   * date: Playwright's own clock also replaces the timers, and then animations can stop halfway.
+   */
   clock: async (hour) => {
     const t = new Date();
     t.setHours(hour, 0, 0, 0);
     if (t > new Date()) t.setDate(t.getDate() - 1);
-    await call('browser_run_code_unsafe', { code: `async (page) => { await page.clock.setFixedTime(new Date(${t.getTime()})); }` });
+    const shift = t.getTime() - Date.now();
+    const move = `const Real = Date; globalThis.Date = class extends Real {
+      constructor(...a) { if (a.length) super(...a); else super(Real.now() + ${shift}); }
+      static now() { return Real.now() + ${shift}; }
+    };`;
+    await call('browser_run_code_unsafe', { code: `async (page) => { await page.addInitScript(${JSON.stringify(move)}); }` });
   },
   press: (key) => call('browser_press_key', { key }),
   see: async (text) => {

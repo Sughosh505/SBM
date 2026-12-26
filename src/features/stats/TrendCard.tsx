@@ -127,7 +127,7 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
             )}
           </p>
         )}
-        {kinds.length > 0 && <p className="text-soft">{kinds.map((k, i) => `${i ? KIND[k.type].toLowerCase() : KIND[k.type]} ${k.days}`).join(', ')}. A taller bar was harder.</p>}
+        {kinds.length > 0 && <p className="text-soft">{kinds.map((k, i) => `${i ? TYPE_LABEL[k.type].toLowerCase() : TYPE_LABEL[k.type]} ${k.days}`).join(', ')}. A taller bar was harder.</p>}
         {change && <p className="text-soft">{change}.</p>}
         <p className="mt-1 text-sm text-quiet">
           {long && id === 'exercise' ? `Goal: ${many(targets.exerciseDays, 'day')} a week.` : targetText(id, targets)}
@@ -153,7 +153,6 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
   );
 });
 
-const KIND = { ...TYPE_LABEL, both: 'Both' };
 /** The five overall charts are taller than those of single questions. */
 const HIGH: Partial<Record<TrendId, number>> = { score: 136, sleep: 136, steps: 136, exercise: 124, food: 136 };
 const LOW = 104;

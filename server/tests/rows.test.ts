@@ -53,11 +53,16 @@ it.each([
   ['a yes without how hard', { intensity: null }],
   ['more servings than the slider has', { protein: 8.5 }],
   ['less than nothing', { water: -0.25 }],
+  ['more water than the slider has', { water: 8.25 }],
   ['an unknown answer', { hunger: 'starving' }],
   ['goals with a piece missing', { targets: { steps: 12_000 } }],
   ['two days of sleep in one', { sleep_minutes: 1_441 }],
 ])('refuses %s', async (_, change) => {
   expect(await save('checkins', checkInRow(change))).toBe(`refused ${CHECK}`);
+});
+
+it('takes as much water as the slider has', async () => {
+  expect(await save('checkins', checkInRow({ water: 8 }))).toBe('saved');
 });
 
 it('refuses impossible weights and goals', async () => {

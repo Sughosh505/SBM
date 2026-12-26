@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from '@phosphor-icons/react';
+import { clsx } from 'clsx';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMe } from '@/data/me';
@@ -58,33 +59,49 @@ const LOOK: Record<GoalId, Look> = {
 };
 
 /** One goal: the number, the ruler, and what counts as on target with it. */
-export function GoalSheet({ id, open, onClose }: { id: GoalId; open: boolean; onClose: () => void }) {
-  const { targets } = useMe();
-  const [value, setValue] = useState(targets[id]);
-  const { state, run } = useSaver(onClose);
-  const { tone, tape, unit, decimals, guide } = LOOK[id];
+export function GoalPicker({ id, value, onChange, className }: { id: GoalId; value: number; onChange: (value: number) => void; className?: string }) {
+  const { tone, tape, unit, decimals } = LOOK[id];
   const { min, max } = GOAL_LIMITS[id];
   const name = GOAL_NAME[id];
   const text = id === 'sleepMinutes' ? formatMinutes(value) : formatNumber(value);
-  const change = (next: number) => setValue(fitGoal(id, next));
+  const change = (next: number) => onChange(fitGoal(id, next));
+  return (
+    <div className={clsx('flex flex-col', className)}>
+      <BigNumber
+        text={text}
+        unit={unit?.(value)}
+        edit={decimals === undefined ? undefined : { value, min, max, decimals, label: `${name} goal, as a number`, onChange: change }}
+      />
+      <Stepper name={name} value={value} valueText={`${text} ${unit?.(value) ?? ''}`.trim()} min={min} max={max} tape={tape} tone={tone} onChange={change} />
+      <p className="min-h-[2lh] text-soft">{onTarget(id, value)}</p>
+    </div>
+  );
+}
+
+interface Props {
+  id: GoalId;
+  open: boolean;
+  onClose: () => void;
+  /** The way to the food guide. Not while setting up, when only the setup can be open. */
+  guided?: boolean;
+}
+
+/** Changes one goal, and saves it. */
+export function GoalSheet({ id, open, onClose, guided = true }: Props) {
+  const { targets } = useMe();
+  const [value, setValue] = useState(targets[id]);
+  const { state, run } = useSaver(onClose);
+  const { guide } = LOOK[id];
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={`${name} goal`}
+      title={`${GOAL_NAME[id]} goal`}
       footer={<SaveButton state={state} onClick={() => void run({ kind: 'targets', targets: { ...targets, [id]: value } })} />}
     >
-      <div className="flex flex-col gap-6 pt-4">
-        <BigNumber
-          text={text}
-          unit={unit?.(value)}
-          edit={decimals === undefined ? undefined : { value, min, max, decimals, label: `${name} goal, as a number`, onChange: change }}
-        />
-        <Stepper name={name} value={value} valueText={`${text} ${unit?.(value) ?? ''}`.trim()} min={min} max={max} tape={tape} tone={tone} onChange={change} />
-        <p className="min-h-[2lh] text-soft">{onTarget(id, value)}</p>
-      </div>
-      {guide !== undefined && (
+      <GoalPicker id={id} value={value} onChange={setValue} className="gap-6 pt-4" />
+      {guided && guide !== undefined && (
         <Link to={`/food${guide}`} className="press mt-1 flex min-h-12 items-center gap-2 font-medium text-soft underline decoration-edge underline-offset-4">
           Open the food guide
           <ArrowRightIcon weight="bold" aria-hidden />

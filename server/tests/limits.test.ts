@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { DB_PORT } from '../../scripts/ports.mjs';
 import { ask, newEmail, newPerson, PASSWORD, sql, startServer } from './local';
 
-// These tests change settings that count for everyone, so they have a server to themselves.
+// These tests change settings and tables that count for everyone, so they have a server to themselves.
 let stop: () => void;
 beforeAll(async () => {
   stop = await startServer(DB_PORT + 20);
@@ -30,6 +30,19 @@ it('gives the last place to one person, also when more join together, and leaves
   expect(await join('here')).toBe('403 full');
   expect(await sql('select id from private.accounts where email = any ($1)', [emails])).toHaveLength(1);
   await settings('places = 100000');
+});
+
+it('leaves no account behind when the goals cannot be made', async () => {
+  const email = newEmail('frank');
+  await sql('alter table public.targets add constraint broken check (steps <> 12000) not valid');
+  try {
+    // The database says no, but not to anything the person typed.
+    expect(await join('here', email)).toBe('500 error');
+  } finally {
+    await sql('alter table public.targets drop constraint broken');
+  }
+  expect(await sql('select id from private.accounts where email = $1', [email])).toEqual([]);
+  expect(await join('here', email)).toBe('200');
 });
 
 it('stops guessing one password from many places, also all at once', async () => {

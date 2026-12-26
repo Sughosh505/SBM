@@ -12,8 +12,8 @@ export const SHORT: Record<QuestionId, string> = {
   sleepMinutes: 'Sleep',
   steps: 'Steps',
   exercise: 'Exercise',
-  exerciseType: 'Kind',
-  intensity: 'Effort',
+  exerciseType: 'Type',
+  intensity: 'Intensity',
   hunger: 'Hunger',
   protein: 'Protein',
   fiber: 'Fiber',
@@ -67,8 +67,8 @@ export function choicesFor(id: ChoiceQuestion['id']): Choice[] {
     case 'exercise':
       return [
         { value: 'done', label: EXERCISE_LABEL.done, icon: <BarbellIcon weight="fill" /> },
-        { value: 'rest', label: EXERCISE_LABEL.rest, icon: <CouchIcon weight="fill" /> },
         { value: 'missed', label: EXERCISE_LABEL.missed, icon: <XCircleIcon weight="fill" /> },
+        { value: 'rest', label: EXERCISE_LABEL.rest, icon: <CouchIcon weight="fill" /> },
       ];
     case 'exerciseType':
       return [

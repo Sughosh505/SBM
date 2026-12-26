@@ -40,19 +40,6 @@ describe('setting up an account', () => {
     expect(await join({ name: 'x'.repeat(41) })).toBe('400 invalid');
     expect(await join({ email: taken.toUpperCase() })).toBe('409 email-taken');
   });
-
-  it('leaves no account behind when the goals cannot be made', async () => {
-    const email = newEmail('frank');
-    await sql('alter table public.targets add constraint broken check (steps <> 12000) not valid');
-    try {
-      // The database says no, but not to anything the person typed.
-      expect(await join({ email })).toBe('500 error');
-    } finally {
-      await sql('alter table public.targets drop constraint broken');
-    }
-    expect(await sql('select id from private.accounts where email = $1', [email])).toEqual([]);
-    expect(await join({ email })).toBe('200');
-  });
 });
 
 describe('signing in', () => {

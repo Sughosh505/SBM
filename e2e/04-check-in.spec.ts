@@ -31,7 +31,7 @@ test('a whole check-in by hand, with four stars at the end', async ({ page }) =>
   const who = await makePerson({ ...past, health: [] });
   await enter(page, who, '/check-in');
 
-  await asks(page, 'How long did you sleep last night?');
+  await asks(page, 'How many hours did you sleep last night?');
   await expect(page.getByText('8h', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('That meets your goal of 8h.')).toBeVisible();
   await button(page, 'Less sleep').click();
@@ -60,18 +60,18 @@ test('a whole check-in by hand, with four stars at the end', async ({ page }) =>
   await shot(page, '04-3-exercise');
   await sound(page);
   await button(page, 'Next').click();
-  await asks(page, 'What kind of exercise?');
+  await asks(page, 'Which type of exercise?');
   await pick(page, 'Strength');
-  await asks(page, 'How hard was it?');
+  await asks(page, 'How intense was it?');
   await shot(page, '04-4-effort');
   await pick(page, 'Moderate');
-  await asks(page, 'How long did you feel hungry today?');
-  await page.getByRole('radio', { name: '1 to 2 hours' }).check();
+  await asks(page, 'For how long did you experience hunger today?');
+  await page.getByRole('radio', { name: '1-2 hours' }).check();
   await shot(page, '04-5-hunger');
   await sound(page);
   await button(page, 'Next').click();
 
-  await asks(page, 'How many protein servings today?');
+  await asks(page, 'How many protein servings did you have today?');
   await expect(page.getByText('Your goal is 3.5.')).toBeVisible();
   const protein = page.getByRole('slider', { name: 'Protein' });
   await protein.focus();
@@ -122,9 +122,9 @@ test('the watch fills in sleep and steps, and a typed number wins', async ({ pag
   await button(page, 'Use 9,481 from your watch').click();
   await expect(page.getByLabel('Steps, as a number')).toHaveValue('9,481');
   await type(page, 'Steps', '10000');
-  await pick(page, 'Rest day');
-  await asks(page, 'How long did you feel hungry today?');
-  await pick(page, 'Not at all');
+  await pick(page, 'Took a rest day');
+  await asks(page, 'For how long did you experience hunger today?');
+  await pick(page, 'Was not hungry at all');
   await eatWell(page);
   await asks(page, 'Three stars today');
   await expect(page.getByLabel('Steps: no star')).toBeVisible();
@@ -174,7 +174,7 @@ test('a first save without internet says where it is', async ({ page }) => {
   await button(page, 'Next').click();
   await type(page, 'Steps', '3000');
   await pick(page, 'No');
-  await pick(page, 'Most of the day');
+  await pick(page, 'Hungry most of the time');
   for (const name of ['Protein', 'Fiber', 'Starch', 'Fun foods', 'Milk or curd']) await type(page, name, '0', 'None');
   await page.route(API, (r) => r.abort());
   await type(page, 'Water', '1', 'Save');
@@ -192,15 +192,15 @@ test('answers can be changed, and a changed one can ask for more', async ({ page
   await asks(page, 'Your answers');
   await shot(page, '04-review');
   await sound(page);
-  await page.getByRole('button', { name: 'Exercise Rest day' }).click();
+  await page.getByRole('button', { name: 'Exercise Took a rest day' }).click();
   await expect(button(page, 'Save')).toBeVisible();
   await pick(page, 'Yes');
-  await asks(page, 'What kind of exercise?');
-  await pick(page, 'Cardio');
-  await asks(page, 'How hard was it?');
-  await page.getByRole('radio', { name: 'Hard' }).check();
+  await asks(page, 'Which type of exercise?');
+  await pick(page, 'Endurance');
+  await asks(page, 'How intense was it?');
+  await page.getByRole('radio', { name: 'High' }).check();
   await button(page, 'Save').click();
-  await expect(page.getByRole('button', { name: 'Effort Hard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Intensity High' })).toBeVisible();
   expect(await row(who.id)).toMatchObject({ exercise: 'done', exercise_type: 'cardio', intensity: 'hard' });
   // Going back from an edit keeps the old answer.
   await page.getByRole('button', { name: /^Steps/ }).click();
@@ -226,7 +226,7 @@ test('the next morning it asks about yesterday', async ({ page }) => {
   const who = await makePerson({ firstDay: day(-5) });
   await enter(page, who, '/check-in', at);
   const yesterday = addDays(TODAY, at.getDate() === new Date(`${TODAY}T12:00`).getDate() ? -1 : 0);
-  await asks(page, `How long did you sleep on ${weekdayName(addDays(yesterday, -1))} night?`);
+  await asks(page, `How many hours did you sleep on ${weekdayName(addDays(yesterday, -1))} night?`);
   await button(page, 'Next').click();
   await asks(page, 'How many steps did you walk yesterday?');
 });
@@ -268,14 +268,14 @@ test('help says what one serving is, and closes in every usual way', async ({ pa
   await page.getByLabel('Protein, as a number').fill('2');
   await expect(page.getByRole('slider', { name: 'Protein' })).toHaveValue('2');
   await expect(sheet).toBeHidden();
-  await asks(page, 'How many protein servings today?');
+  await asks(page, 'How many protein servings did you have today?');
 });
 
 test('every question fits with large text on a small phone', async ({ page }) => {
   const who = await makePerson({ ...someWeeks(1), health: [{ day: TODAY, steps: 9_481, sleepMinutes: 455 }] });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await enter(page, who, '/check-in');
-  await asks(page, 'How long did you sleep last night?');
+  await asks(page, 'How many hours did you sleep last night?');
   await largeText(page);
   await sound(page);
   await shot(page, '04-large-1', true);
@@ -288,12 +288,12 @@ test('every question fits with large text on a small phone', async ({ page }) =>
   await sound(page);
   await pick(page, 'Yes');
   await sound(page);
-  await pick(page, 'Cardio');
+  await pick(page, 'Endurance');
   await sound(page);
   await shot(page, '04-large-3', true);
-  await pick(page, 'Hard');
+  await pick(page, 'High');
   await sound(page);
-  await pick(page, '3 to 4 hours');
+  await pick(page, '3-4 hours');
   await sound(page);
   await eatWell(page);
   await asks(page, 'Three stars today');
@@ -307,8 +307,8 @@ test('with reduced motion there is no confetti', async ({ page }) => {
   await enter(page, who, '/check-in');
   await button(page, 'Next').click();
   await type(page, 'Steps', '12000');
-  await pick(page, 'Rest day');
-  await pick(page, '1 to 2 hours');
+  await pick(page, 'Took a rest day');
+  await pick(page, '1-2 hours');
   await eatWell(page);
   await asks(page, 'All four stars');
   await expect(page.getByText('100', { exact: true }).first()).toBeVisible();

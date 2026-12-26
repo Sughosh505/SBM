@@ -19,13 +19,13 @@ export default async function steps(w) {
 
   await w.click('link', 'Go to Home');
   await w.click('button', 'Start check-in');
-  await w.see('How long did you sleep last night?');
+  await w.see('How many hours did you sleep last night?');
   await w.click('button', 'Next');
   await w.type('Steps, as a number', '9000');
   await w.click('button', 'Next');
-  await w.click('radio', 'Rest day');
+  await w.click('radio', 'Took a rest day');
   await w.click('button', 'Next');
-  await w.click('radio', '1 to 2 hours');
+  await w.click('radio', '1-2 hours');
   await w.click('button', 'Next');
   for (const [name, servings] of ANSWERS) {
     await w.type(`${name}, as a number`, servings);

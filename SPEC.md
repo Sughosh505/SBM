@@ -31,23 +31,25 @@ reminders. A build that has no database yet can be tried: it keeps everything on
 
 ## 3. The check-in
 
-One question per screen, in this order. Steps 4 and 5 appear only after "Yes" in step 3.
+One question per screen, in this order. The words and the answers are the ones in the owner's video of
+26 December 2026, and are not changed without the owner. Steps 4 and 5 appear only after "Yes" in step 3.
 
 | # | Question | Answer | Default goal |
 |---|---|---|---|
-| 1 | How long did you sleep last night? | 0 to 14 h, steps of 15 min | 8 h |
+| 1 | How many hours did you sleep last night? | 0 to 14 h, steps of 15 min | 8 h |
 | 2 | How many steps did you walk today? | 0 to 40,000, steps of 50 | 12,000 |
-| 3 | Did you exercise today? | Yes, Rest day, No | 4 days a week |
-| 4 | What kind of exercise? | Strength, Cardio, Both | |
-| 5 | How hard was it? | Light, Moderate, Hard | |
-| 6 | How long did you feel hungry today? | Not at all, 1 to 2 hours, 3 to 4 hours, Most of the day | |
-| 7 | How many protein servings? | 0 to 8, steps of 0.5 | 3.5 |
-| 8 | How many fiber servings? | 0 to 8, steps of 0.5 | 3 |
-| 9 | How many starch servings? | 0 to 8, steps of 0.5 | 3.5 |
-| 10 | How many fun food servings? | 0 to 8, steps of 0.5 | 1 |
-| 11 | How many milk or curd servings? | 0 to 8, steps of 0.5 | 1 |
-| 12 | How much water did you drink? | 0 to 6 litres, steps of 0.25 | 2 |
+| 3 | Did you exercise today? | Yes; No, missed it; Took a rest day | 4 days a week |
+| 4 | Which type of exercise? | Strength, Endurance, Hybrid | |
+| 5 | How intense was it? | Light, Moderate, High | |
+| 6 | For how long did you experience hunger today? | Was not hungry at all, 1-2 hours, 3-4 hours, Hungry most of the time | |
+| 7 | How many protein servings did you have today? | 0 to 8, steps of 0.5 | 3.5 |
+| 8 | How many fiber servings did you have today? | 0 to 8, steps of 0.5 | 3 |
+| 9 | How many starch servings did you have today? | 0 to 8, steps of 0.5 | 3.5 |
+| 10 | How many fun food servings did you have today? | 0 to 8, steps of 0.5 | 1 |
+| 11 | How many milk/yogurt servings did you have today? | 0 to 8, steps of 0.5 | 1 |
+| 12 | How much water did you drink today? | 0 to 8 litres, steps of 0.25 | 2 |
 
+- Everyone sets these goals during the first setup, starting from the ones above.
 - Steps and sleep are filled in when the watch has sent them, and can be changed by hand.
 - Food questions link to the matching page of the food guide.
 - A half-finished check-in is kept on the phone and picked up again.
@@ -59,7 +61,7 @@ Every answer about food gets one of three levels.
 
 | Answer | On target | Close | Off target |
 |---|---|---|---|
-| Hunger | 1 to 4 hours | Not at all | Most of the day |
+| Hunger | 1-2 or 3-4 hours | Was not hungry at all | Hungry most of the time |
 | Protein | goal to goal + 1.5 | up to 1 below, or more than 1.5 above | more than 1 below |
 | Fiber | goal or more | up to 1 below | more than 1 below |
 | Starch | goal - 0.5 to goal | goal - 1.5 to goal + 1 | anything else |

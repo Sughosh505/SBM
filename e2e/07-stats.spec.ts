@@ -106,12 +106,12 @@ test('a day without an answer is a hole, and the watch fills in what it knows', 
   const exercise = card(page, 'Exercise');
   await expect(exercise).toContainText('Out of 4 logged, goal 4 a week');
   await expect(exercise).toContainText('3 stars from 4 check-ins');
-  await expect(exercise).toContainText('Strength 1, cardio 1.');
+  await expect(exercise).toContainText('Strength 1, endurance 1.');
   expect((await rows(exercise)).slice(0, 4)).toEqual([
-    `${longDate(on(0))}Strength, moderate, star`,
+    `${longDate(on(0))}Strength, moderate intensity, star`,
     `${longDate(on(1))}Rest day, star`,
     `${longDate(on(2))}nothing logged`,
-    `${longDate(on(3))}Cardio, hard, star`,
+    `${longDate(on(3))}Endurance, high intensity, star`,
   ]);
   await exercise.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_500);

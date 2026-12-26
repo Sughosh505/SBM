@@ -63,19 +63,19 @@ A module is done when all three boxes are ticked.
 |---|---|---|---|---|---|
 | 0 | Foundation: tooling, docs, tokens, app shell | [x] | [x] | [x] | Tested through module 3. Design linter: 0 failures. Outbox has 6 tests of its own |
 | 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
-| 2 | Server, database and security | [x] | [x] | [x] | Rebuilt as a server of our own, because no Supabase project was free. 57 server tests pass, here and on GitHub against Postgres 18. 21 protections taken out one at a time, 20 caught, the other cannot show with a single connection |
-| 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 10 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
-| 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
+| 2 | Server, database and security | [x] | [x] | [x] | Rebuilt as a server of our own, because no Supabase project was free. 59 server tests pass, here and on GitHub against Postgres 18. 21 protections taken out one at a time, 20 caught, the other cannot show with a single connection |
+| 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 10 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text. All ten goals are now set during the setup, tested up to the saved row |
+| 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens. The questions and answers are now word for word those of the owner's video |
 | 5 | Home | [x] | [x] | [x] | 11 browser tests pass, MCP walk 05 passes, 141 unit tests pass. The tests found taps lost behind the header and an endless loading page without internet. Both fixed. Looked at 17 screens, and at three motions frame by frame |
 | 6 | Food guide | [x] | [x] | [x] | 3 browser tests pass, MCP walk 06 passes, 141 unit tests pass. Looked at 8 screens, 2 of them with the largest text |
 | 7 | Stats and weekly trends | [x] | [x] | [ ] | 10 browser tests pass, MCP walk 07 passes, 235 unit tests pass. 12 rules broken on purpose, all 12 caught. Past weeks were held to today's goals and watch-only days counted as stars, both fixed. Looked at 18 screens, 4 of them with the largest text. Design linter not run |
 | 8 | Profile, goals and help | [x] | [x] | [x] | 10 browser tests pass, MCP walk 08 passes, 187 unit tests pass. The limits are read from the migration by a test. Looked at 21 screens, 9 of them with the largest text |
 | 9 | Reminders | [x] | [x] | [ ] | 7 browser tests pass against a pretend phone, MCP walk 09 passes. No alarm has rung on a real phone yet |
-| 10 | Steps and sleep from the watch | [x] | [ ] | [ ] | 6 browser tests pass against a pretend phone, MCP walk 10 passes. On the emulator sleep and permissions pass, and the daily total of steps fails |
+| 10 | Steps and sleep from the watch | [x] | [x] | [ ] | 6 browser tests pass against a pretend phone, MCP walk 10 passes. On GitHub's emulator sleep, permissions and the daily total of steps pass. Not tried with a real watch yet |
 | 11 | Android app, signing and updates | [ ] | [ ] | [ ] | |
 | 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026. A Neon database is connected, its tables were made by the build, and `/api` answers ok. No account has been tried on it yet |
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
 
 ## Waiting on the owner
 
-- Setting up both accounts on the live app, and trying it on a phone.
+- Setting up the accounts on the live app, and trying it on a phone.

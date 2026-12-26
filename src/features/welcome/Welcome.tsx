@@ -1,27 +1,36 @@
-import { ArrowRightIcon, BarbellIcon, BowlFoodIcon, CheckIcon, FootprintsIcon, MoonStarsIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useNow } from '@/app/now';
 import { useMe } from '@/data/me';
 import { toDay } from '@/domain/day';
-import { formatKg, formatMinutes, formatNumber } from '@/domain/format';
+import { formatKg } from '@/domain/format';
+import { goalText, type GoalId } from '@/domain/goals';
 import { WEIGHT_RANGE } from '@/domain/weight';
 import { BigNumber } from '@/ui/BigNumber';
 import { Button } from '@/ui/Button';
 import { Flow, QuestionTitle } from '@/ui/Flow';
 import { Stepper } from '@/ui/Stepper';
 import { TAPES } from '@/ui/tapes';
-import { TONE, type Tone } from '@/ui/tone';
+import { TONE } from '@/ui/tone';
+import { GOAL_NAME, GoalPicker, GoalSheet } from '../profile/GoalSheet';
+import { List, Row } from '../profile/parts';
 
-type Step = 'goals' | 'height' | 'weight' | 'goal';
+type MainGoal = 'sleepMinutes' | 'steps' | 'exerciseDays';
+type Step = MainGoal | 'food' | 'height' | 'weight' | 'goal';
 
-/** The first setup: what the goals are, then a few optional numbers about the person. */
+const GOALS: MainGoal[] = ['sleepMinutes', 'steps', 'exerciseDays'];
+const isMain = (step: Step): step is MainGoal => (GOALS as Step[]).includes(step);
+const FOOD: GoalId[] = ['foodPoints', 'protein', 'fiber', 'starch', 'fun', 'milk', 'water'];
+
+/** The first setup: the person's own goals, then a few optional numbers about them. */
 export function Welcome() {
-  const { profile, save } = useMe();
+  const { profile, targets, save } = useMe();
   const now = useNow();
   const navigate = useNavigate();
-  const [step, setStep] = useState<Step>('goals');
+  const [step, setStep] = useState<Step>('sleepMinutes');
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [goals, setGoals] = useState(targets);
   const [height, setHeight] = useState(165);
   const [weight, setWeight] = useState(70);
   const [goal, setGoal] = useState<number | null>(null);
@@ -29,7 +38,7 @@ export function Welcome() {
   const [busy, setBusy] = useState(false);
   if (profile.ready && !busy) return <Navigate to="/" replace />;
 
-  const steps: Step[] = skipped.weight ? ['goals', 'height', 'weight'] : ['goals', 'height', 'weight', 'goal'];
+  const steps: Step[] = [...GOALS, 'food', 'height', 'weight', ...(skipped.weight ? [] : ['goal' as const])];
   const index = steps.indexOf(step);
   const go = (to: Step, d: 1 | -1) => {
     setDirection(d);
@@ -52,12 +61,29 @@ export function Welcome() {
   };
 
   const next = <ArrowRightIcon weight="bold" />;
+  const onward = (to: Step) => (
+    <Button look="light" icon={next} onClick={() => go(to, 1)}>
+      Next
+    </Button>
+  );
+  // Each goal is saved as it is passed, so a setup that is broken off keeps what was chosen.
+  const setGoalAt = (id: MainGoal) => (
+    <Button
+      look="light"
+      icon={next}
+      onClick={() => {
+        if (goals[id] !== targets[id]) void save({ kind: 'targets', targets: { ...targets, [id]: goals[id] } }).catch(() => {});
+        go(steps[steps.indexOf(id) + 1]!, 1);
+      }}
+    >
+      Next
+    </Button>
+  );
   const footer = {
-    goals: (
-      <Button onClick={() => go('height', 1)} icon={next}>
-        Sounds good
-      </Button>
-    ),
+    sleepMinutes: setGoalAt('sleepMinutes'),
+    steps: setGoalAt('steps'),
+    exerciseDays: setGoalAt('exerciseDays'),
+    food: onward('height'),
     height: (
       <>
         <Button look="light" icon={next} onClick={() => { setSkipped((s) => ({ ...s, height: false })); go('weight', 1); }}>
@@ -100,7 +126,13 @@ export function Welcome() {
         onBack={index > 0 && !busy ? () => go(steps[index - 1]!, -1) : undefined}
         footer={footer}
       >
-        {step === 'goals' && <Goals />}
+        {isMain(step) && (
+          <>
+            <QuestionTitle>{asking(step, profile.name)}</QuestionTitle>
+            <GoalPicker id={step} value={goals[step]} onChange={(value) => setGoals((g) => ({ ...g, [step]: value }))} className="flex-1 justify-center gap-8 py-6" />
+          </>
+        )}
+        {step === 'food' && <FoodGoals />}
         {step === 'height' && (
           <Amount title="How tall are you?" name="Height" unit="cm" text={String(height)} value={height} min={100} max={230} tape="cm" decimals={0} onChange={setHeight} note="Used for one thing: working out your BMI." />
         )}
@@ -115,31 +147,38 @@ export function Welcome() {
   );
 }
 
-function Goals() {
-  const { profile, targets: t } = useMe();
-  const rows: { tone: Tone; icon: React.ReactNode; name: string; goal: string }[] = [
-    { tone: 'sleep', icon: <MoonStarsIcon weight="fill" />, name: 'Sleep', goal: `${formatMinutes(t.sleepMinutes)} a night` },
-    { tone: 'steps', icon: <FootprintsIcon weight="fill" />, name: 'Steps', goal: `${formatNumber(t.steps)} a day` },
-    { tone: 'exercise', icon: <BarbellIcon weight="fill" />, name: 'Exercise', goal: `${t.exerciseDays} days a week` },
-    { tone: 'food', icon: <BowlFoodIcon weight="fill" />, name: 'Food', goal: `${t.foodPoints} points a day` },
-  ];
+function asking(goal: MainGoal, name: string): string {
+  switch (goal) {
+    case 'sleepMinutes':
+      return `Hello ${name}. How long do you want to sleep each night?`;
+    case 'steps':
+      return 'How many steps do you want to walk each day?';
+    case 'exerciseDays':
+      return 'How many days a week do you want to exercise?';
+  }
+}
+
+/** Seven goals on one page, as most people keep the ones they start with. */
+function FoodGoals() {
+  const { targets } = useMe();
+  const [sheet, setSheet] = useState<{ id: GoalId; n: number; open: boolean }>({ id: 'foodPoints', n: 0, open: false });
   return (
     <>
-      <QuestionTitle>Hello {profile.name}. These are your goals.</QuestionTitle>
-      <ul className="mt-7 flex flex-col gap-2.5">
-        {rows.map((r) => (
-          <li key={r.name} className="flex min-h-18 items-center gap-4 rounded-tile bg-tile px-5 py-3">
-            <span className={`text-2xl ${TONE[r.tone].icon}`} aria-hidden>
-              {r.icon}
-            </span>
-            <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-4">
-              <span className="text-lg font-medium">{r.name}</span>
-              <span className="text-lg whitespace-nowrap text-soft tabular-nums">{r.goal}</span>
-            </span>
-          </li>
+      <QuestionTitle>What are your food goals for a day?</QuestionTitle>
+      <p className="mt-3 text-soft">These are a good start. Tap one to change it.</p>
+      <List className="mt-5">
+        {FOOD.map((id) => (
+          <Row
+            key={id}
+            mark={<span aria-hidden className={`h-5 w-1 shrink-0 rounded-full ${TONE.food.fill}`} />}
+            label={GOAL_NAME[id]}
+            value={goalText(id, targets[id])}
+            onClick={() => setSheet((s) => ({ id, n: s.n + 1, open: true }))}
+          />
         ))}
-      </ul>
-      <p className="mt-5 text-soft">You can change them any time in Profile.</p>
+      </List>
+      <p className="mt-5 text-soft">You can change all your goals later in Profile.</p>
+      <GoalSheet key={sheet.n} id={sheet.id} open={sheet.open} guided={false} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
     </>
   );
 }

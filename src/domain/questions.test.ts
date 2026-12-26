@@ -34,8 +34,8 @@ describe('wording', () => {
   it('names the right night and day, also the next morning', () => {
     const evening = at('2026-12-25', 21);
     const morning = at('2026-12-26', 9);
-    expect(ask('sleepMinutes', '2026-12-25', evening)).toBe('How long did you sleep last night?');
-    expect(ask('sleepMinutes', '2026-12-25', morning)).toBe('How long did you sleep on Thursday night?');
+    expect(ask('sleepMinutes', '2026-12-25', evening)).toBe('How many hours did you sleep last night?');
+    expect(ask('sleepMinutes', '2026-12-25', morning)).toBe('How many hours did you sleep on Thursday night?');
     expect(ask('steps', '2026-12-25', evening)).toBe('How many steps did you walk today?');
     expect(ask('steps', '2026-12-25', morning)).toBe('How many steps did you walk yesterday?');
     for (const q of QUESTIONS) expect(ask(q.id, '2026-12-25', morning)).toMatch(/\?$/);

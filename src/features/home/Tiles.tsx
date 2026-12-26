@@ -93,7 +93,7 @@ export function Tiles({ now }: { now: Date }) {
 }
 
 const exerciseWord = (c: CheckIn): string => {
-  if (c.exercise === 'done') return c.exerciseType === 'both' ? 'Strength, cardio' : TYPE_LABEL[c.exerciseType ?? 'cardio'];
+  if (c.exercise === 'done') return TYPE_LABEL[c.exerciseType ?? 'cardio'];
   return c.exercise === 'rest' ? 'Rest day' : 'None';
 };
 

@@ -67,7 +67,7 @@ export function goalText(id: GoalId, value: number): string {
 }
 
 /** The most a check-in can hold, so a range never promises more than can be answered. */
-const ANSWER_MAX = { protein: 8, fiber: 8, starch: 8, milk: 8, fun: 8, water: 6 } as const;
+const ANSWER_MAX = { protein: 8, fiber: 8, starch: 8, milk: 8, fun: 8, water: 8 } as const;
 
 export type RangedGoal = Exclude<GoalId, 'exerciseDays'>;
 

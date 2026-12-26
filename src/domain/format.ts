@@ -72,22 +72,22 @@ export function greeting(now: Date): string {
 
 export const EXERCISE_LABEL: Record<Exercise, string> = {
   done: 'Yes',
-  rest: 'Rest day',
-  missed: 'No',
+  rest: 'Took a rest day',
+  missed: 'No, missed it',
 };
 export const TYPE_LABEL: Record<ExerciseType, string> = {
   strength: 'Strength',
-  cardio: 'Cardio',
-  both: 'Both',
+  cardio: 'Endurance',
+  both: 'Hybrid',
 };
 export const INTENSITY_LABEL: Record<Intensity, string> = {
   light: 'Light',
   moderate: 'Moderate',
-  hard: 'Hard',
+  hard: 'High',
 };
 export const HUNGER_LABEL: Record<Hunger, string> = {
-  none: 'Not at all',
-  short: '1 to 2 hours',
-  medium: '3 to 4 hours',
-  long: 'Most of the day',
+  none: 'Was not hungry at all',
+  short: '1-2 hours',
+  medium: '3-4 hours',
+  long: 'Hungry most of the time',
 };

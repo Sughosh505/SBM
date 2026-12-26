@@ -133,7 +133,7 @@ test('new stars fly into the counter', async ({ page }) => {
   await button(page, 'Close').click();
   await button(page, 'Continue check-in').click();
 
-  await page.getByRole('heading', { name: 'How long did you sleep last night?' }).waitFor();
+  await page.getByRole('heading', { name: 'How many hours did you sleep last night?' }).waitFor();
   await button(page, 'Next').click();
   const fill = async (name: string, value: string, go = 'Next') => {
     await page.getByLabel(`${name}, as a number`).fill(value);
@@ -144,8 +144,8 @@ test('new stars fly into the counter', async ({ page }) => {
     await button(page, 'Next').click();
   };
   await fill('Steps', '3000');
-  await pick('Rest day');
-  await pick('1 to 2 hours');
+  await pick('Took a rest day');
+  await pick('1-2 hours');
   for (const [name, n] of [['Protein', '3.5'], ['Fiber', '3'], ['Starch', '3.5'], ['Fun foods', '1'], ['Milk or curd', '1']] as const) await fill(name, n);
   await fill('Water', '2', 'Save');
   await expect(page.getByRole('heading', { name: 'Three stars today' })).toBeVisible();

@@ -36,7 +36,7 @@ const servings = (id: AmountQuestion['id']): AmountQuestion => ({
 export const QUESTIONS: readonly Question[] = [
   { id: 'sleepMinutes', kind: 'amount', min: 0, max: 840, step: 15, unit: 'time' },
   { id: 'steps', kind: 'amount', min: 0, max: 40_000, step: 50, unit: 'steps' },
-  { id: 'exercise', kind: 'choice', options: ['done', 'rest', 'missed'] },
+  { id: 'exercise', kind: 'choice', options: ['done', 'missed', 'rest'] },
   { id: 'exerciseType', kind: 'choice', options: ['strength', 'cardio', 'both'] },
   { id: 'intensity', kind: 'choice', options: ['light', 'moderate', 'hard'] },
   { id: 'hunger', kind: 'choice', options: ['none', 'short', 'medium', 'long'] },
@@ -45,7 +45,7 @@ export const QUESTIONS: readonly Question[] = [
   servings('starch'),
   servings('fun'),
   servings('milk'),
-  { id: 'water', kind: 'amount', min: 0, max: 6, step: 0.25, unit: 'litres' },
+  { id: 'water', kind: 'amount', min: 0, max: 8, step: 0.25, unit: 'litres' },
 ];
 
 /** Answers so far. A question that has not been reached is missing. */
@@ -66,28 +66,28 @@ export function ask(id: QuestionId, day: Day, now: Date): string {
   switch (id) {
     case 'sleepMinutes':
       return day === toDay(now)
-        ? 'How long did you sleep last night?'
-        : `How long did you sleep on ${weekdayName(addDays(day, -1))} night?`;
+        ? 'How many hours did you sleep last night?'
+        : `How many hours did you sleep on ${weekdayName(addDays(day, -1))} night?`;
     case 'steps':
       return `How many steps did you walk ${when}?`;
     case 'exercise':
       return `Did you exercise ${when}?`;
     case 'exerciseType':
-      return 'What kind of exercise?';
+      return 'Which type of exercise?';
     case 'intensity':
-      return 'How hard was it?';
+      return 'How intense was it?';
     case 'hunger':
-      return `How long did you feel hungry ${when}?`;
+      return `For how long did you experience hunger ${when}?`;
     case 'protein':
-      return `How many protein servings ${when}?`;
+      return `How many protein servings did you have ${when}?`;
     case 'fiber':
-      return `How many fiber servings ${when}?`;
+      return `How many fiber servings did you have ${when}?`;
     case 'starch':
-      return `How many starch servings ${when}?`;
+      return `How many starch servings did you have ${when}?`;
     case 'fun':
-      return `How many fun food servings ${when}?`;
+      return `How many fun food servings did you have ${when}?`;
     case 'milk':
-      return `How many milk or curd servings ${when}?`;
+      return `How many milk/yogurt servings did you have ${when}?`;
     case 'water':
       return `How much water did you drink ${when}?`;
   }

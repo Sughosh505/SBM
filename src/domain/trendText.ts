@@ -58,7 +58,7 @@ export function averageText(id: TrendId, value: number): Figure {
 export function answerFigure(id: TrendId, value: number, c?: CheckIn): Figure {
   if (id !== 'exercise') return { text: written(id, value), unit: unit(id, value) };
   if (c?.exercise !== 'done') return { text: c?.exercise === 'rest' ? 'Rest day' : 'None', unit: '' };
-  return { text: c.exerciseType === 'both' ? 'Strength, cardio' : TYPE_LABEL[c.exerciseType!], unit: '' };
+  return { text: TYPE_LABEL[c.exerciseType!], unit: '' };
 }
 
 /** How the average compares, and never whether that is good. Null when there is nothing fair to say. */
@@ -101,7 +101,7 @@ export function dayNote(id: TrendId, p: Point, status: DayStatus, c?: CheckIn, s
     if (p.level) return LEVEL[p.level];
     if (id === 'score') return `${stars} of 4 stars`;
     const star = p.hit ? 'star' : 'no star';
-    return id === 'exercise' && c?.intensity ? `${INTENSITY_LABEL[c.intensity].toLowerCase()}, ${star}` : star;
+    return id === 'exercise' && c?.intensity ? `${INTENSITY_LABEL[c.intensity].toLowerCase()} intensity, ${star}` : star;
   };
   return `${dayDate(p.day)}, ${how()}`;
 }

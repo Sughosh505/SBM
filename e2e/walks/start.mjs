@@ -6,9 +6,11 @@ export async function start(w, { name = 'Asha' } = {}) {
   await w.type('Email', email);
   await w.type('Password', 'local-only-password');
   await w.click('button', 'Create account');
-  await w.see(`Hello ${name}. These are your goals.`);
-  await w.click('button', 'Sounds good');
-  await w.see('How tall are you?');
+  await w.see(`Hello ${name}. How long do you want to sleep each night?`);
+  for (const next of ['How many steps do you want to walk each day?', 'How many days a week do you want to exercise?', 'What are your food goals for a day?', 'How tall are you?']) {
+    await w.click('button', 'Next');
+    await w.see(next);
+  }
   await w.click('button', 'Next');
   await w.see('What do you weigh now?');
   await w.click('button', 'Next');

@@ -3,7 +3,7 @@ import type { Day } from './day';
 export type Exercise = 'done' | 'rest' | 'missed';
 export type ExerciseType = 'strength' | 'cardio' | 'both';
 export type Intensity = 'light' | 'moderate' | 'hard';
-/** How long someone felt hungry: not at all, 1 to 2 hours, 3 to 4 hours, most of the day. */
+/** How long someone felt hungry, from not at all to most of the time. */
 export type Hunger = 'none' | 'short' | 'medium' | 'long';
 /** Where a number came from. Watch numbers keep following the watch, typed ones stay put. */
 export type Source = 'watch' | 'typed';

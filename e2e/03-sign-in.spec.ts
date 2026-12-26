@@ -9,6 +9,13 @@ const fillJoin = async (page: Page, email: string, password = PASSWORD) => {
   await page.getByRole('button', { name: 'Create account' }).click();
 };
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+/** Through the four pages of goals, leaving them as they are. */
+const keepGoals = async (page: Page) => {
+  for (const title of ['How long do you want to sleep', 'How many steps', 'How many days a week', 'What are your food goals']) {
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await button(page, 'Next').click();
+  }
+};
 
 test('someone joins and sets up', async ({ page }) => {
   await page.clock.setFixedTime(EVENING);
@@ -28,12 +35,37 @@ test('someone joins and sets up', async ({ page }) => {
   await sound(page);
 
   await fillJoin(page, email);
-  await expect(page.getByRole('heading', { name: 'Hello Asha. These are your goals.' })).toBeVisible();
-  await expect(page.getByText('8h a night')).toBeVisible();
-  await expect(page.getByText('12,000 a day')).toBeVisible();
+  // Every goal is theirs to set, starting from the standard one.
+  await expect(page.getByRole('heading', { name: 'Hello Asha. How long do you want to sleep each night?' })).toBeVisible();
+  await expect(page.getByText('A star for 7h of sleep or more.')).toBeVisible();
+  await button(page, 'Less sleep').click();
   await shot(page, '03-welcome-goals');
   await sound(page);
-  await button(page, 'Sounds good').click();
+  await button(page, 'Next').click();
+  await expect(page.getByRole('heading', { name: 'How many steps do you want to walk each day?' })).toBeFocused();
+  await page.getByLabel('Steps goal, as a number').fill('9000');
+  await page.getByLabel('Steps goal, as a number').blur();
+  await button(page, 'Next').click();
+  await expect(page.getByRole('heading', { name: 'How many days a week do you want to exercise?' })).toBeFocused();
+  await button(page, 'More exercise').click();
+  await shot(page, '03-welcome-exercise');
+  await button(page, 'Next').click();
+  await expect(page.getByRole('heading', { name: 'What are your food goals for a day?' })).toBeFocused();
+  await shot(page, '03-welcome-food');
+  await sound(page);
+  await page.getByRole('button', { name: /^Protein/ }).click();
+  const goal = page.getByRole('dialog', { name: 'Protein goal' });
+  await expect(goal.getByRole('link')).toHaveCount(0);
+  await goal.getByLabel('Protein goal, as a number').fill('4');
+  await goal.getByLabel('Protein goal, as a number').blur();
+  await goal.getByRole('button', { name: 'Save' }).click();
+  await expect(goal).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Protein/ })).toContainText('4');
+  // Going back shows what was chosen.
+  await button(page, 'Back').click();
+  await expect(page.getByLabel('Exercise goal, as a number')).toHaveValue('5');
+  await button(page, 'Next').click();
+  await button(page, 'Next').click();
 
   await expect(page.getByRole('heading', { name: 'How tall are you?' })).toBeFocused();
   await page.getByLabel('Height in cm').fill('172');
@@ -55,6 +87,8 @@ test('someone joins and sets up', async ({ page }) => {
   const [saved] = await sql('select p.* from public.profiles p join private.accounts a on a.id = p.id where a.email = $1', [email]);
   expect(saved).toMatchObject({ display_name: 'Asha', first_day: TODAY, height_cm: 172, start_weight_kg: 70.1, goal_weight_kg: 64.5 });
   expect(saved!.onboarded_at).not.toBeNull();
+  const [goals] = await sql('select * from public.targets where user_id = $1', [saved!.id]);
+  expect(goals).toMatchObject({ sleep_minutes: 465, steps: 9000, exercise_days: 5, protein: 4, fiber: 3, water: 2 });
   expect(await sql('select day, kg from public.weights where user_id = $1', [saved!.id])).toEqual([{ day: TODAY, kg: 70.1 }]);
 
   // Still signed in, and not asked again.
@@ -67,7 +101,7 @@ test('height and weight can be skipped', async ({ page }) => {
   const who = await makePerson({ profile: { onboarded_at: null, height_cm: null, start_weight_kg: null, goal_weight_kg: null } });
   await enter(page, who);
   await expect(page).toHaveURL('/welcome');
-  await button(page, 'Sounds good').click();
+  await keepGoals(page);
   await button(page, 'Skip').click();
   await expect(page.getByRole('heading', { name: 'What do you weigh now?' })).toBeVisible();
   await button(page, 'Back').click();
@@ -172,10 +206,12 @@ test('the ruler follows a finger, a flick, the keys and the buttons', async ({ p
   const who = await makePerson({ profile: { onboarded_at: null } });
   // The test clock also stops the time inside touch events, and a flick needs it.
   await enter(page, who, '/welcome', 'real time');
-  await button(page, 'Sounds good').click();
+  await keepGoals(page);
   const slider = page.getByRole('slider', { name: 'Height' });
   await expect(slider).toHaveValue('165');
   await expect(slider).toHaveAttribute('aria-valuetext', '165 cm');
+  // The pages before this one have rulers too, until they have slid away.
+  await expect(page.locator('canvas')).toHaveCount(1);
   const box = (await page.locator('canvas').boundingBox())!;
   const [x, y] = [box.x + box.width / 2, box.y + 30];
   await page.waitForTimeout(400);
@@ -225,7 +261,7 @@ test('everything fits with large text on a small phone', async ({ page }) => {
   await largeText(page);
   await sound(page);
   await shot(page, '03-welcome-large', true);
-  await button(page, 'Sounds good').click();
+  await keepGoals(page);
   await expect(page.getByRole('heading', { name: 'How tall are you?' })).toBeVisible();
   await sound(page);
   await shot(page, '03-height-large', true);
