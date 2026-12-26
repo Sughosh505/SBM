@@ -65,4 +65,6 @@ the same driver as the live app, and that run is the one that counts. In both, t
 
 21 protections were taken out one at a time in a copy: running as a person, row security on each of the
 five tables, the lists of tables and columns, the password check, the fingerprint, the half year, the
-limits, and so on. The tests failed for every one of them.
+limits, and so on. The tests failed for 20 of them. The other is a lock that makes tries wait for each
+other when they arrive at the same moment. The database used here has a single connection, so without the
+lock nothing changes.

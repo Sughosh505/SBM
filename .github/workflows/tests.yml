@@ -12,7 +12,7 @@ permissions:
   contents: read
 env:
   # Exists only while a job runs. As on the live database, the owner is no superuser.
-  DATABASE_URL: postgres://sbm_owner:local-only@localhost:5432/postgres
+  DATABASE_URL: postgres://sbm_owner:local-only@localhost:5432/sbm
 jobs:
   check:
     name: Types, lint and unit tests
@@ -42,8 +42,11 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - &owner
-        name: Make the owner
-        run: psql postgres://postgres:local-only@localhost:5432/postgres -c "create role sbm_owner login createrole createdb password 'local-only'"
+        name: Make the owner and a database of its own
+        run: >-
+          psql postgres://postgres:local-only@localhost:5432/postgres -v ON_ERROR_STOP=1
+          -c "create role sbm_owner login createrole createdb password 'local-only'"
+          -c "create database sbm owner sbm_owner"
       - run: npm run test:db
       - name: Bring a database up to date the way Vercel does, twice
         run: node scripts/migrate.mjs && node scripts/migrate.mjs
