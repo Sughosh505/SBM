@@ -1,4 +1,4 @@
-import { enter, expect, makePerson, test } from './support';
+import { enter, expect, makePerson, shot, sound, test } from './support';
 import { onPhone, phoneOf } from './phone';
 
 const newer = { version: '1.0.99999999', file: '/updates/x.zip', checksum: 'abc', level: 1 };
@@ -31,4 +31,18 @@ test('pages that are older, broken, or made for a newer app are left alone', asy
     expect((await phoneOf(other)).bundles).toEqual([]);
     await other.close();
   }
+});
+
+test('Profile says when a newer version is ready, or has to be installed', async ({ page }) => {
+  await onPhone(page, {}, newer);
+  await enter(page, await makePerson(), '/profile');
+  await expect(page.getByText('A newer version is ready. It opens the next time you start SBM.')).toBeVisible();
+  await shot(page, '11-ready');
+  await sound(page);
+
+  const other = await page.context().browser()!.newPage({ baseURL: new URL(page.url()).origin });
+  await onPhone(other, {}, { ...newer, level: 2 });
+  await enter(other, await makePerson(), '/profile');
+  await expect(other.getByText('There is a newer SBM that has to be installed.')).toBeVisible();
+  await other.close();
 });

@@ -8,6 +8,8 @@ on:
       - capacitor.config.json
       - package-lock.json
       - src/native/**
+      - scripts/release.mjs
+      - scripts/version.mjs
       - e2e/android/**
       - .github/workflows/android.yml
   workflow_dispatch:
@@ -53,6 +55,47 @@ jobs:
           path: android/app/build/reports/lint-results-release.*
           retention-days: 7
 
+  installed:
+    name: The installed app on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - *node
+      - *java
+      - *gradle
+      - run: npm ci
+      - name: Build an old app and a new one, and sign both with a key for this test
+        run: |
+          app() {
+            npm run build && npx cap sync android
+            (cd android && ./gradlew --console=plain assembleRelease)
+            node scripts/release.mjs android/app/build/outputs/apk/release/app-release-unsigned.apk $1
+          }
+          VITE_VERSION=1.0.1 SBM_VERSION=1.0.1 SBM_VERSION_CODE=1 app --new-key
+          node scripts/version.mjs > version.env && set -a && . ./version.env && set +a
+          app
+          mkdir apks && mv private/SBM-1.0.1.apk apks/old.apk && mv private/SBM-*.apk apks/new.apk
+      - &kvm
+        name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: node e2e/android/app.mjs apks/old.apk apks/new.apk
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures
+          path: e2e/shots
+          retention-days: 7
+
   health:
     name: Health Connect on an emulator
     runs-on: ubuntu-latest
@@ -65,11 +108,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
-      - name: Let the emulator use the processor
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+      - *kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           # Health Connect is part of Android from 14 on.

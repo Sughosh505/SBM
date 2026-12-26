@@ -1,7 +1,8 @@
 import { BellIcon, QuestionIcon, TargetIcon, WatchIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useMe } from '@/data/me';
 import { formatKg, formatNumber, fullDate } from '@/domain/format';
+import { lastFound, onFound } from '@/native/update';
 import { Button } from '@/ui/Button';
 import { AboutSheet, type Detail } from './AboutSheet';
 import { List, Row, Waiting } from './parts';
@@ -14,9 +15,16 @@ const PAGES = [
   { to: '/profile/help', label: 'Help', note: 'How SBM works', Icon: QuestionIcon },
 ] as const;
 
+const UPDATE = {
+  nothing: null,
+  pages: 'A newer version is ready. It opens the next time you start SBM.',
+  app: 'There is a newer SBM that has to be installed. This one keeps working, but gets nothing new.',
+} as const;
+
 /** Who is using SBM, what can be changed about them, and the way to everything else. */
 export function Profile() {
   const { profile } = useMe();
+  const update = UPDATE[useSyncExternalStore(onFound, lastFound)];
   // A new number with every opening, so a sheet starts from what is saved now.
   const [sheet, setSheet] = useState<{ what: Detail | 'out'; n: number; open: boolean }>({ what: 'name', n: 0, open: false });
   const show = (what: Detail | 'out') => setSheet((s) => ({ what, n: s.n + 1, open: true }));
@@ -53,6 +61,7 @@ export function Profile() {
         Sign out
       </Button>
       <p className="mt-1 text-center text-sm text-quiet">SBM version {import.meta.env.VITE_VERSION}</p>
+      <output className="mt-1 block text-center text-sm text-soft">{update}</output>
 
       {sheet.what === 'out' ? (
         <SignOutSheet key={sheet.n} open={sheet.open} onClose={close} />

@@ -18,11 +18,8 @@ export const pagesWork = () => void (native && CapacitorUpdater.notifyAppReady()
 
 export type Found = 'nothing' | 'pages' | 'app';
 
-/**
- * Looks for newer pages and fetches them. They are used the next time the app starts, or while nobody
- * is looking at it. "app" means that they need a newer app, which has to be installed by hand.
- */
-export async function lookForUpdate(): Promise<Found> {
+/** "app" means that the newest pages need a newer app, which has to be installed by hand. */
+async function look(): Promise<Found> {
   const answer = await fetch(`${SITE}/updates/latest.json`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
   if (!answer.ok) return 'nothing';
   const latest = (await answer.json()) as Latest;
@@ -36,3 +33,22 @@ export async function lookForUpdate(): Promise<Found> {
   await CapacitorUpdater.next({ id: ready.id });
   return 'pages';
 }
+
+let found: Found = 'nothing';
+const waiting = new Set<() => void>();
+
+/**
+ * Looks for newer pages and fetches them. They are used the next time the app starts, or while nobody
+ * is looking at it.
+ */
+export async function lookForUpdate(): Promise<void> {
+  found = await look();
+  for (const tell of waiting) tell();
+}
+
+/** What the last look came to, for `useSyncExternalStore`. */
+export const lastFound = () => found;
+export const onFound = (tell: () => void) => {
+  waiting.add(tell);
+  return () => void waiting.delete(tell);
+};
