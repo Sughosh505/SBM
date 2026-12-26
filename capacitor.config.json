@@ -1,0 +1,33 @@
+{
+  "appId": "app.sbm.daily",
+  "appName": "SBM",
+  "webDir": "dist",
+  "backgroundColor": "#0b0d10",
+  "loggingBehavior": "debug",
+  "plugins": {
+    "Phone": {
+      "level": 1
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 200
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sbm",
+      "iconColor": "#46f0ae"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "statsUrl": "",
+      "channelUrl": "",
+      "updateUrl": "",
+      "keepUrlPathAfterReload": true,
+      "disableJSLogging": true
+    }
+  }
+}

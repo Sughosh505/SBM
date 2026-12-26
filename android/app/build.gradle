@@ -1,0 +1,39 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = 'app.sbm.daily'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = 'app.sbm.daily'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Both come from the commit, so a newer one is always higher. See scripts/version.mjs.
+        versionCode((System.getenv('SBM_VERSION_CODE') ?: '1').toInteger())
+        versionName(System.getenv('SBM_VERSION') ?: '1.0.0')
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+        aaptOptions {
+            // Capacitor's own list. Android's would leave out files whose names start with a line.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            // Not shrunk: a few megabytes more, and nothing can go missing that only the bridge calls by name.
+            // Left unsigned. scripts/release.mjs signs it on the owner's computer, where the key is.
+            minifyEnabled = false
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.activity:activity-ktx:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation 'androidx.health.connect:connect-client:1.1.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+    implementation project(':capacitor-android')
+    androidTestImplementation "androidx.test.ext:junit:$rootProject.ext.androidxJunitVersion"
+    androidTestImplementation 'androidx.test:rules:1.7.0'
+}
+
+apply from: 'capacitor.build.gradle'

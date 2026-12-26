@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From src/styles/tokens.css. tokens.test.ts fails when they differ. -->
+<resources>
+    <color name="page">#0b0d10</color>
+    <color name="text">#f2f4f7</color>
+    <color name="soft">#c3cad4</color>
+    <color name="steps">#46f0ae</color>
+    <color name="sleep">#69c3ff</color>
+    <color name="exercise">#ff7f98</color>
+    <color name="food">#ffc658</color>
+</resources>

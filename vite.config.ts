@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { DB_PORT, DEV_PORT, TEST_PORT } from './scripts/ports.mjs';
+import { version } from './scripts/version.mjs';
+
+process.env.VITE_VERSION ??= version;
 
 // On Vercel a copy without a database can still be tried: it keeps everything on the phone.
 if (process.env.VERCEL && !process.env.DATABASE_URL) process.env.VITE_TRY_OUT ??= '1';
