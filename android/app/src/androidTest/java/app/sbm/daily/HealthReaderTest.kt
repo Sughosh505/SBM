@@ -2,6 +2,7 @@ package app.sbm.daily
 
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -56,7 +57,7 @@ class HealthReaderTest {
         val yesterday = today.minusDays(1)
         val before = today.minusDays(2)
         client.insertRecords(
-            listOf(
+            listOf<Record>(
                 steps(yesterday, 8, 3000),
                 steps(yesterday, 18, 5432),
                 steps(before, 9, 7100),

@@ -78,7 +78,7 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: android
-          script: ./gradlew --console=plain connectedDebugAndroidTest
+          script: ./gradlew --console=plain :app:connectedDebugAndroidTest
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
