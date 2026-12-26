@@ -38,8 +38,8 @@ let found: Found = 'nothing';
 const waiting = new Set<() => void>();
 
 /**
- * Looks for newer pages and fetches them. They are used the next time the app starts, or while nobody
- * is looking at it.
+ * Looks for newer pages and fetches them. They are put in place once someone leaves the app, and are
+ * there when it is opened again.
  */
 export async function lookForUpdate(): Promise<void> {
   found = await look();

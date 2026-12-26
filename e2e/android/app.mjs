@@ -97,9 +97,11 @@ say('installs, and opens with the pages it came with');
 const live = await (await fetch('https://sbm-chi.vercel.app/updates/latest.json')).json();
 // "next" is set once the pages are whole and checked. Before that, closing the app would stop the download.
 await until(`${live.version} fetched`, () => settings().includes(live.version) && /name="nextVersion">(?!builtin)[^<]+</.test(settings()), 150);
-await open();
+// They are put in place while nobody is looking: as soon as someone leaves the app.
+shell('input keyevent KEYCODE_HOME');
+await until('the new pages in place', () => path().includes('versions'), 30);
 const fetched = path();
-if (!fetched.includes('versions')) throw new Error(`Still on its own pages: ${fetched}`);
+await open();
 // Pages that do not say within ten seconds that they work are thrown out again.
 await wait(12_000);
 await see('Welcome back');
