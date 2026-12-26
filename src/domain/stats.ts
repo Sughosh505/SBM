@@ -1,7 +1,7 @@
 import { addDays, weekOf, weekStart, type Day } from './day';
-import type { History } from './history';
+import { goalsOn, type History } from './history';
 import { level, SLEEP_SLACK, STEPS_SHARE, type FoodKey, type Level } from './score';
-import type { Hunger, Intensity, Targets } from './types';
+import type { ExerciseType, Hunger, Intensity, Targets } from './types';
 
 /** Everything with its own trend: the two overall scores, then each check-in question. */
 export const TRENDS = [
@@ -31,6 +31,12 @@ export interface Point {
   /** Did it earn its star, or land on target? */
   hit: boolean;
   level: Level | null;
+  /** The goal of that very day or week, which today's goal never changes. */
+  goal: Goal;
+  /** Has a check-in behind it. Only those can earn stars. */
+  logged: boolean;
+  /** Not the whole of it: steps while the day goes on, or exercise days of a week that is not a full one. */
+  partial: boolean;
 }
 
 /** The goal as a range. An open end is null. */
@@ -42,20 +48,30 @@ export interface Goal {
 export interface Trend {
   id: TrendId;
   points: Point[];
-  goal: Goal;
+  /** The goals of the whole week, or of the last week in the 8 week view. */
+  targets: Targets;
+  /** Was a goal changed somewhere along the way? */
+  goalChanged: boolean;
   /** The average, or for exercise the number of days. Null when nothing is known. */
   summary: number | null;
-  /** Compared with the stretch before. Null when either is unknown. */
-  change: number | null;
+  /** How many days or weeks the average is made of. */
+  known: number;
+  /** The same for the stretch before. Null when unknown, or not fair to compare with. */
+  before: number | null;
+  /** Check-ins, or weeks, that reached the goal, and out of how many. */
   hits: number;
+  of: number;
 }
+
+/** A day score from here on counts as a good day. */
+export const GOOD_SCORE = 80;
 
 const FOOD = new Set<TrendId>(['hunger', 'protein', 'fiber', 'starch', 'fun', 'milk', 'water']);
 
 export function goalRange(t: Targets, id: TrendId): Goal {
   switch (id) {
     case 'score':
-      return { from: 80, to: null };
+      return { from: GOOD_SCORE, to: null };
     case 'sleep':
       return { from: t.sleepMinutes - SLEEP_SLACK, to: null };
     case 'steps':
@@ -84,15 +100,17 @@ export function goalRange(t: Targets, id: TrendId): Goal {
 const within = (value: number, goal: Goal) =>
   (goal.from === null || value >= goal.from) && (goal.to === null || value <= goal.to);
 
-export function pointFor(h: History, id: TrendId, day: Day): Point {
+export function pointFor(h: History, id: TrendId, day: Day, today: Day): Point {
   const c = h.byDay.get(day);
   const r = h.results.get(day);
+  const goal = goalRange(goalsOn(h, day, today), id);
   if (!c || !r) {
     // Steps and sleep are known from the watch even without a check-in.
     const watch = h.health.get(day);
     const value = (id === 'steps' ? watch?.steps : id === 'sleep' ? watch?.sleepMinutes : null) ?? null;
-    return { day, value, hit: value !== null && within(value, goalRange(h.targets, id)), level: null };
+    return { day, value, hit: value !== null && within(value, goal), level: null, goal, logged: false, partial: id === 'steps' && day >= today };
   }
+  const known = { day, goal, logged: true, partial: false };
   const values: Record<TrendId, number> = {
     score: r.score,
     sleep: c.sleepMinutes,
@@ -109,57 +127,99 @@ export function pointFor(h: History, id: TrendId, day: Day): Point {
   };
   if (FOOD.has(id)) {
     const l = level(id as FoodKey, c, c.targets);
-    return { day, value: values[id], hit: l === 'on', level: l };
+    return { ...known, value: values[id], hit: l === 'on', level: l };
   }
-  const hit = id === 'score' ? r.score >= 80 : r.stars[id as 'sleep' | 'steps' | 'exercise' | 'food'];
-  return { day, value: values[id], hit, level: null };
+  const hit = id === 'score' ? r.score >= GOOD_SCORE : r.stars[id as 'sleep' | 'steps' | 'exercise' | 'food'];
+  return { ...known, value: values[id], hit, level: null };
 }
 
 const mean = (ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null);
-const known = (points: Point[]) => points.flatMap((p) => (p.value === null ? [] : [p.value]));
-const difference = (a: number | null, b: number | null) => (a === null || b === null ? null : a - b);
+
+/** The values an average is made of. A day or week that is not whole only counts when there is no other. */
+function counted(points: Point[]): number[] {
+  const known = points.filter((p) => p.value !== null);
+  const whole = known.filter((p) => !p.partial);
+  return (whole.length ? whole : known).map((p) => p.value!);
+}
 
 /** Exercise is counted in days a week, everything else is averaged. */
 function summarise(id: TrendId, points: Point[]): number | null {
-  const values = known(points);
+  const values = counted(points);
   if (id !== 'exercise' || !values.length) return mean(values);
   return values.filter((v) => v > 0).length;
 }
 
+const same = (a: Goal, b: Goal) => a.from === b.from && a.to === b.to;
+const changed = (points: Point[]) => points.some((p) => !same(p.goal, points[0]!.goal));
+
 /** One week, day by day, compared with the week before. */
-export function weekTrend(h: History, id: TrendId, anyDay: Day): Trend {
-  const week = (monday: Day) => weekOf(monday).map((d) => pointFor(h, id, d));
+export function weekTrend(h: History, id: TrendId, anyDay: Day, today: Day): Trend {
+  const week = (day: Day) => weekOf(day).map((d) => pointFor(h, id, d, today));
   const points = week(anyDay);
-  const summary = summarise(id, points);
+  const sunday = points[6]!.day;
+  const logged = points.filter((p) => p.logged);
+  // Two days of exercise by Wednesday are not fewer than four in a whole week.
+  const fair = id !== 'exercise' || sunday < today;
   return {
     id,
     points,
-    goal: goalRange(h.targets, id),
-    summary,
-    change: difference(summary, summarise(id, week(addDays(weekStart(anyDay), -7)))),
-    hits: points.filter((p) => p.hit).length,
+    targets: goalsOn(h, sunday, today),
+    goalChanged: changed(points),
+    summary: summarise(id, points),
+    known: counted(points).length,
+    before: fair ? summarise(id, week(addDays(sunday, -7))) : null,
+    hits: logged.filter((p) => p.hit).length,
+    of: logged.length,
   };
 }
 
 /** Week by week for the eight weeks ending with this one, compared with the eight before. */
-export function longTrend(h: History, id: TrendId, anyDay: Day, weeks = 8): Trend {
-  const goal: Goal =
-    id === 'exercise' ? { from: h.targets.exerciseDays, to: null } : goalRange(h.targets, id);
+export function longTrend(h: History, id: TrendId, anyDay: Day, today: Day, weeks = 8): Trend {
+  const goalOf = (sunday: Day): Goal => {
+    const t = goalsOn(h, sunday, today);
+    return id === 'exercise' ? { from: t.exerciseDays, to: null } : goalRange(t, id);
+  };
   const stretch = (end: Day): Point[] =>
     Array.from({ length: weeks }, (_, i) => {
       const day = addDays(end, (i - weeks + 1) * 7);
-      const value = summarise(id, weekOf(day).map((d) => pointFor(h, id, d)));
-      return { day, value, hit: value !== null && within(value, goal), level: null };
+      const sunday = addDays(day, 6);
+      const days = weekOf(day).map((d) => pointFor(h, id, d, today));
+      const value = summarise(id, days);
+      const goal = goalOf(sunday);
+      return {
+        day,
+        value,
+        hit: value !== null && within(value, goal),
+        level: null,
+        goal,
+        logged: days.some((p) => p.logged),
+        partial: id === 'exercise' && (sunday >= today || day < h.firstDay),
+      };
     });
   const last = weekStart(anyDay);
   const points = stretch(last);
-  const summary = mean(known(points));
+  const judged = points.filter((p) => p.value !== null && (p.hit || !p.partial));
   return {
     id,
     points,
-    goal,
-    summary,
-    change: difference(summary, mean(known(stretch(addDays(last, -7 * weeks))))),
-    hits: points.filter((p) => p.hit).length,
+    targets: goalsOn(h, addDays(last, 6), today),
+    goalChanged: changed(points),
+    summary: mean(counted(points)),
+    known: counted(points).length,
+    before: mean(counted(stretch(addDays(last, -7 * weeks)))),
+    hits: judged.filter((p) => p.hit).length,
+    of: judged.length,
   };
+}
+
+/** All stars of the week, over all four pillars. */
+export const weekStars = (h: History, anyDay: Day): number =>
+  weekOf(anyDay).reduce((n, d) => n + (h.results.get(d)?.starCount ?? 0), 0);
+
+/** What kind of exercise it was, in the order it is asked, without the kinds that did not happen. */
+export function exerciseKinds(h: History, anyDay: Day): { type: ExerciseType; days: number }[] {
+  const done = weekOf(anyDay).flatMap((d) => h.byDay.get(d)?.exerciseType ?? []);
+  return (['strength', 'cardio', 'both'] as const)
+    .map((type) => ({ type, days: done.filter((t) => t === type).length }))
+    .filter((k) => k.days > 0);
 }

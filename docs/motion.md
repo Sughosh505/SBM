@@ -27,8 +27,8 @@ go of it, and the water in the glass.
 
 | # | Motion | Where | State |
 |---|---|---|---|
-| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | works |
-| 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar | works |
+| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home. The bars also in the exercise chart of Stats | works |
+| 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar. The white pill also in the switches of Stats | works |
 | 3 | Buttons give under the finger. Saving says so, then a tick draws itself | Everywhere | works |
 | 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | works |
 | 5 | Pulling down stretches the four bars, they bounce while the watch is read, digits roll | Home | works |
@@ -42,11 +42,11 @@ go of it, and the water in the glass.
 | 13 | The fill slides from one answer to the other and the tick pops in | Check-in | works |
 | 14 | A sheet springs up and can be dragged away | Check-in, profile, goals | works |
 | 15 | The day fills four bars, stars drop, the score runs up, four stars bring confetti | Finish | works |
-| 16 | A line draws itself once, when first reached | Stats | planned |
-| 17 | A finger along the line reads any day, the number rolls with it | Stats | planned |
-| 18 | The line bends from one week into the next | Stats | planned |
-| 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | planned |
-| 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | planned |
+| 16 | A line draws itself once, when first reached, then its last dot pops in | Stats | works |
+| 17 | A finger along the line reads any day, the number rolls with it | Stats | works |
+| 18 | The line bends from one week into the next, and so does the band of the goal | Stats | works |
+| 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | works |
+| 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | works |
 | 21 | A row unfolds and the ones below make room | Food guide, help | works |
 | 22 | The switch slides and the bell swings | Reminders | works |
 | 23 | An example of the reminder drops in | Reminders | works |

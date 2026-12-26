@@ -44,6 +44,19 @@ export function buildHistory(input: {
   };
 }
 
+/**
+ * The goals that count for a day: the copy in its own check-in. Without one, today and later follow the
+ * goals in force now, and a day gone by keeps those of the check-in before it, so a new goal never
+ * rewrites the past.
+ */
+export function goalsOn(h: History, day: Day, today: Day): Targets {
+  const own = h.byDay.get(day);
+  if (own) return own.targets;
+  if (day >= today) return h.targets;
+  const near = h.checkIns.findLast((c) => c.day < day) ?? h.checkIns.find((c) => c.day > day);
+  return near?.targets ?? h.targets;
+}
+
 export const totalStars = (h: History): number =>
   [...h.results.values()].reduce((n, r) => n + r.starCount, 0);
 

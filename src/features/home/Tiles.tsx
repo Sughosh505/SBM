@@ -30,7 +30,7 @@ export function Tiles({ now }: { now: Date }) {
   const { history, targets } = useMe();
   const still = !useWaking();
   const seen = useMemo(() => {
-    const day = <T,>(id: 'steps' | 'sleep', read: (v: number | null) => T) => lastSeven(now, (d) => read(pointFor(history, id, d).value));
+    const day = <T,>(id: 'steps' | 'sleep', read: (v: number | null) => T) => lastSeven(now, (d) => read(pointFor(history, id, d, toDay(now)).value));
     return {
       steps: newestMeasure(history, 'steps', now),
       stepDays: day('steps', (v) => v),

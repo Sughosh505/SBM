@@ -52,11 +52,11 @@ const SECTIONS: { name: string; motions: Motion[] }[] = [
   {
     name: 'Stats',
     motions: [
-      { name: 'The line draws itself', plays: true, show: <D.Line />, how: 'From Monday to today, then the last dot pops in. Each chart does it once, when you first reach it.' },
-      { name: 'Slide over a chart', show: <D.Line scrub />, how: 'Move your finger along the line to read any day. The dot jumps from day to day and the number rolls with it.' },
-      { name: 'Change the week', show: <D.Line arrows />, how: 'The line bends from one week\'s shape into the next, so you see what went up and what went down.' },
-      { name: 'Road to your goal weight', plays: true, show: <D.Road />, how: 'The marker travels from your start to today. Each milestone it passes lights up.' },
-      { name: 'A new badge', plays: true, show: <D.Badge />, how: 'It flips over, the ring closes in the four colours and a shine runs across it.' },
+      { name: 'The line draws itself', built: true, plays: true, show: <D.Line />, how: 'From Monday to today, then the last dot pops in. Each chart does it once, when you first reach it.' },
+      { name: 'Slide over a chart', built: true, show: <D.Line scrub />, how: 'Move your finger along the line to read any day. The dot jumps from day to day and the number rolls with it.' },
+      { name: 'Change the week', built: true, show: <D.Line arrows />, how: 'The line bends from one week\'s shape into the next, so you see what went up and what went down.' },
+      { name: 'Road to your goal weight', built: true, plays: true, show: <D.Road />, how: 'The marker travels from your start to today. Each milestone it passes lights up.' },
+      { name: 'A new badge', built: true, plays: true, show: <D.Badge />, how: 'It flips over, the ring closes in the four colours and a shine runs across it.' },
     ],
   },
   {

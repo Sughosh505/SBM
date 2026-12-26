@@ -7,6 +7,8 @@ import { perfect } from './testing';
 import { DEFAULT_TARGETS as T, type CheckIn, type HealthDay } from './types';
 
 const MON = '2026-12-21';
+/** Some weeks after everything here, so no day is still going on. */
+const LATER = '2027-01-20';
 const build = (checkIns: CheckIn[], health: HealthDay[] = [], targets = T) =>
   buildHistory({ checkIns, health, targets, firstDay: '2026-11-02' });
 const run = (from: string, n: number, change: Partial<CheckIn> = {}) =>
@@ -56,52 +58,53 @@ describe('the week on Home', () => {
 describe('trends', () => {
   it('gives one point a day, with gaps where nothing is known', () => {
     const h = build([perfect(MON, { protein: 2 }), perfect('2026-12-23', { protein: 4 })]);
-    const t = weekTrend(h, 'protein', '2026-12-25');
+    const t = weekTrend(h, 'protein', '2026-12-25', LATER);
     expect(t.points.map((p) => p.value)).toEqual([2, null, 4, null, null, null, null]);
     expect(t.points.map((p) => p.level)).toEqual(['off', null, 'on', null, null, null, null]);
-    expect(t).toMatchObject({ summary: 3, change: null, hits: 1, goal: { from: 3.5, to: 5 } });
+    expect(t).toMatchObject({ summary: 3, known: 2, before: null, hits: 1, of: 2 });
+    expect(t.points[1]!.goal).toEqual({ from: 3.5, to: 5 });
   });
   it('does not count a close answer as a hit', () => {
     const h = build([perfect(MON, { water: 1.5 }), perfect('2026-12-22', { water: 2 })]);
-    const t = weekTrend(h, 'water', MON);
+    const t = weekTrend(h, 'water', MON, LATER);
     expect(t.points.slice(0, 2).map((p) => [p.level, p.hit])).toEqual([['close', false], ['on', true]]);
     expect(t.hits).toBe(1);
   });
   it('compares with the week before', () => {
     const h = build([...run('2026-12-14', 7, { water: 1.5 }), ...run(MON, 3, { water: 2.5 })]);
-    expect(weekTrend(h, 'water', MON)).toMatchObject({ summary: 2.5, change: 1, hits: 3 });
+    expect(weekTrend(h, 'water', MON, LATER)).toMatchObject({ summary: 2.5, before: 1.5, hits: 3 });
   });
   it('counts exercise in days and draws how hard it was', () => {
     const rest = { exercise: 'rest', exerciseType: null, intensity: null } as const;
     const h = build([perfect(MON, { intensity: 'hard' }), perfect('2026-12-22', rest), perfect('2026-12-23', { intensity: 'light' })]);
-    const t = weekTrend(h, 'exercise', MON);
+    const t = weekTrend(h, 'exercise', MON, LATER);
     expect(t.points.slice(0, 4).map((p) => p.value)).toEqual([3, 0, 1, null]);
     expect(t).toMatchObject({ summary: 2, hits: 3 });
   });
   it('knows steps and sleep from the watch without a check-in', () => {
     const h = build([], [{ day: MON, steps: 12_500, sleepMinutes: null }]);
-    expect(pointFor(h, 'steps', MON)).toMatchObject({ value: 12_500, hit: true });
-    expect(pointFor(h, 'sleep', MON)).toMatchObject({ value: null, hit: false });
-    expect(pointFor(h, 'water', MON).value).toBeNull();
+    expect(pointFor(h, 'steps', MON, LATER)).toMatchObject({ value: 12_500, hit: true });
+    expect(pointFor(h, 'sleep', MON, LATER)).toMatchObject({ value: null, hit: false });
+    expect(pointFor(h, 'water', MON, LATER).value).toBeNull();
   });
   it('averages each of eight weeks, ending with the chosen one', () => {
     const h = build([...run('2026-11-02', 7, { sleepMinutes: 360 }), ...run(MON, 2, { sleepMinutes: 500 })]);
-    const t = longTrend(h, 'sleep', MON);
+    const t = longTrend(h, 'sleep', MON, LATER);
     expect(t.points.map((p) => p.day)).toEqual([
       '2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21',
     ]);
     expect(t.points.map((p) => p.value)).toEqual([360, null, null, null, null, null, null, 500]);
-    expect(t).toMatchObject({ summary: 430, hits: 1, change: null });
+    expect(t).toMatchObject({ summary: 430, hits: 1, of: 2, before: null });
   });
   it('holds a week of exercise to the weekly goal', () => {
-    const t = longTrend(build(run(MON, 4)), 'exercise', MON);
+    const t = longTrend(build(run(MON, 4)), 'exercise', MON, LATER);
     expect(t.points.at(-1)).toMatchObject({ value: 4, hit: true });
-    expect(t.goal).toEqual({ from: 4, to: null });
+    expect(t.points.at(-1)!.goal).toEqual({ from: 4, to: null });
   });
 });
 
 describe('badges', () => {
-  const earned = (cs: CheckIn[]) => badges(build(cs)).filter((b) => b.earned).map((b) => b.id);
+  const earned = (cs: CheckIn[]) => badges(build(cs), LATER).filter((b) => b.earned).map((b) => b.id);
   it('start locked and open one by one', () => {
     expect(earned([])).toEqual([]);
     expect(earned([perfect(MON, { fun: 8 })])).toEqual(['first', 'perfect']);
@@ -114,6 +117,6 @@ describe('badges', () => {
     expect(earned([...run('2026-12-17', 4), ...run(MON, 4)])).not.toContain('rested');
   });
   it('shows how far along a locked one is', () => {
-    expect(badges(build(run(MON, 3))).find((b) => b.id === 'week')!.progress).toBeCloseTo(3 / 7);
+    expect(badges(build(run(MON, 3)), LATER).find((b) => b.id === 'week')!.progress).toBeCloseTo(3 / 7);
   });
 });

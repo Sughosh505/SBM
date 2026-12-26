@@ -216,8 +216,9 @@ test('the ruler follows a finger, a flick, the keys and the buttons', async ({ p
 test('everything fits with large text on a small phone', async ({ page }) => {
   await page.goto('/join');
   await largeText(page);
-  await sound(page);
+  // The picture first: it waits, and words that are still fading in have too little contrast.
   await shot(page, '03-join-large', true);
+  await sound(page);
   const who = await makePerson({ profile: { onboarded_at: null, display_name: 'Annapoorani Lakshmi' } });
   await enter(page, who, '/welcome');
   await expect(page.getByRole('heading', { name: /Hello Annapoorani/ })).toBeVisible();

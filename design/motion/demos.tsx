@@ -5,19 +5,28 @@ import {
 import { clsx } from 'clsx';
 import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { addDays } from '@/domain/day';
+import { addDays, type Day } from '@/domain/day';
+import { someWeeks } from '@/domain/examples';
+import { formatNumber, longDate } from '@/domain/format';
 import { guide } from '@/domain/guide';
+import { buildHistory } from '@/domain/history';
+import { weekTrend } from '@/domain/stats';
 import { DEFAULT_TARGETS } from '@/domain/types';
 import { glasses, verdict } from '@/domain/verdict';
 import { Confetti } from '@/features/checkin/Confetti';
 import { choicesFor } from '@/features/checkin/labels';
 import { Portions, Tips } from '@/features/food/Portions';
+import { Medal } from '@/features/stats/Badges';
+import { drawAgain } from '@/features/stats/drawn';
+import { LineChart } from '@/features/stats/LineChart';
+import { Road as RealRoad } from '@/features/weight/Road';
 import { BigNumber } from '@/ui/BigNumber';
 import { Button, IconButton } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
 import { CountUp } from '@/ui/CountUp';
 import { DayBars } from '@/ui/DayBars';
 import { Mark } from '@/ui/Mark';
+import { Scrub } from '@/ui/Scrub';
 import { Sheet } from '@/ui/Sheet';
 import { Stepper } from '@/ui/Stepper';
 import { TAPES } from '@/ui/tapes';
@@ -604,78 +613,30 @@ export function Finish() {
 
 // ------------------------------------------------------------- stats
 
-const LINES = [
-  { name: '2 weeks ago', values: [58, 71, 66, 80, 62, 74, 69] },
-  { name: 'Last week', values: [72, 64, 83, 78, 90, 71, 86] },
-  { name: 'This week', values: [76, 88, 79, 94, 84, 91, 97] },
-];
-const CHART = { w: 300, h: 150 };
-const px = (i: number) => 8 + (i * (CHART.w - 16)) / 6;
-const py = (v: number) => CHART.h - 8 - ((v - 45) / 55) * (CHART.h - 20);
-function curve(values: number[]): string {
-  return values.reduce((d, v, i) => {
-    if (!i) return `M${px(0)} ${py(v)}`;
-    const mid = (px(i - 1) + px(i)) / 2;
-    return `${d} C${mid} ${py(values[i - 1]!)} ${mid} ${py(v)} ${px(i)} ${py(v)}`;
-  }, '');
-}
+const LAST: Day = '2026-12-26';
+const PAST = buildHistory({ ...someWeeks(LAST, 4), targets: DEFAULT_TARGETS });
 export function Line({ scrub = false, arrows = false }: { scrub?: boolean; arrows?: boolean }) {
-  const [week, setWeek] = useState(2);
+  useState(drawAgain);
+  const [back, setBack] = useState(1);
   const [at, setAt] = useState<number | null>(scrub ? 3 : null);
-  const { values, name } = LINES[week]!;
-  const mix = useMotionValue(1);
-  const shape = useRef({ from: values, to: values });
-  const now = () => shape.current.from.map((v, i) => v + (shape.current.to[i]! - v) * mix.get());
-  const line = useTransform(mix, () => curve(now()));
-  const area = useTransform(mix, () => `${curve(now())} L${px(6)} ${CHART.h} L${px(0)} ${CHART.h} Z`);
-  const go = (to: number) => {
-    if (to < 0 || to > 2) return;
-    shape.current = { from: now(), to: LINES[to]!.values };
-    mix.set(0);
-    animate(mix, 1, { type: 'spring', stiffness: 170, damping: 24 });
-    setWeek(to);
-  };
-  const shown = at ?? 6;
-  const mean = Math.round(values.reduce((a, b) => a + b) / 7);
+  const trend = useMemo(() => weekTrend(PAST, 'steps', addDays(LAST, -7 * back), LAST), [back]);
+  const read = at === null ? null : trend.points[at]!;
   return (
-    <div className="flex h-full flex-col justify-center p-5">
-      <div className="flex items-end justify-between">
+    <div className="flex h-full flex-col justify-center py-5">
+      <div className="flex items-end justify-between px-5">
         <div>
-          <p className="text-soft">{scrub ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][shown] : 'Day score'}</p>
-          <p className="text-sm text-quiet">{name}</p>
+          <p className="text-soft">Steps</p>
+          <p className="text-sm text-quiet">{read ? longDate(read.day) : back === 1 ? 'Last week' : `${back} weeks ago`}</p>
         </div>
-        <Roll text={String(scrub ? values[shown] : mean)} className="text-4xl font-semibold" />
+        <Roll text={formatNumber(Math.round(read ? (read.value ?? 0) : trend.summary!))} className="text-3xl font-semibold" />
       </div>
-      <svg
-        viewBox={`0 0 ${CHART.w} ${CHART.h}`}
-        className={clsx('mt-3 w-full overflow-visible', scrub && 'cursor-ew-resize')}
-        style={{ touchAction: scrub ? 'pan-y' : undefined }}
-        onPointerMove={(e) => {
-          if (!scrub) return;
-          const r = e.currentTarget.getBoundingClientRect();
-          setAt(Math.min(6, Math.max(0, Math.round((((e.clientX - r.left) / r.width) * CHART.w - 8) / ((CHART.w - 16) / 6)))));
-        }}
-        role="img"
-        aria-label="Example line of seven day scores"
-      >
-        <defs>
-          <linearGradient id="under" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--color-steps)" stopOpacity="0.28" />
-            <stop offset="1" stopColor="var(--color-steps)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <motion.path d={area} fill="url(#under)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: scrub || arrows ? 0 : 0.7 }} />
-        {scrub && <motion.line initial={false} animate={{ x: px(shown) }} transition={SNAP} x1={0} x2={0} y1={0} y2={CHART.h} stroke="var(--color-edge)" strokeWidth="1.5" />}
-        <motion.path d={line} fill="none" stroke="var(--color-steps)" strokeWidth="3" strokeLinecap="round" initial={{ pathLength: scrub || arrows ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: 'easeInOut' }} />
-        <motion.circle r="6.5" fill="var(--color-steps)" stroke="var(--color-text)" strokeWidth="3" initial={scrub || arrows ? false : { cx: px(6), cy: py(values[6]!), scale: 0 }} animate={{ cx: px(shown), cy: py(values[shown]!), scale: 1 }} transition={scrub || arrows ? SNAP : { ...POP, delay: 1 }} />
-      </svg>
-      <div className="mt-2 flex justify-between px-0.5 text-sm text-quiet" aria-hidden>
-        {LETTERS.map((l, i) => <span key={i} className={clsx('w-4 text-center', scrub && i === shown && 'font-semibold text-text')}>{l}</span>)}
-      </div>
+      <Scrub label="Steps" valueText={read ? longDate(read.day) : 'Average'} places={trend.points.map((_, i) => (i + 0.5) / 7)} at={at} onAt={setAt} className="mt-3">
+        <LineChart trend={trend} long={false} tone="steps" height={136} at={at} today={LAST} />
+      </Scrub>
       {arrows && (
-        <div className="mt-3 flex justify-between gap-2.5">
-          <Button look="quiet" className="min-h-12" disabled={week === 0} onClick={() => go(week - 1)}>Earlier</Button>
-          <Button look="quiet" className="min-h-12" disabled={week === 2} onClick={() => go(week + 1)}>Later</Button>
+        <div className="mt-3 flex justify-between gap-2.5 px-5">
+          <Button look="quiet" className="min-h-12" disabled={back === 3} onClick={() => setBack(back + 1)}>Earlier</Button>
+          <Button look="quiet" className="min-h-12" disabled={back === 1} onClick={() => setBack(back - 1)}>Later</Button>
         </div>
       )}
       {scrub && <p className="mt-3 text-center text-quiet">Slide across the line</p>}
@@ -683,64 +644,18 @@ export function Line({ scrub = false, arrows = false }: { scrub?: boolean; arrow
   );
 }
 
-export function Road() {
-  const at = useMotionValue(0);
-  const x = useTransform(at, (v) => `${v * 100}%`);
-  const fill = useTransform(at, (v) => `${(v - 1) * 100}%`);
-  const text = useTransform(at, (v) => (70 - v * 7).toFixed(1));
-  const [passed, setPassed] = useState(0);
-  useEffect(() => {
-    const stop = at.on('change', (v) => setPassed(v));
-    const run = animate(at, 0.52, { duration: 1.6, ease: 'easeInOut', delay: 0.3 });
-    return () => (stop(), run.stop());
-  }, [at]);
-  return (
-    <div className="flex h-full flex-col justify-center p-7">
-      <div className="relative h-20">
-        <motion.div className="absolute inset-x-0 bottom-0" style={{ x }}>
-          <span className="absolute bottom-3 left-0 -translate-x-1/2 rounded-full bg-text px-3.5 py-1.5 font-mono text-lg font-semibold whitespace-nowrap text-page">
-            <motion.span>{text}</motion.span> kg
-          </span>
-        </motion.div>
-      </div>
-      <div className="relative h-3 rounded-full bg-line">
-        <span className="absolute inset-0 overflow-hidden rounded-full"><motion.span className="block size-full rounded-full bg-text" style={{ x: fill }} /></span>
-        {[0.25, 0.5, 0.75, 1].map((m) => (
-          <motion.span key={m} initial={false} animate={passed >= m ? { scale: [1, 1.7, 1.15] } : { scale: 1 }} transition={{ duration: 0.45 }} style={{ left: `${m * 100}%` }} className={clsx('absolute top-1/2 -mt-2.5 -ml-2.5 grid size-5 place-content-center rounded-full border-3 border-page text-xs', passed >= m ? 'bg-steps text-steps-ink' : 'bg-edge')}>
-            {passed >= m && <Tick className="text-xs" />}
-          </motion.span>
-        ))}
-      </div>
-      <div className="mt-4 flex justify-between text-sm text-quiet"><span>Start 70</span><span>Goal 63</span></div>
-    </div>
-  );
-}
+export const Road = () => (
+  <div className="flex h-full flex-col justify-center p-7">
+    <RealRoad start={70} current={66.4} goal={60} travel />
+  </div>
+);
 
-export function Badge() {
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 p-5" style={{ perspective: 700 }}>
-      <motion.div className="relative size-40" initial={{ rotateY: 180, scale: 0.6 }} animate={{ rotateY: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 11, delay: 0.15 }}>
-        <svg viewBox="0 0 160 160" className="size-full -rotate-90" fill="none" aria-hidden>
-          <circle cx="80" cy="80" r="66" fill="var(--color-tile)" />
-          {PILLARS.map((p, i) => (
-            <motion.circle key={p} cx="80" cy="80" r="74" stroke={`var(--color-${p})`} strokeWidth="6" strokeLinecap="round" style={{ rotate: i * 90 + 6 }} initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 0.215, opacity: 1 }} transition={{ duration: 0.55, ease: OUT, delay: 0.75 + i * 0.12 }} />
-          ))}
-        </svg>
-        <span className="absolute inset-0 grid place-content-center text-center">
-          <span className="figure text-5xl leading-none font-semibold">7</span>
-          <span className="text-sm text-soft">days</span>
-        </span>
-        <span className="absolute inset-4 overflow-hidden rounded-full" aria-hidden>
-          <motion.span className="absolute inset-y-0 w-10 -skew-x-12 bg-text/25" initial={{ x: -70 }} animate={{ x: 190 }} transition={{ duration: 0.8, delay: 1.35, ease: 'easeInOut' }} />
-        </span>
-      </motion.div>
-      <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.85 }} className="text-center">
-        <span className="block text-xl font-semibold tracking-tight">A full week</span>
-        <span className="text-soft">Seven check-ins in a row</span>
-      </motion.p>
-    </div>
-  );
-}
+export const Badge = () => (
+  <div className="flex h-full flex-col items-center justify-center gap-3 p-5">
+    <Medal badge={{ id: 'week', name: '7 in a row', how: '', earned: true, progress: 1, soFar: '7 of 7' }} order={0} />
+    <p className="text-xl font-semibold tracking-tight">7 in a row</p>
+  </div>
+);
 
 // ------------------------------------------------------------- food, reminders, watch
 

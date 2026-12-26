@@ -25,7 +25,7 @@ function newest<T>(now: Date, read: (day: Day) => T | null | undefined): Newest<
 
 /** Steps or sleep, from a check-in or straight from the watch. */
 export const newestMeasure = (h: History, id: 'steps' | 'sleep', now: Date): Newest<number> | null =>
-  newest(now, (day) => pointFor(h, id, day).value);
+  newest(now, (day) => pointFor(h, id, day, toDay(now)).value);
 
 export const newestCheckIn = (h: History, now: Date): Newest<CheckIn> | null => newest(now, (day) => h.byDay.get(day));
 
