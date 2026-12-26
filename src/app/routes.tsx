@@ -4,11 +4,16 @@ import { SignIn } from '@/features/auth/SignIn';
 import { CheckInPage } from '@/features/checkin/CheckInPage';
 import { FoodGuide } from '@/features/food/FoodGuide';
 import { Home } from '@/features/home/Home';
+import { Goals } from '@/features/profile/Goals';
+import { Help } from '@/features/profile/Help';
+import { Profile } from '@/features/profile/Profile';
+import { Reminders } from '@/features/profile/Reminders';
+import { Watch } from '@/features/profile/Watch';
+import { Stats } from '@/features/stats/Stats';
 import { WeighIn } from '@/features/weight/WeighIn';
 import { Welcome } from '@/features/welcome/Welcome';
 import { Ready, SignedIn } from './Gate';
 import { Shell } from './Shell';
-import { Soon } from './Soon';
 
 const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignIn /> },
@@ -23,12 +28,16 @@ const routes: RouteObject[] = [
             children: [
               { path: '/', element: <Home /> },
               { path: '/food', element: <FoodGuide /> },
-              { path: '/stats', element: <Soon title="Stats" /> },
-              { path: '/profile', element: <Soon title="Profile" /> },
+              { path: '/stats', element: <Stats /> },
+              { path: '/profile', element: <Profile /> },
             ],
           },
           { path: '/check-in', element: <CheckInPage /> },
           { path: '/weigh-in', element: <WeighIn /> },
+          { path: '/profile/goals', element: <Goals /> },
+          { path: '/profile/reminders', element: <Reminders /> },
+          { path: '/profile/watch', element: <Watch /> },
+          { path: '/profile/help', element: <Help /> },
         ],
       },
     ],
