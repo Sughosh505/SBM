@@ -48,9 +48,9 @@ go of it, and the water in the glass.
 | 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | planned |
 | 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | planned |
 | 21 | A row unfolds and the ones below make room | Food guide, help | works |
-| 22 | The switch slides and the bell swings | Reminders | planned |
-| 23 | An example of the reminder drops in | Reminders | planned |
-| 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | planned |
+| 22 | The switch slides and the bell swings | Reminders | works |
+| 23 | An example of the reminder drops in | Reminders | works |
+| 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | works |
 | 25 | A glass fills with the water of the day and is full at the goal. It sloshes, then comes to rest | Check-in, water | works |
 | 26 | The moon climbs behind the bars with every hour slept, and the stars come out | Check-in, sleep | works |
 

@@ -1,13 +1,20 @@
+import { useEffect } from 'react';
 import { Navigate, Outlet, ScrollRestoration } from 'react-router';
 import { MeProvider, useMe } from '@/data/me';
 import { signOut, usePerson } from '@/data/session';
+import { setReminders } from '@/native/alarms';
 import { Button } from '@/ui/Button';
 import { FourBars } from '@/ui/FourBars';
 import { Mark } from '@/ui/Mark';
+import { PhoneLink } from './PhoneLink';
 
 /** Signed-in screens. Their data is loaded here, so no screen has to handle "not there yet". */
 export function SignedIn() {
   const person = usePerson();
+  // Whoever signed out is not reminded any more.
+  useEffect(() => {
+    if (!person) void setReminders([]);
+  }, [person]);
   if (!person) return <Navigate to="/sign-in" replace />;
   return (
     <MeProvider key={person.id} person={person} loading={<Loading />} failed={failed}>
@@ -19,7 +26,12 @@ export function SignedIn() {
 
 /** Everything after the first setup. */
 export function Ready() {
-  return useMe().profile.ready ? <Outlet /> : <Navigate to="/welcome" replace />;
+  if (!useMe().profile.ready) return <Navigate to="/welcome" replace />;
+  return (
+    <PhoneLink>
+      <Outlet />
+    </PhoneLink>
+  );
 }
 
 /** Lies where Home will be, so nothing jumps when the numbers arrive. */

@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import pkg from '../package.json' with { type: 'json' };
 import { fullDate } from '../src/domain/format';
 import { perfect } from '../src/domain/testing';
 import { DEFAULT_TARGETS } from '../src/domain/types';
@@ -42,7 +41,7 @@ test('who is here, and changing what is known about them', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Profile' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible();
   await expect(page.getByText(`Since ${fullDate(day(-23))}`)).toBeVisible();
-  await expect(page.getByText(`SBM version ${pkg.version}`)).toBeVisible();
+  await expect(page.getByText(/^SBM version 1\.0\.\d+$/)).toBeVisible();
   await expect(button(page, 'Name Asha')).toBeVisible();
   await expect(button(page, 'Height 165 cm')).toBeVisible();
   await expect(button(page, 'Goal weight 63.0 kg')).toBeVisible();

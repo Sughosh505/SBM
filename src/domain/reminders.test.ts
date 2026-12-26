@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, at } from './day';
-import { DEFAULT_REMINDERS as D, planReminders, readReminders, type ReminderSettings } from './reminders';
+import { changedAlarms, DEFAULT_REMINDERS as D, planReminders, readReminders, reminderWhen, timeProblem, type ReminderSettings } from './reminders';
 
 const only = (kind: keyof ReminderSettings, times?: string[]): ReminderSettings => ({
   ...(Object.fromEntries(Object.entries(D).map(([k, v]) => [k, { ...v, on: false }])) as ReminderSettings),
@@ -25,6 +25,10 @@ describe('planning', () => {
   });
   it('weighs in on Sundays only', () => {
     expect(plan(only('weighIn'), noon, [], 14)).toEqual(['2026-12-27 07:30', '2027-01-03 07:30']);
+  });
+  it('leaves out a weigh-in that is already done', () => {
+    const planned = planReminders({ now: noon, settings: only('weighIn'), done: new Set(), weighed: new Set(['2026-12-27']), days: 14 });
+    expect(planned.map((r) => r.at)).toEqual([at('2027-01-03', 7, 30)]);
   });
   it('never plans the past', () => {
     expect(plan(only('water'), at('2026-12-26', 14), [], 0)).toEqual(['2026-12-26 17:00']);
@@ -51,5 +55,46 @@ describe('saved settings', () => {
     expect(readReminders(null)).toEqual(D);
     expect(readReminders({ checkin: { on: 'yes', times: ['25:00'] }, walk: { on: true } })).toEqual({ ...D, walk: { ...D.walk, on: true } });
     expect(readReminders({ checkin: { on: false, times: ['21:15'] } }).checkin).toEqual({ on: false, times: ['21:15'] });
+  });
+});
+
+describe('alarms on the phone', () => {
+  const planned = planReminders({ now: noon, settings: D, done: new Set(), days: 3 });
+  const onPhone = planned.map((r) => ({ id: r.id, title: r.title, body: r.body, at: r.at.getTime() }));
+  it('are left alone when nothing changed', () => {
+    expect(changedAlarms(onPhone, planned)).toEqual({ cancel: [], add: [] });
+  });
+  it('are all new on a new phone, and all go when signing out', () => {
+    expect(changedAlarms([], planned)).toEqual({ cancel: [], add: planned });
+    expect(changedAlarms(onPhone, [])).toEqual({ cancel: planned.map((r) => r.id), add: [] });
+  });
+  it('are set again when their time or their words changed', () => {
+    const [first, second, ...rest] = onPhone;
+    const { cancel, add } = changedAlarms([{ ...first!, at: first!.at + 60_000 }, { ...second!, body: 'Old words' }, ...rest], planned);
+    expect(cancel).toEqual([first!.id, second!.id]);
+    expect(add).toEqual(planned.slice(0, 2));
+  });
+  it('without a readable time are set again', () => {
+    expect(changedAlarms([{ ...onPhone[0]!, at: Number.NaN }], planned.slice(0, 1)).add).toEqual(planned.slice(0, 1));
+  });
+  it('go when they are no longer wanted', () => {
+    expect(changedAlarms([...onPhone, { ...onPhone[0]!, id: 7 }], planned)).toEqual({ cancel: [7], add: [] });
+  });
+});
+
+describe('in words', () => {
+  const words = (text: string) => text.replaceAll('\u00a0', ' ');
+  it('says when a reminder rings', () => {
+    expect(words(reminderWhen('checkin', ['20:30']))).toBe('Every day at 8:30 pm');
+    expect(words(reminderWhen('weighIn', ['07:30']))).toBe('Sundays at 7:30 am');
+    expect(words(reminderWhen('water', ['11:00', '14:00', '17:00']))).toBe('Every day at 11 am, 2 pm and 5 pm');
+  });
+  it('says what is wrong with a time', () => {
+    expect(timeProblem('checkin', ['20:30'])).toBeNull();
+    expect(timeProblem('checkin', [''])).toBe('Pick a time.');
+    expect(timeProblem('water', ['11:00', '', '17:00'])).toBe('Pick every time.');
+    expect(timeProblem('water', ['11:00', '11:00', '17:00'])).toBe('Pick a different time for each.');
+    expect(timeProblem('lastCall', ['17:59'])).toBeNull();
+    expect(timeProblem('lastCall', ['18:00'])).toContain('before 6');
   });
 });

@@ -1,7 +1,6 @@
-import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { native } from './phone';
 
-const native = Capacitor.isNativePlatform();
 const quietly = (run: () => Promise<void>) => {
   if (native) run().catch(() => {});
 };

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useMe } from '@/data/me';
 import { formatKg, formatNumber, fullDate } from '@/domain/format';
 import { Button } from '@/ui/Button';
-import { version } from '../../../package.json';
 import { AboutSheet, type Detail } from './AboutSheet';
 import { List, Row, Waiting } from './parts';
 import { SignOutSheet } from './SignOutSheet';
@@ -53,7 +52,7 @@ export function Profile() {
       <Button look="bare" className="mt-5" onClick={() => show('out')}>
         Sign out
       </Button>
-      <p className="mt-1 text-center text-sm text-quiet">SBM version {version}</p>
+      <p className="mt-1 text-center text-sm text-quiet">SBM version {import.meta.env.VITE_VERSION}</p>
 
       {sheet.what === 'out' ? (
         <SignOutSheet key={sheet.n} open={sheet.open} onClose={close} />

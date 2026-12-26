@@ -2,7 +2,7 @@
 name: Android
 on:
   push:
-    branches: [main, next]
+    branches: [main, next, 'main-*'] # The last are the branches of cloud sessions.
     paths:
       - android/**
       - capacitor.config.json
@@ -51,4 +51,37 @@ jobs:
         with:
           name: lint
           path: android/app/build/reports/lint-results-release.*
+          retention-days: 7
+
+  health:
+    name: Health Connect on an emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - *node
+      - *java
+      - *gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # Health Connect is part of Android from 14 on.
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: android
+          script: ./gradlew --console=plain connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: health
+          path: android/app/build/reports/androidTests
           retention-days: 7

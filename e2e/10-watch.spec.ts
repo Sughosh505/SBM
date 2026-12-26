@@ -1,0 +1,121 @@
+import type { Page } from '@playwright/test';
+import { at } from '../src/domain/day';
+import { perfect } from '../src/domain/testing';
+import { day, enter, EVENING, expect, largeText, makePerson, said, shot, sound, sql, test, TODAY } from './support';
+import { comeBack, onPhone, phoneOf } from './phone';
+
+const night = (d: string, from: [number, number], to: [number, number]) => {
+  const [y, m, n] = d.split('-').map(Number) as [number, number, number];
+  return { start: new Date(y, m - 1, n - 1, ...from).getTime(), end: at(d, ...to).getTime() };
+};
+const DATA = {
+  steps: [{ day: day(-1), steps: 8_432 }, { day: TODAY, steps: 9_481 }],
+  // Phone and watch both saw last night.
+  sleep: [night(TODAY, [23, 0], [6, 30]), night(TODAY, [23, 15], [6, 35])],
+};
+const healthOf = (id: string) => sql('select day::text as day, steps, sleep_minutes from public.health_days where user_id = $1 order by day', [id]);
+
+async function toWatch(page: Page) {
+  await page.getByRole('link', { name: 'Profile' }).last().click();
+  await page.getByRole('link', { name: /^Watch / }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Watch' })).toBeVisible();
+}
+
+test('steps and sleep arrive on opening, and follow the watch after the check-in', async ({ page }) => {
+  const who = await makePerson({
+    firstDay: day(-3),
+    checkIns: [perfect(day(-1), { steps: 5_000, stepsSource: 'watch' }), perfect(TODAY, { steps: 5_000, stepsSource: 'typed', sleepMinutes: 400, sleepSource: 'watch' })],
+  });
+  await onPhone(page, { data: DATA });
+  await enter(page, who);
+  await expect.poll(() => healthOf(who.id)).toEqual([
+    { day: day(-1), steps: 8_432, sleep_minutes: null },
+    { day: TODAY, steps: 9_481, sleep_minutes: 455 },
+  ]);
+  // The answer from the watch follows it. The typed one stays.
+  await page.getByRole('button', { name: /^Check-in complete/ }).click();
+  await expect(page.getByRole('button', { name: /^Sleep/ })).toContainText('7h 35m');
+  await expect(page.getByRole('button', { name: /^Steps/ })).toContainText('5,000');
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  await toWatch(page);
+  await expect(page.getByText('Up to date')).toBeVisible();
+  const rows = page.getByRole('listitem');
+  expect(await said(rows.filter({ hasText: 'Steps' }).first())).toBe('StepsToday9,481');
+  expect(await said(rows.filter({ hasText: 'Sleep' }).first())).toBe('SleepToday7h 35m');
+  await shot(page, '10-1-watch', true);
+  await sound(page);
+
+  // A walk later, only the day that changed is sent.
+  await comeBack(page, { data: { ...DATA, steps: [DATA.steps[0]!, { day: TODAY, steps: 11_020 }] } });
+  await expect.poll(async () => (await healthOf(who.id))[1]).toEqual({ day: TODAY, steps: 11_020, sleep_minutes: 455 });
+});
+
+test('a check-in starts with what the watch says', async ({ page }) => {
+  const who = await makePerson();
+  await onPhone(page, { data: DATA });
+  await enter(page, who);
+  await page.getByRole('button', { name: 'Start check-in' }).click();
+  await expect(page.getByText('From your watch')).toBeVisible();
+  // More was slept than Health Connect knew a moment ago.
+  await comeBack(page, { data: { ...DATA, sleep: [night(TODAY, [22, 0], [6, 30])] } });
+  await expect(page.getByText('8h 30m').first()).toBeVisible();
+});
+
+test('connecting, half and whole', async ({ page }) => {
+  const who = await makePerson();
+  await onPhone(page, { data: DATA, health: { available: 'yes', steps: false, sleep: false, fails: false }, answers: { notifications: true, steps: true, sleep: false } });
+  await enter(page, who);
+  await toWatch(page);
+  await expect(page.getByRole('heading', { name: 'Connect your watch' })).toBeVisible();
+  await expect(page.getByText('Up to date')).toHaveCount(0);
+  await shot(page, '10-2-connect', true);
+  await sound(page);
+  await page.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.getByRole('heading', { name: 'SBM may not read your sleep' })).toBeVisible();
+  await expect(page.getByText('It is still not allowed.')).toBeVisible();
+  await expect.poll(async () => (await healthOf(who.id)).map((h) => h.sleep_minutes)).toEqual([null, null]);
+  await shot(page, '10-3-half', true);
+  await sound(page);
+  await page.getByRole('button', { name: 'Open Health Connect' }).click();
+  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, fails: false } });
+  await expect(page.getByRole('button', { name: 'Allow' })).toHaveCount(0);
+  await expect.poll(async () => (await healthOf(who.id)).at(-1)!.sleep_minutes).toBe(455);
+});
+
+test('a phone without Health Connect, a read that fails, and nothing recorded', async ({ page }) => {
+  await onPhone(page, { health: { available: 'install', steps: false, sleep: false, fails: false } });
+  await enter(page, await makePerson());
+  await toWatch(page);
+  await expect(page.getByRole('heading', { name: 'Health Connect is missing' })).toBeVisible();
+  await page.getByRole('button', { name: 'Get Health Connect' }).click();
+  await expect.poll(async () => (await phoneOf(page)).calls).toContain('Health.open');
+
+  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, fails: true } });
+  await expect(page.getByText('That did not work')).toBeVisible();
+  await page.evaluate(() => ((window as any).phone.health.fails = false));
+  await page.getByRole('button', { name: 'Read again' }).click();
+  await expect(page.getByText('Up to date')).toBeVisible();
+  await expect(page.getByText('Nothing in the last 30 days')).toHaveCount(2);
+  await shot(page, '10-4-nothing', true);
+  await sound(page);
+});
+
+test('a browser says that it cannot read a watch', async ({ page }) => {
+  await enter(page, await makePerson());
+  await toWatch(page);
+  await expect(page.getByRole('heading', { name: 'Only in the Android app' })).toBeVisible();
+  await sound(page);
+});
+
+test('the largest text of the phone, without motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await onPhone(page, { data: DATA, fontScale: 2 });
+  await enter(page, await makePerson(), '/', EVENING);
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.fontSize)).toBe('20.8px');
+  await toWatch(page);
+  await largeText(page);
+  await expect(page.getByText('Up to date')).toBeVisible();
+  await shot(page, '10-5-large', true);
+  await sound(page);
+});

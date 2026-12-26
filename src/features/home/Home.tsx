@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { grow, GROWS } from '@/app/grow';
 import { useNow } from '@/app/now';
+import { useWatch } from '@/app/PhoneLink';
 import { useMe } from '@/data/me';
 import { toDay, type Day } from '@/domain/day';
 import { dayDate, daysAgo, formatKg, greeting } from '@/domain/format';
@@ -24,6 +25,7 @@ export function Home() {
 
 function Today() {
   const { profile, history, weights, waiting, refresh } = useMe();
+  const watch = useWatch();
   const now = useNow();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,7 +44,10 @@ function Today() {
 
   return (
     <Waking value={first}>
-      <Pull onPull={async () => setStale(!(await refresh()))}>
+      <Pull onPull={async () => {
+          const [fresh] = await Promise.all([refresh(), watch.read()]);
+          setStale(!fresh);
+        }}>
         <main className="mx-auto max-w-md px-5 pt-(--edge-top)">
           <header className="pt-1">
             <div className="flex items-center gap-2.5">

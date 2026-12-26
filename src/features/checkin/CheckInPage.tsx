@@ -1,9 +1,10 @@
 import { ArrowRightIcon, CaretRightIcon, CheckIcon, XIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { useBack } from '@/app/back';
 import { grow, GROWS } from '@/app/grow';
 import { useNow } from '@/app/now';
+import { useWatch } from '@/app/PhoneLink';
 import { useMe } from '@/data/me';
 import { inTime } from '@/data/saver';
 import { openDay } from '@/domain/day';
@@ -23,6 +24,8 @@ export function CheckInPage() {
   const me = useMe();
   const now = useNow();
   const navigate = useNavigate();
+  const { read } = useWatch();
+  useEffect(() => void read(), [read]);
   // The day stays the same while this page is open, also when the clock passes 6 pm.
   const [day] = useState(() => openDay(now));
   const saved = me.history.byDay.get(day);

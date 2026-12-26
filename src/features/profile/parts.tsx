@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useBack } from '@/app/back';
 import { useMe } from '@/data/me';
-import { IconButton } from '@/ui/Button';
+import { Button, IconButton } from '@/ui/Button';
 
 /** A page under Profile, without the tab bar: a way back at the top, also for Android's gesture. */
 export function SubPage({ title, children }: { title: string; children: ReactNode }) {
@@ -82,5 +82,20 @@ export function Waiting() {
       <CloudSlashIcon className="shrink-0 text-xl" aria-hidden />
       Your last change is safe on this phone. It is sent as soon as there is internet.
     </output>
+  );
+}
+
+/** Something the phone still has to allow, and the button for it. */
+export function Ask({ title, children, action, onClick }: { title: string; children: ReactNode; action?: string; onClick?: () => void }) {
+  return (
+    <section className="mt-5 rounded-tile bg-tile p-5">
+      <h2 className="text-lg leading-tight font-semibold tracking-tight">{title}</h2>
+      <p className="mt-1.5 text-soft">{children}</p>
+      {action && (
+        <Button className="mt-4" onClick={onClick}>
+          {action}
+        </Button>
+      )}
+    </section>
   );
 }
