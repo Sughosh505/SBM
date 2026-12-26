@@ -84,8 +84,17 @@ const settings = () => shell(`cat /data/data/${APP}/shared_prefs/CapWebViewSetti
 const path = () => settings().match(/name="serverBasePath">([^<]*)</)?.[1] || 'public';
 const online = (on) => shell(`svc wifi ${on ? 'enable' : 'disable'}; svc data ${on ? 'enable' : 'disable'}`);
 
-adb('root');
-adb('wait-for-device');
+// The connection drops while it starts over as root, and now and then before that.
+for (let tries = 1; tries <= 10; tries++) {
+  try {
+    adb('root');
+    adb('wait-for-device');
+    if (shell('id -u') === '0') break;
+  } catch (error) {
+    if (tries === 10) throw error;
+  }
+  await wait(3000);
+}
 shell('wm size 720x1600; wm density 320');
 
 adb('install', old);
