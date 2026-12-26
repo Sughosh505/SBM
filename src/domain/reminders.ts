@@ -74,16 +74,18 @@ export function planReminders(input: {
   settings: ReminderSettings;
   /** Days that already have a check-in. */
   done: ReadonlySet<Day>;
+  /** Days that already have a weigh-in. */
+  weighed?: ReadonlySet<Day>;
   days?: number;
 }): Reminder[] {
-  const { now, settings, done, days = 30 } = input;
+  const { now, settings, done, weighed, days = 30 } = input;
   const today = toDay(now);
   const plan: Reminder[] = [];
   for (let i = 0; i <= days; i++) {
     const day = addDays(today, i);
     for (const kind of REMINDER_KINDS) {
       const { on, times } = settings[kind];
-      if (!on || (kind === 'weighIn' && weekday(day) !== 6)) continue;
+      if (!on || (kind === 'weighIn' && (weekday(day) !== 6 || weighed?.has(day)))) continue;
       times.forEach((time, slot) => {
         const [h, m] = time.split(':').map(Number) as [number, number];
         const when = at(day, h, m);
