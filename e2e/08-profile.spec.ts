@@ -313,7 +313,7 @@ test('help answers one question at a time, and can be linked to', async ({ page 
 });
 
 const kept = (page: Page) =>
-  page.evaluate(() => Object.keys(localStorage).filter((k) => /^sbm\.(me|outbox|draft|person)|sbm\.session/.test(k)));
+  page.evaluate(() => Object.keys(localStorage).filter((k) => /^sbm\.(me|outbox|draft|person|badges)|sbm\.session/.test(k)));
 
 test('signing out asks first, and clears the phone', async ({ page }) => {
   const who = await makePerson({ firstDay: day(-3) });
@@ -322,8 +322,12 @@ test('signing out asks first, and clears the phone', async ({ page }) => {
   await button(page, 'Start check-in').click();
   await button(page, 'Next').click();
   await button(page, 'Close').click();
+  // So are the badges that were looked at.
+  await link(page, 'Stats').click();
+  await page.getByRole('radio', { name: 'Progress' }).click();
+  await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
   await link(page, 'Profile').click();
-  expect((await kept(page)).length).toBeGreaterThanOrEqual(4);
+  expect((await kept(page)).length).toBeGreaterThanOrEqual(5);
   await button(page, 'Sign out').click();
   const ask = sheet(page, 'Sign out?');
   await expect(ask.getByText('To come back you need your email and password.')).toBeVisible();

@@ -68,15 +68,14 @@ A module is done when all three boxes are ticked.
 | 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
 | 5 | Home | [x] | [x] | [x] | 11 browser tests pass, MCP walk 05 passes, 141 unit tests pass. The tests found taps lost behind the header and an endless loading page without internet. Both fixed. Looked at 17 screens, and at three motions frame by frame |
 | 6 | Food guide | [x] | [x] | [x] | 3 browser tests pass, MCP walk 06 passes, 141 unit tests pass. Looked at 8 screens, 2 of them with the largest text |
-| 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |
+| 7 | Stats and weekly trends | [x] | [x] | [ ] | 10 browser tests pass, MCP walk 07 passes, 235 unit tests pass. 12 rules broken on purpose, all 12 caught. Past weeks were held to today's goals and watch-only days counted as stars, both fixed. Looked at 18 screens, 4 of them with the largest text. Design linter not run |
 | 8 | Profile, goals and help | [x] | [x] | [x] | 10 browser tests pass, MCP walk 08 passes, 187 unit tests pass. The limits are read from the migration by a test. Looked at 21 screens, 9 of them with the largest text |
-| 9 | Reminders | [ ] | [ ] | [ ] | |
-| 10 | Steps and sleep from the watch | [ ] | [ ] | [ ] | |
+| 9 | Reminders | [x] | [x] | [ ] | 7 browser tests pass against a pretend phone, MCP walk 09 passes. No alarm has rung on a real phone yet |
+| 10 | Steps and sleep from the watch | [x] | [ ] | [ ] | 6 browser tests pass against a pretend phone, MCP walk 10 passes. On the emulator sleep and permissions pass, and the daily total of steps fails |
 | 11 | Android app, signing and updates | [ ] | [ ] | [ ] | |
-| 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026 as a copy to try, without a database |
+| 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026. A Neon database is connected, its tables were made by the build, and `/api` answers ok. No account has been tried on it yet |
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
 
 ## Waiting on the owner
 
-- A free database for module 12, added to the SBM project in Vercel. It is an account in the owner's name,
-  so only the owner can make it.
+- Setting up both accounts on the live app, and trying it on a phone.

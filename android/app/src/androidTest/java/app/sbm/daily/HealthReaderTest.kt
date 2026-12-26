@@ -8,9 +8,12 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -18,7 +21,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
-import org.junit.Rule
+import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -28,14 +31,6 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class HealthReaderTest {
-    @get:Rule
-    val allowed: GrantPermissionRule = GrantPermissionRule.grant(
-        HealthReader.STEPS,
-        HealthReader.SLEEP,
-        HealthPermission.getWritePermission(StepsRecord::class),
-        HealthPermission.getWritePermission(SleepSessionRecord::class),
-    )
-
     private val client = HealthConnectClient.getOrCreate(InstrumentationRegistry.getInstrumentation().targetContext)
     private val reader = HealthReader(client)
     private val today = LocalDate.now()
@@ -100,5 +95,38 @@ class HealthReaderTest {
     fun knowsWhatIsAllowed() = runBlocking {
         val granted = reader.granted()
         assertEquals(true, HealthReader.STEPS in granted && HealthReader.SLEEP in granted)
+    }
+
+    companion object {
+        /**
+         * Allowed on Health Connect's own screen, as a person does it. Only that puts an app on the list
+         * whose steps Health Connect adds up. Allowed by a command, its steps are stored but not counted.
+         */
+        @BeforeClass
+        @JvmStatic
+        fun allow() {
+            val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            fun tap(words: String) {
+                val found = device.wait(Until.findObject(By.text(words)), 60_000)
+                    ?: error("No \"$words\". On the screen: ${device.findObjects(By.textStartsWith("")).map { it.text }}")
+                found.click()
+            }
+            ActivityScenario.launch(MainActivity::class.java).use { app ->
+                app.onActivity {
+                    it.requestPermissions(
+                        arrayOf(
+                            HealthReader.STEPS,
+                            HealthReader.SLEEP,
+                            HealthPermission.getWritePermission(StepsRecord::class),
+                            HealthPermission.getWritePermission(SleepSessionRecord::class),
+                        ),
+                        1,
+                    )
+                }
+                tap("Allow all")
+                tap("Allow")
+                device.wait(Until.hasObject(By.pkg("app.sbm.daily").depth(0)), 30_000)
+            }
+        }
     }
 }

@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { badges, type Badge } from '@/domain/badges';
 import { toDay } from '@/domain/day';
-import { useMe } from '@/data/me';
+import { badgesKey, useMe } from '@/data/me';
 import { FILL, OUT } from '@/ui/springs';
 
 const FACE: Record<string, ReactNode> = {
@@ -18,10 +18,9 @@ const FACE: Record<string, ReactNode> = {
   hundred: <span className="figure text-2xl font-semibold">100</span>,
 };
 
-const key = (id: string) => `sbm.badges.${id}`;
 function readSeen(id: string): string[] {
   try {
-    const seen: unknown = JSON.parse(localStorage.getItem(key(id)) ?? '[]');
+    const seen: unknown = JSON.parse(localStorage.getItem(badgesKey(id)) ?? '[]');
     return Array.isArray(seen) ? seen : [];
   } catch {
     return [];
@@ -38,7 +37,7 @@ export function Badges({ now }: { now: Date }) {
   const fresh = earned.filter((b) => !seen.has(b.id)).map((b) => b.id);
   const ids = earned.map((b) => b.id).join();
   useEffect(() => {
-    localStorage.setItem(key(profile.id), JSON.stringify(ids ? ids.split(',') : []));
+    localStorage.setItem(badgesKey(profile.id), JSON.stringify(ids ? ids.split(',') : []));
   }, [profile.id, ids]);
 
   return (

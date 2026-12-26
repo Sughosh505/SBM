@@ -64,6 +64,8 @@ const store = configured ? { load, send } : phone;
 
 const cacheKey = (id: string) => `sbm.me.${id}`;
 const outboxKey = (id: string) => `sbm.outbox.${id}`;
+/** The badges this person has already looked at. */
+export const badgesKey = (id: string) => `sbm.badges.${id}`;
 
 function readCache(id: string): Snapshot | undefined {
   try {
@@ -163,6 +165,7 @@ export function MeProvider({ person, children, loading, failed }: Props) {
   const forget = useCallback(() => {
     outbox.clear();
     localStorage.removeItem(cacheKey(id));
+    localStorage.removeItem(badgesKey(id));
     client.removeQueries({ queryKey });
   }, [client, id, outbox, queryKey]);
 
