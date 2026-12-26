@@ -34,7 +34,7 @@ export function Choices({ name, legend, choices, value, onChange }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...MOVE, delay: 0.035 * i }}
             whileTap={{ scale: 0.98 }}
-            className="relative flex min-h-21 cursor-pointer items-center gap-5 rounded-tile bg-tile px-6 py-4 outline-offset-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-text"
+            className="relative flex min-h-21 cursor-pointer items-center gap-5 rounded-tile glass px-6 py-4 outline-offset-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-text"
           >
             <input
               type="radio"

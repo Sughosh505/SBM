@@ -107,8 +107,8 @@ start to next milestone, BMI, weight chart, badges.
 
 **Profile.** Name, height, goals, reminders, watch connection, help, sign out, app version.
 
-**Design.** Graphite (`design/canvas-5.png`), chosen by the owner on 26 December 2026: near black
-background, quiet dark tiles, the fonts of the owner's other app (Geist and Geist Mono), and one colour for each
+**Design.** Panes of glass on a black background, chosen by the owner on
+26 December 2026, the fonts of the owner's other app (Geist and Geist Mono), and one colour for each
 of the four pillars. Every tile on Home is a small live chart. Each person sees only their own results.
 Colours and type are documented in [`docs/design.md`](docs/design.md), every motion in
 [`docs/motion.md`](docs/motion.md).

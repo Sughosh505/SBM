@@ -82,7 +82,7 @@ function Hold({ label, disabled, act, children }: { label: string; disabled: boo
         if (!held.current) act();
         held.current = false;
       }}
-      className="press grid size-14 shrink-0 place-content-center rounded-full bg-tile text-xl text-text"
+      className="press grid size-14 shrink-0 place-content-center rounded-full glass text-xl text-text"
     >
       {children}
     </button>

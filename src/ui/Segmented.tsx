@@ -16,7 +16,7 @@ interface Props<T extends string> {
 export function Segmented<T extends string>({ legend, options, value, onChange, className }: Props<T>) {
   const id = useId();
   return (
-    <fieldset className={clsx('flex rounded-full bg-tile p-1', className)}>
+    <fieldset className={clsx('flex rounded-full glass p-1', className)}>
       <legend className="sr-only">{legend}</legend>
       {options.map((o) => {
         const on = o.value === value;

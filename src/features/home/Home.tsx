@@ -54,7 +54,7 @@ function Today() {
               <p className="flex-1 text-quiet">{dayDate(toDay(now))}</p>
               <StarCounter total={stars} landing={landing} />
               <Link to="/profile" aria-label="Your profile" className="press -mr-1 grid size-12 shrink-0 place-content-center">
-                <span aria-hidden className="grid size-11 place-content-center rounded-full bg-raised text-lg font-semibold">
+                <span aria-hidden className="grid size-11 place-content-center rounded-full glass text-lg font-semibold">
                   {[...profile.name][0]?.toUpperCase()}
                 </span>
               </Link>
@@ -120,7 +120,7 @@ function WeightTile({ now, due = false }: { now: Date; due?: boolean }) {
   const { weights } = useMe();
   const last = latestWeight(weights);
   return (
-    <Link to="/weigh-in" className="press flex min-h-18 items-center gap-4 rounded-tile bg-tile py-3 pr-4 pl-5">
+    <Link to="/weigh-in" className="press flex min-h-18 items-center gap-4 rounded-tile glass py-3 pr-4 pl-5">
       <ScalesIcon weight={due ? 'fill' : 'regular'} className="shrink-0 text-2xl text-soft" aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block text-lg leading-tight font-semibold tracking-tight">{due ? 'Time to weigh in' : 'Update weight'}</span>

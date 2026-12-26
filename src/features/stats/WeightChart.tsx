@@ -39,7 +39,7 @@ export function WeightChart({ weights, stop }: { weights: Weight[]; stop: number
   const later = plays ? DRAW * 0.8 : 0;
 
   return (
-    <section aria-labelledby="weights" className="relative rounded-tile bg-tile pt-4 pb-4">
+    <section aria-labelledby="weights" className="relative rounded-tile glass pt-4 pb-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-5">
         <h2 id="weights" className="text-lg leading-tight font-semibold tracking-tight">
           Weigh-ins

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- From src/styles/tokens.css. tokens.test.ts fails when they differ. -->
 <resources>
-    <color name="page">#0b0d10</color>
+    <color name="page">#000000</color>
     <color name="text">#f2f4f7</color>
     <color name="soft">#c3cad4</color>
     <color name="steps">#46f0ae</color>

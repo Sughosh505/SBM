@@ -31,8 +31,8 @@ export function Shell() {
       >
         <Outlet />
       </motion.div>
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[calc(5rem+var(--edge-bottom))] bg-linear-to-t from-page from-35% to-transparent" />
-      <nav aria-label="Main" className="fixed inset-x-5 bottom-(--edge-bottom) z-10 mx-auto flex max-w-sm rounded-full bg-tile p-1.5">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[calc(5rem+var(--edge-bottom))] bg-linear-to-t from-page to-transparent" />
+      <nav aria-label="Main" className="fixed inset-x-5 bottom-(--edge-bottom) z-10 mx-auto flex max-w-sm rounded-full glass-over p-1.5">
         {TABS.map(({ to, label, Icon }, i) => {
           const on = i === at;
           return (

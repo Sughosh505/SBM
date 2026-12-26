@@ -27,7 +27,7 @@ export function Help() {
 function Question({ answer, open, onToggle }: { answer: Answer; open: boolean; onToggle: () => void }) {
   const content = `answer-${answer.id}`;
   return (
-    <motion.li id={answer.id} layout transition={MOVE} style={{ borderRadius: 24 }} className="scroll-mt-3 overflow-hidden bg-tile">
+    <motion.li id={answer.id} layout transition={MOVE} style={{ borderRadius: 24 }} className="scroll-mt-3 overflow-hidden glass">
       <motion.h2 layout="position" transition={MOVE}>
         <button
           type="button"

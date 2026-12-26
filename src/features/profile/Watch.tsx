@@ -87,13 +87,13 @@ function Numbers() {
       <div className="mt-5 flex items-center gap-4">
         <Ring state={state} />
         <output className="flex-1 font-semibold">{reading ? 'Reading your watch' : state === 'failed' ? 'That did not work' : 'Up to date'}</output>
-        <button type="button" onClick={() => void read()} disabled={reading} className="press min-h-12 rounded-full bg-tile px-5 font-medium">
+        <button type="button" onClick={() => void read()} disabled={reading} className="press min-h-12 rounded-full glass px-5 font-medium">
           Read again
         </button>
       </div>
       <ul className="mt-4 flex flex-col gap-2.5">
         {rows.map(({ label, seen, text }) => (
-          <li key={label} className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 rounded-tile bg-tile px-5 py-3">
+          <li key={label} className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 rounded-tile glass px-5 py-3">
             <span>
               <span className="block text-soft">{label}</span>
               <span className="block text-sm text-quiet">{seen ? capital(relativeDay(seen.day, now)) : 'Nothing in the last 30 days'}</span>

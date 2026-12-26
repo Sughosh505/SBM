@@ -1,4 +1,4 @@
-/* Hallmark · genre: modern-minimal · theme: custom (Graphite) · shape: app screen · surface: near-black · nav: bottom pill */
+/* Hallmark · genre: modern-minimal · theme: custom (glass on black) · shape: app screen · surface: black · nav: bottom pill */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: S, a dark dashboard is a common look; every tile is the person's own last seven days, never decoration */
 @import 'tailwindcss';
 @import './tokens.css';
@@ -61,6 +61,29 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.032em;
   word-spacing: -0.3em;
+}
+
+/*
+ * Every surface: a pane of glass on black. It catches light at its top left corner and along its rim.
+ * With `glow-steps` and the like, the pillar's own colour shines in from the bottom right.
+ */
+@utility glass {
+  --pane:
+    radial-gradient(95% 130% at 100% 100%, color-mix(in srgb, var(--glow, transparent) var(--glass-glow), transparent), transparent 75%),
+    linear-gradient(145deg, color-mix(in srgb, var(--color-text) var(--glass-bright), transparent), color-mix(in srgb, var(--color-text) var(--glass-dark), transparent) 65%);
+  --tw-inset-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-text) var(--glass-rim), transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) var(--glass-top), transparent);
+  background-image: var(--pane);
+  box-shadow: var(--tw-inset-shadow), var(--tw-ring-shadow, 0 0 transparent);
+}
+/* The same pane floating over the page: what moves under it shows through, out of focus. */
+@utility glass-over {
+  @apply glass;
+  background-color: color-mix(in srgb, var(--color-page) calc(100% - var(--glass-through)), transparent);
+  backdrop-filter: blur(var(--glass-blur));
+}
+@utility glow-* {
+  --glow: --value(--color-*);
 }
 
 /* Anything that can be pressed gives a little under the finger. */

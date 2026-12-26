@@ -4,9 +4,9 @@ The tools, the look, and the parts every screen is made of.
 
 ## The look
 
-Graphite, `design/canvas-5.png`. All of it is in `src/styles/tokens.css`: colours, fonts, text sizes
+Glass on black, see [`design.md`](../design.md). All of it is in `src/styles/tokens.css`: colours, fonts, text sizes
 in rem (so the phone's text size setting works), spacing in pixels, four corner sizes and one curve.
-`src/styles/app.css` holds the few rules that are not a component: focus rings, the press feel,
+`src/styles/app.css` holds the few rules that are not a component: the glass, focus rings, the press feel,
 figures, reduced motion. Names, jobs and contrast are in [`design.md`](../design.md), and how things
 move is in [`motion.md`](../motion.md).
 

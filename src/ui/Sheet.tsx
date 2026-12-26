@@ -79,7 +79,7 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={MOVE}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col rounded-t-sheet bg-tile after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-tile"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-md flex-col rounded-t-sheet glass-over after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-page"
       >
         <header onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} className="shrink-0 cursor-grab px-5 pt-3">
           <span aria-hidden className="mx-auto block h-1.25 w-10 rounded-full bg-edge" />

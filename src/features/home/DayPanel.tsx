@@ -70,7 +70,7 @@ function Panel({ day, now, onClose, onCheckIn }: Props & { day: Day }) {
         transition={{ duration: 0.2 }}
       />
       <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-md items-center px-5 pt-(--edge-top) pb-(--edge-bottom)">
-        <motion.section layoutId={`day-${day}`} transition={MOVE} style={{ borderRadius: 24 }} className="pointer-events-auto flex max-h-full w-full flex-col overflow-hidden bg-tile">
+        <motion.section layoutId={`day-${day}`} transition={MOVE} style={{ borderRadius: 24 }} className="pointer-events-auto flex max-h-full w-full flex-col overflow-hidden glass-over">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}

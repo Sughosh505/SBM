@@ -25,7 +25,7 @@ export function Field({ label, hint, error, type = 'text', className, ...rest }:
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${id}-note` : undefined}
           className={clsx(
-            'h-14 w-full rounded-field border bg-tile px-4 text-base text-text outline-offset-0 placeholder:text-quiet',
+            'h-14 w-full rounded-field border glass px-4 text-base text-text outline-offset-0 placeholder:text-quiet',
             secret && 'pr-14',
             error ? 'border-fault' : 'border-edge',
           )}

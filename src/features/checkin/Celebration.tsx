@@ -63,7 +63,7 @@ export function Celebration({ day, onlyHere, onDone }: { day: Day; onlyHere: boo
                 aria-label={r.stars[k] ? `${NAME[k]}: star earned` : `${NAME[k]}: no star`}
               />
             </motion.span>
-            <div className="relative w-full max-w-16 flex-1 overflow-hidden rounded-field bg-tile">
+            <div className="relative w-full max-w-16 flex-1 overflow-hidden rounded-field glass">
               <motion.span
                 className={clsx('absolute inset-0 rounded-field', TONE[k].fill)}
                 initial={{ y: '100%' }}

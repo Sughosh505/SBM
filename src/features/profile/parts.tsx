@@ -24,7 +24,7 @@ export function SubPage({ title, children }: { title: string; children: ReactNod
 }
 
 export const List = ({ children, className = 'mt-3' }: { children: ReactNode; className?: string }) => (
-  <ul className={`${className} overflow-hidden rounded-tile bg-tile`}>{children}</ul>
+  <ul className={`${className} overflow-hidden rounded-tile glass`}>{children}</ul>
 );
 
 interface RowProps {
@@ -88,7 +88,7 @@ export function Waiting() {
 /** Something the phone still has to allow, and the button for it. */
 export function Ask({ title, children, action, onClick }: { title: string; children: ReactNode; action?: string; onClick?: () => void }) {
   return (
-    <section className="mt-5 rounded-tile bg-tile p-5">
+    <section className="mt-5 rounded-tile glass p-5">
       <h2 className="text-lg leading-tight font-semibold tracking-tight">{title}</h2>
       <p className="mt-1.5 text-soft">{children}</p>
       {action && (

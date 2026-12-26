@@ -32,7 +32,7 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 | `src/native/` | Everything that talks to Android |
 | `e2e/` | Browser tests, one file per module, and the MCP walks |
 | `server/` | The whole server, its migrations, and their tests. `api/index.ts` is where Vercel calls it |
-| `design/` | The five canvases. Graphite, number 5, is the one in use. `motion/` is the page with every motion |
+| `design/` | The five canvases. The words and pillars of number 5, Graphite, are in use, on glass and black (`docs/design.md`). `motion/` is the page with every motion |
 | `docs/` | Rules and tracker, colours and type (`design.md`), motion, one note per module, phone setup |
 | `.github/workflows/` | All tests again on GitHub, against a Postgres like the live one |
 

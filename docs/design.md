@@ -1,6 +1,7 @@
 # Colours and type
 
-The look is **Graphite**, `design/canvas-5.png`, picked by the owner on 26 December 2026. This document
+The look is **glass on black**, picked by the owner on 26 December 2026 after 28 gradients, 6 layouts and 36
+backgrounds. Its words and its four pillars come from Graphite, `design/canvas-5.png`. This document
 is built the way the owner's other app documents its palette: a name, a value and one job for every colour, the
 contrast measured, and a test that guards all of it.
 
@@ -9,12 +10,12 @@ needs the owner's yes and a row here first. `src/styles/tokens.test.ts` fails wh
 document differ, when a colour is written anywhere else in the code, or when a third font or a fourth
 weight appears.
 
-Every colour below is read off the canvas. The one exception is Coral, which the canvas did not need and
-which the owner's other app already uses for the same thing.
+Words and pillars are read off the canvas. The four grounds belong to the glass, and Coral, which the canvas
+did not need, is what the owner's other app already uses for the same thing.
 
 ## 1. Decisions by the owner, 26 December 2026
 
-1. The design is Graphite: near black, quiet dark tiles, one colour for each of the four pillars.
+1. The design is glass on a black background, with one colour for each of the four pillars.
 2. The fonts are those of the owner's other app, Geist and Geist Mono.
 3. Colours are documented the way they are there, and none are added on the way.
 
@@ -22,10 +23,10 @@ which the owner's other app already uses for the same thing.
 
 | Name | Hex | Token | Job |
 |---|---|---|---|
-| Graphite | `#0b0d10` | `page` | Behind everything, the system bars, words on the light button |
-| Coal | `#15181d` | `tile` | Tiles, cards, fields, sheets |
-| Iron | `#23272e` | `raised` | What sits on a tile: the avatar, a chosen day, a tooltip |
-| Steel | `#2a2f37` | `line` | Hairlines and empty tracks. Decoration only |
+| Black | `#000000` | `page` | Behind everything, the system bars, words on the light button |
+| Smoke | `#161719` | `tile` | Glass on black as one flat colour, to mix and measure with |
+| Frost | `#2a2c30` | `raised` | What sits on glass: a chosen day, a reminder, an earned badge |
+| Steel | `#33363b` | `line` | Hairlines and empty tracks. Decoration only |
 | Pewter | `#7d8693` | `edge` | Borders of fields, icons of the tabs that are not open |
 | Chalk | `#f2f4f7` | `text` | Headings, answers, numbers, the light button |
 | Silver | `#c3cad4` | `soft` | Sentences |
@@ -37,27 +38,41 @@ which the owner's other app already uses for the same thing.
 | Pine | `#062418` | `steps-ink` | Words and icons on Mint |
 | Coral | `#f07a7a` | `fault` | Something failed, and nothing else |
 
-**Derived.** `steps-dim`, `sleep-dim`, `exercise-dim` and `food-dim` are the pillar at 60% over Coal, worked
+**Derived.** `steps-dim`, `sleep-dim`, `exercise-dim` and `food-dim` are the pillar at 60% over Smoke, worked
 out by the browser. They mark days gone by next to the bright one. 60% is the lowest round step at which
-all four pass 3:1 on both Graphite and Coal (at 50% Rose stops at 2.77).
+all four pass 3:1 on both Black and Smoke.
+
+### Glass
+
+Every surface is the `glass` utility in `src/styles/app.css`. Its strengths are in `tokens.css`.
+
+- **`glass`**: a pane that catches light at its top left corner and along its rim. For tiles, cards, fields
+  and quiet buttons.
+- **`glass-over`**: the same pane over moving content, which shows through out of focus. Only for the tab
+  bar, sheets and the day panel, because blurring costs a phone work.
+- **`glow-sleep`, `glow-steps`, `glow-exercise`, `glow-food`**: the pillar's own light inside its pane, from
+  the bottom right. Only on a tile or chart about that one pillar.
+
+The page itself stays black: no picture and no gradient behind the glass.
 
 ## 3. Contrast
 
-Measured with the WCAG 2.2 formula. Words need 4.5, marks need 3.
+Measured with the WCAG 2.2 formula. Words need 4.5, marks need 3. The test also measures the brightest
+corner of a pane, all four glows, and floating glass with the light button under it.
 
-| | on Graphite | on Coal | on Iron |
+| | on Black | on Smoke | on Frost |
 |---|---|---|---|
-| Chalk | 17.66 | 16.15 | 13.60 |
-| Silver | 11.78 | 10.78 | 9.08 |
-| Ash | 7.45 | 6.82 | 5.74 |
-| Coral | 7.20 | 6.58 | 5.55 |
-| Pewter | 5.28 | 4.83 | 4.07 |
-| Mint | 13.28 | 12.15 | 10.23 |
-| Sky | 10.05 | 9.19 | 7.74 |
-| Rose | 8.10 | 7.41 | 6.24 |
-| Amber | 12.48 | 11.41 | 9.61 |
+| Chalk | 19.06 | 16.28 | 12.69 |
+| Silver | 12.72 | 10.86 | 8.47 |
+| Ash | 8.04 | 6.87 | 5.36 |
+| Coral | 7.77 | 6.64 | 5.18 |
+| Pewter | 5.70 | 4.87 | 3.80 |
+| Mint | 14.34 | 12.25 | 9.55 |
+| Sky | 10.85 | 9.27 | 7.23 |
+| Rose | 8.74 | 7.47 | 5.82 |
+| Amber | 13.47 | 11.51 | 8.97 |
 
-Pine on Mint is 11.26. Graphite on Chalk is 17.66.
+Pine on Mint is 11.26. Black on Chalk is 19.06.
 
 The four pillars were also checked against colour blindness: every pair stays apart. They are lighter
 than the usual advice for charts on a dark ground, and were kept because the design was chosen with them.
@@ -79,7 +94,7 @@ than the usual advice for charts on a dark ground, and were kept because the des
 - A pillar's colour marks its bars, stars and icons. It is never used for words.
 - Colour never carries meaning alone: every tile, bar and star has its name next to it.
 - Mint is the only colour of a main action. One per screen.
-- No gradients from purple to blue, no tracked capitals, no card inside a card.
+- No gradients from purple to blue, no tracked capitals, no pane of glass inside another.
 
 ## 6. Adding or changing something
 

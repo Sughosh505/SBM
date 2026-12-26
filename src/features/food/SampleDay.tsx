@@ -35,7 +35,7 @@ export function SampleDay() {
 
       {/* Stays in sight while the meals scroll by, and hides them once they have passed. */}
       <div className="sticky top-(--edge-top) z-1 mt-4 before:absolute before:-inset-x-5 before:-top-(--edge-top) before:-bottom-2.5 before:bg-page">
-        <dl className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-tile bg-raised px-5 py-4 text-sm">
+        <dl className="relative grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-tile glass px-5 py-4 text-sm">
           {ROWS.map(({ key, name }) => (
             <div key={key} className="col-span-full grid grid-cols-subgrid items-center">
               <dt className="text-soft">{name}</dt>
@@ -73,7 +73,7 @@ export function SampleDay() {
                 tap();
                 setAt(i);
               }}
-              className={clsx('press block w-full rounded-tile bg-tile px-5 py-4 text-left', i === at && 'ring-2 ring-food ring-inset')}
+              className={clsx('press block w-full rounded-tile glass px-5 py-4 text-left', i === at && 'ring-2 ring-food ring-inset')}
             >
               <span className="block font-semibold">{meal.name}</span>
               {meal.items.map((item) => (

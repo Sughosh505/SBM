@@ -2,18 +2,18 @@
  * The one theme file: every colour, font, text size, radius and curve in the app. Tailwind's own
  * palette is cleared, so a value that is not here cannot be used by accident.
  *
- * Colours are Graphite, picked by the owner on 26 December 2026. Names, jobs and measured contrast
+ * Glass on black, picked by the owner on 26 December 2026. Names, jobs and measured contrast
  * are in docs/design.md. tokens.test.ts fails when this file and that document differ, so a new
  * colour needs the owner's yes and a row in the document first.
  */
 @theme {
   --color-*: initial;
 
-  /* Grounds, darkest first. */
-  --color-page: #0b0d10; /* Graphite: behind everything */
-  --color-tile: #15181d; /* Coal: tiles, cards, fields, sheets */
-  --color-raised: #23272e; /* Iron: what sits on a tile */
-  --color-line: #2a2f37; /* Steel: hairlines and empty tracks. Decoration only */
+  /* Grounds, darkest first. A surface is never painted with Smoke: it is `glass`, in app.css. */
+  --color-page: #000000; /* Black: behind everything */
+  --color-tile: #161719; /* Smoke: glass on black, as one flat colour to mix and measure with */
+  --color-raised: #2a2c30; /* Frost: what sits on glass */
+  --color-line: #33363b; /* Steel: hairlines and empty tracks. Decoration only */
   --color-edge: #7d8693; /* Pewter: borders of fields, quiet icons */
 
   /* Type, three strengths only. */
@@ -31,7 +31,7 @@
   /* Something failed, and nothing else. */
   --color-fault: #f07a7a; /* Coral */
 
-  /* Days gone by: the pillar at 60% over Coal, so nothing here is picked by hand. */
+  /* Days gone by: the pillar at 60% over Smoke, so nothing here is picked by hand. */
   --color-steps-dim: color-mix(in srgb, var(--color-steps) 60%, var(--color-tile));
   --color-sleep-dim: color-mix(in srgb, var(--color-sleep) 60%, var(--color-tile));
   --color-exercise-dim: color-mix(in srgb, var(--color-exercise) 60%, var(--color-tile));
@@ -62,6 +62,18 @@
   --radius-tile: 24px;
   --radius-sheet: 32px;
   --radius-full: 999px;
+
+  /* Glass: how much light it catches at its bright corner, at its dark one, and along its rim. */
+  --glass-bright: 18%;
+  --glass-dark: 5%;
+  --glass-rim: 13%;
+  --glass-top: 38%;
+  /* The pillar's own light inside its tile. */
+  --glass-glow: 20%;
+  /* Glass that floats over moving content lets this much of it through, blurred. From 12px on, Chrome
+     draws the sharp words through the blur on a dense screen. */
+  --glass-through: 18%;
+  --glass-blur: 8px;
 
   --ease-*: initial;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

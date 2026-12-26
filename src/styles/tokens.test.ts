@@ -38,10 +38,10 @@ describe('colours', () => {
     expect(Object.keys(tokens)).toHaveLength(14);
     expect(documented).toEqual(tokens);
   });
-  it('come from the canvas the owner picked, except the one for faults', () => {
+  it('come from the canvas the owner picked, except the grounds for glass on black and the one for faults', () => {
     const canvas = readFileSync('design/canvases.html', 'utf8').split('/* 5 Graphite */')[1]!;
     const invented = Object.keys(tokens).filter((name) => !canvas.includes(t(name)));
-    expect(invented).toEqual(['fault']);
+    expect(invented).toEqual(['page', 'tile', 'raised', 'line', 'fault']);
   });
   it('for words read at 4.5 to 1 or better on every ground', () => {
     for (const word of ['text', 'soft', 'quiet', 'fault']) {
@@ -53,6 +53,20 @@ describe('colours', () => {
   it('for marks and edges stand out at 3 to 1 or better', () => {
     for (const mark of [...PILLARS, 'edge']) {
       for (const ground of [...GROUNDS, 'line']) expect([mark, ground, contrast(t(mark), t(ground)) >= 3]).toEqual([mark, ground, true]);
+    }
+  });
+  it('for words read at 4.5 to 1 or better on every part of a pane of glass', () => {
+    const share = (name: string) => Number(css.match(new RegExp(`--glass-${name}: (\\d+)%`))![1]) / 100;
+    const bright = over(t('text'), t('page'), share('bright'));
+    const lit = PILLARS.map((p) => over(t(p), over(t('text'), t('page'), share('dark')), share('glow')));
+    // The brightest thing that can pass under floating glass is the light button.
+    const floating = over(t('text'), over(t('text'), t('page'), share('through')), share('dark'));
+    for (const word of ['text', 'soft', 'quiet', 'fault']) {
+      for (const ground of [bright, ...lit]) expect([word, ground, contrast(t(word), ground) >= 4.5]).toEqual([word, ground, true]);
+    }
+    for (const word of ['text', 'soft', 'quiet']) expect([word, floating, contrast(t(word), floating) >= 4.5]).toEqual([word, floating, true]);
+    for (const mark of PILLARS) {
+      for (const ground of [bright, ...lit]) expect([mark, ground, contrast(t(mark), ground) >= 3]).toEqual([mark, ground, true]);
     }
   });
   it('for days gone by are the pillar at 60%, and still stand out', () => {

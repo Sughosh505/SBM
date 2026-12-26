@@ -26,7 +26,7 @@ export function Profile() {
     <main className="mx-auto max-w-md px-5 pt-(--edge-top)">
       <h1 className="pt-4 text-2xl leading-tight font-semibold tracking-tight">Profile</h1>
       <div className="mt-5 flex items-center gap-4">
-        <span aria-hidden className="grid size-16 shrink-0 place-content-center rounded-full bg-raised text-2xl font-semibold">
+        <span aria-hidden className="grid size-16 shrink-0 place-content-center rounded-full glass text-2xl font-semibold">
           {[...profile.name][0]?.toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">

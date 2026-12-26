@@ -36,7 +36,7 @@ export function Reminders() {
           That could not be saved. Try again in a minute.
         </p>
       )}
-      <ul className="mt-5 overflow-hidden rounded-tile bg-tile">
+      <ul className="mt-5 overflow-hidden rounded-tile glass">
         {REMINDER_KINDS.map((kind) => {
           const setting = profile.reminders[kind];
           return (

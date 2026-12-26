@@ -61,7 +61,7 @@ function Group({ guide, goal, open, onToggle }: { guide: Guide; goal: string; op
   const Sign = ICON[guide.id];
   const content = `food-${guide.id}`;
   return (
-    <motion.li id={guide.id} layout transition={MOVE} style={{ borderRadius: 24 }} className="overflow-hidden bg-tile">
+    <motion.li id={guide.id} layout transition={MOVE} style={{ borderRadius: 24 }} className="overflow-hidden glass">
       <motion.h2 layout="position" transition={MOVE}>
         <button
           type="button"

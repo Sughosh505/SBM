@@ -38,14 +38,14 @@ export function Ready() {
 function Loading() {
   return (
     <main aria-busy="true" aria-label="Loading" className="relative mx-auto flex max-w-md flex-col gap-2.5 px-5 pt-(--edge-top)">
-      <div className="shimmer mt-4 mb-2.5 h-11 w-52 rounded-full bg-tile" />
-      <div className="shimmer h-31 rounded-tile bg-tile" />
+      <div className="shimmer mt-4 mb-2.5 h-11 w-52 rounded-full glass" />
+      <div className="shimmer h-31 rounded-tile glass" />
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="shimmer h-44 rounded-tile bg-tile" />
-        <div className="shimmer h-44 rounded-tile bg-tile" />
+        <div className="shimmer h-44 rounded-tile glass" />
+        <div className="shimmer h-44 rounded-tile glass" />
       </div>
-      <div className="shimmer h-25 rounded-tile bg-tile" />
-      <div className="shimmer mt-1.5 h-14.5 rounded-full bg-tile" />
+      <div className="shimmer h-25 rounded-tile glass" />
+      <div className="shimmer mt-1.5 h-14.5 rounded-full glass" />
       <FourBars className="absolute inset-0 m-auto h-16 w-fit" />
     </main>
   );

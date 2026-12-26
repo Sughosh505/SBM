@@ -49,7 +49,7 @@ a chat message or a commit title says.
 
 **Design**
 
-- The design is Graphite, `design/canvas-5.png`. Do not drift from it.
+- The design is glass on black, `docs/design.md`. Do not drift from it.
 - No colour or font is invented. Every one is a token in `src/styles/tokens.css` and a row in
   [`design.md`](design.md). A new one needs the owner's yes first.
 - Every motion is a row in [`motion.md`](motion.md), and uses one of its four springs.

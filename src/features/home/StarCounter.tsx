@@ -44,7 +44,7 @@ export function StarCounter({ total, landing }: { total: number; landing: Landin
           initial={landed ? { scale: 1.28 } : false}
           animate={{ scale: 1 }}
           transition={POP}
-          className="flex items-center gap-1.5 rounded-full bg-tile px-3.5 py-2"
+          className="flex items-center gap-1.5 rounded-full glass px-3.5 py-2"
         >
           <span ref={icon} className="text-lg text-food">
             <StarIcon weight="fill" aria-hidden />

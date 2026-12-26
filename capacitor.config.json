@@ -2,7 +2,7 @@
   "appId": "app.sbm.daily",
   "appName": "SBM",
   "webDir": "dist",
-  "backgroundColor": "#0b0d10",
+  "backgroundColor": "#000000",
   "loggingBehavior": "debug",
   "plugins": {
     "Phone": {

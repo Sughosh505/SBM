@@ -77,7 +77,7 @@ export function Effort({ now }: { now: Date }) {
           </div>
         </>
       ) : (
-        <div className="mt-2 rounded-tile bg-tile p-5">
+        <div className="mt-2 rounded-tile glass p-5">
           <p className="text-lg font-semibold tracking-tight">Nothing logged{long ? ' in these weeks' : page ? ' that week' : ' yet this week'}</p>
           <p className="mt-1 text-soft">{page || long ? 'Your other weeks are a tap away.' : 'Your next check-in starts the charts. Earlier weeks are a tap away.'}</p>
         </div>
@@ -113,7 +113,7 @@ const Sign = ({ name, children }: { name: string; children: React.ReactNode }) =
 
 /** Before the first check-in there is nothing to draw, and twelve empty charts would not help. */
 const NewHere = () => (
-  <div className="mt-4 rounded-tile bg-tile p-5">
+  <div className="mt-4 rounded-tile glass p-5">
     <p className="text-xl leading-tight font-semibold tracking-tight">Your charts start with your first check-in</p>
     <p className="mt-2 text-soft">Each question gets a chart of its own, with your goal behind it. After a few days you can see how the week is going.</p>
     <Link to="/" className="press mt-2 flex min-h-12 items-center gap-2 font-medium underline decoration-edge underline-offset-4">

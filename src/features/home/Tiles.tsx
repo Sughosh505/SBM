@@ -47,7 +47,7 @@ export function Tiles({ now }: { now: Date }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2.5">
       <Rise order={0} className="col-span-full">
-        <Tile to="/stats#steps">
+        <Tile tone="steps">
           <Head name="Steps" when={steps?.when} aside={`of ${formatNumber(targets.steps)}`} />
           <div className="mt-2 flex items-end justify-between gap-4">
             {steps ? <Roll text={formatNumber(steps.value)} still={still} delay={0.15} className="text-4xl font-semibold" /> : <Nothing />}
@@ -56,7 +56,7 @@ export function Tiles({ now }: { now: Date }) {
         </Tile>
       </Rise>
       <Rise order={1}>
-        <Tile to="/stats#sleep">
+        <Tile tone="sleep">
           <Head name="Sleep" when={sleep?.when} />
           <MiniBars values={seen.sleepDays} goal={targets.sleepMinutes} tone="sleep" className="mt-3 h-12" delay={0.35} />
           <p className="mt-3 text-2xl leading-[1.1] font-semibold">{sleep ? <Roll text={formatMinutes(sleep.value)} still={still} delay={0.25} /> : <Nothing />}</p>
@@ -64,7 +64,7 @@ export function Tiles({ now }: { now: Date }) {
         </Tile>
       </Rise>
       <Rise order={2}>
-        <Tile to="/stats#exercise">
+        <Tile tone="exercise">
           <Head name="Exercise" when={checkIn?.when} />
           <Pulse days={seen.moved} />
           <p className="mt-3 text-2xl leading-[1.1] font-semibold tracking-tight">{checkIn ? exerciseWord(checkIn.value) : <Nothing />}</p>
@@ -74,7 +74,7 @@ export function Tiles({ now }: { now: Date }) {
         </Tile>
       </Rise>
       <Rise order={3} className="col-span-full">
-        <Tile to="/stats#food">
+        <Tile tone="food">
           <div className="flex items-baseline justify-between gap-3">
             <Head name="Food" when={checkIn?.when} />
             {food ? (
@@ -97,8 +97,8 @@ const exerciseWord = (c: CheckIn): string => {
   return c.exercise === 'rest' ? 'Rest day' : 'None';
 };
 
-const Tile = ({ to, children }: { to: string; children: ReactNode }) => (
-  <Link to={to} className="press block h-full rounded-tile bg-tile p-4">
+const Tile = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
+  <Link to={`/stats#${tone}`} className={clsx('press block h-full rounded-tile glass p-4', TONE[tone].glow)}>
     {children}
   </Link>
 );

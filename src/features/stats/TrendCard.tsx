@@ -87,7 +87,7 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
   );
 
   return (
-    <section id={id} aria-labelledby={heading} className="relative scroll-mt-[calc(var(--edge-top)+5.5rem)] rounded-tile bg-tile pt-4 pb-4">
+    <section id={id} aria-labelledby={heading} className={clsx('relative scroll-mt-[calc(var(--edge-top)+5.5rem)] rounded-tile glass pt-4 pb-4', TONE[tone].glow)}>
       <div className="px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id={heading} className="text-lg leading-tight font-semibold tracking-tight">

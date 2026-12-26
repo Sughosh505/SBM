@@ -82,7 +82,7 @@ function Days({ back, now, opened, onOpen }: Props & { back: number }) {
               aria-label={`${longDate(day)}, ${STATUS[status](result)}`}
               className={clsx(
                 'grid w-full place-items-center pt-2.5 pb-3 focus-visible:-outline-offset-3',
-                status === 'open' ? 'bg-raised' : quiet ? 'bg-transparent' : 'bg-tile',
+                status === 'open' ? 'bg-raised' : quiet ? 'bg-transparent' : 'glass',
               )}
             >
               {/* Gone while the day is open, and back once it has shrunk to its own size again. */}
@@ -132,7 +132,7 @@ function EffortTile({ week }: { week: WeekSummary }) {
     { tone: 'food', name: 'Food', goal: `${t.foodPoints} points a day`, effort: week.food, show: count, unit: 'points' },
   ];
   return (
-    <div className="mt-2.5 rounded-tile bg-tile px-5 pt-4 pb-5">
+    <div className="mt-2.5 rounded-tile glass px-5 pt-4 pb-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-lg font-semibold tracking-tight">Weekly effort</h3>
         <p className="flex items-center gap-1.5 text-soft">

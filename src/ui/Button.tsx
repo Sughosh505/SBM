@@ -6,7 +6,7 @@ import { Tick } from './Tick';
 const LOOK = {
   main: 'bg-steps text-steps-ink',
   light: 'bg-text text-page',
-  quiet: 'bg-tile text-text',
+  quiet: 'glass text-text',
   bare: 'text-soft',
 } as const;
 

@@ -30,7 +30,7 @@ export function Progress({ now }: { now: Date }) {
       <div className="mt-4 flex flex-col gap-2.5">
         {last && start !== null ? (
           <>
-            <section aria-labelledby="weight" className="rounded-tile bg-tile px-5 pt-4 pb-5">
+            <section aria-labelledby="weight" className="rounded-tile glass px-5 pt-4 pb-5">
               <h2 id="weight" className="text-lg leading-tight font-semibold tracking-tight">
                 Weight
               </h2>
@@ -55,7 +55,7 @@ export function Progress({ now }: { now: Date }) {
               {goal === null && <More to="/profile">Set a goal weight</More>}
             </section>
             {index && (
-              <section aria-labelledby="bmi" className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-tile bg-tile px-5 py-4">
+              <section aria-labelledby="bmi" className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-tile glass px-5 py-4">
                 <h2 id="bmi" className="text-lg leading-tight font-semibold tracking-tight">
                   BMI
                 </h2>
@@ -65,7 +65,7 @@ export function Progress({ now }: { now: Date }) {
             <WeightChart weights={weights} stop={next?.to ?? null} />
           </>
         ) : (
-          <section aria-labelledby="weight" className="rounded-tile bg-tile p-5">
+          <section aria-labelledby="weight" className="rounded-tile glass p-5">
             <h2 id="weight" className="text-lg leading-tight font-semibold tracking-tight">
               No weight yet
             </h2>

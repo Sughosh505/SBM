@@ -52,7 +52,7 @@ export function Badges({ now }: { now: Date }) {
       </div>
       <ul className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2.5">
         {all.map((b) => (
-          <li key={b.id} className="flex flex-col items-center rounded-tile bg-tile px-3 pt-5 pb-4 text-center">
+          <li key={b.id} className="flex flex-col items-center rounded-tile glass px-3 pt-5 pb-4 text-center">
             <Medal badge={b} order={fresh.indexOf(b.id)} />
             <h3 className="mt-3 leading-tight font-semibold">{b.name}</h3>
             <p className="mt-1 text-sm text-soft">{b.how}</p>

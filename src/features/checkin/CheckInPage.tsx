@@ -116,7 +116,7 @@ export function CheckInPage() {
         <p className="mt-2 text-soft">
           {longDate(day)}. Tap one to change it.
         </p>
-        <ul className="mt-6 overflow-hidden rounded-tile bg-tile">
+        <ul className="mt-6 overflow-hidden rounded-tile glass">
           {questions.map((item) => (
             <li key={item.id} className="border-line not-first:border-t">
               <button
