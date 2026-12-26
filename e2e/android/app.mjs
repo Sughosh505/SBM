@@ -81,7 +81,7 @@ const open = async () => {
 };
 /** What the updater wrote down about the pages in use and the next ones. */
 const settings = () => shell(`cat /data/data/${APP}/shared_prefs/CapWebViewSettings.xml`);
-const path = () => settings().match(/name="serverBasePath">([^<]*)</)?.[1] ?? 'public';
+const path = () => settings().match(/name="serverBasePath">([^<]*)</)?.[1] || 'public';
 const online = (on) => shell(`svc wifi ${on ? 'enable' : 'disable'}; svc data ${on ? 'enable' : 'disable'}`);
 
 adb('root');
@@ -95,7 +95,8 @@ if (path().includes('versions')) throw new Error(`Starts with pages from elsewhe
 say('installs, and opens with the pages it came with');
 
 const live = await (await fetch('https://sbm-chi.vercel.app/updates/latest.json')).json();
-await until(`${live.version} fetched`, () => settings().includes(live.version), 90);
+// "next" is set once the pages are whole and checked. Before that, closing the app would stop the download.
+await until(`${live.version} fetched`, () => settings().includes(live.version) && /name="nextVersion">(?!builtin)[^<]+</.test(settings()), 150);
 await open();
 const fetched = path();
 if (!fetched.includes('versions')) throw new Error(`Still on its own pages: ${fetched}`);

@@ -101,9 +101,9 @@ refreshes. A bar at the bottom leads to Home, Food, Stats and Profile.
 **Food guide.** Fiber, protein, starch, milk or curd, fun foods, water, other drinks, and a sample
 day that adds up exactly to the default goals.
 
-**Stats.** *Effort*: week picker, day score, and one chart for every check-in question with its
-goal band, average and stars, plus an 8 week view of weekly averages. *Progress*: weight from
-start to next milestone, BMI, weight chart, badges.
+**Stats.** *Effort*: week picker, day score, and one bar chart for every check-in question with
+its target as a dashed line, average and stars, plus an 8 week view of weekly averages. *Progress*: weight from
+start to next milestone, the BMI scale with its five ranges and what they mean, weigh-ins as bars, badges.
 
 **Profile.** Name, height, goals, reminders, watch connection, help, sign out, app version.
 
