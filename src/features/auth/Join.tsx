@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
-import { configured } from '@/data/client';
 import { join, signIn, usePerson, type JoinResult } from '@/data/session';
 import { toDay } from '@/domain/day';
 import { Button } from '@/ui/Button';
@@ -63,7 +62,7 @@ export function Join() {
           {problems.form}
         </p>
         <div className="mt-auto flex flex-col gap-2 pt-4">
-          <Button type="submit" busy={busy} disabled={!configured}>
+          <Button type="submit" busy={busy}>
             Create account
           </Button>
           <Link to="/sign-in" className="press grid min-h-14 place-content-center rounded-full text-base font-medium text-soft">

@@ -1,10 +1,19 @@
 import { useSyncExternalStore } from 'react';
+import { configured } from '@/data/client';
+import { OPEN_HOUR } from '@/domain/day';
 
-let current = new Date();
+/** A copy to try out is always in the evening, so the check-in is open whenever someone tries it. */
+function read(): Date {
+  const now = new Date();
+  if (!configured && now.getHours() < OPEN_HOUR) now.setHours(OPEN_HOUR, 5, 0, 0);
+  return now;
+}
+
+let current = read();
 const listeners = new Set<() => void>();
 
 function refresh() {
-  current = new Date();
+  current = read();
   for (const listener of listeners) listener();
 }
 

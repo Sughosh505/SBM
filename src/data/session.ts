@@ -45,6 +45,13 @@ export function startSession(): () => void {
   return () => data.subscription.unsubscribe();
 }
 
+/** For a copy without a database: someone who exists on this phone only. */
+export function tryOut(prepare: (id: string) => void) {
+  const id = 'phone';
+  prepare(id);
+  set({ id, email: '' });
+}
+
 export const usePerson = (): Person | null =>
   useSyncExternalStore(
     (listener) => {

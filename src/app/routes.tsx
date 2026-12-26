@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { configured } from '@/data/client';
 import { Join } from '@/features/auth/Join';
 import { SignIn } from '@/features/auth/SignIn';
+import { TryOut } from '@/features/auth/TryOut';
 import { CheckInPage } from '@/features/checkin/CheckInPage';
 import { FoodGuide } from '@/features/food/FoodGuide';
 import { Home } from '@/features/home/Home';
@@ -16,8 +18,8 @@ import { Ready, SignedIn } from './Gate';
 import { Shell } from './Shell';
 
 const routes: RouteObject[] = [
-  { path: '/sign-in', element: <SignIn /> },
-  { path: '/join', element: <Join /> },
+  { path: '/sign-in', element: configured ? <SignIn /> : <TryOut /> },
+  { path: '/join', element: configured ? <Join /> : <Navigate to="/sign-in" replace /> },
   {
     element: <SignedIn />,
     children: [

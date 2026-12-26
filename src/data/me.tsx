@@ -2,8 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { buildHistory, type History } from '@/domain/history';
 import { apply, type Change } from './changes';
-import { supabase } from './client';
+import { configured, supabase } from './client';
 import { createOutbox, type Outbox, type SendResult } from './outbox';
+import { phone } from './phone';
 import {
   fromCheckIn,
   fromHealth,
@@ -80,6 +81,8 @@ async function send(id: string, change: Change): Promise<SendResult> {
   throw new Refused(error.code);
 }
 
+const store = configured ? { load, send } : phone;
+
 const cacheKey = (id: string) => `sbm.me.${id}`;
 const outboxKey = (id: string) => `sbm.outbox.${id}`;
 
@@ -121,14 +124,14 @@ interface Props {
 export function MeProvider({ person, children, loading, failed, stranger }: Props) {
   const { id } = person;
   const client = useQueryClient();
-  const [outbox] = useState<Outbox>(() => createOutbox(localStorage, outboxKey(id), (c) => send(id, c)));
+  const [outbox] = useState<Outbox>(() => createOutbox(localStorage, outboxKey(id), (c) => store.send(id, c)));
   const waiting = useSyncExternalStore(outbox.subscribe, outbox.waiting);
 
   const queryKey = useMemo(() => ['me', id], [id]);
   const { data, isError, refetch } = useQuery({
     queryKey,
     queryFn: async () => {
-      const fresh = await load(id);
+      const fresh = await store.load(id);
       return fresh && outbox.changes().reduce(apply, fresh);
     },
     initialData: () => readCache(id),

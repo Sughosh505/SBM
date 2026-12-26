@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
-import { configured } from '@/data/client';
 import { signIn, usePerson, type SignInResult } from '@/data/session';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
@@ -40,10 +39,10 @@ export function SignIn() {
         <Field label="Email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <p role="alert" className="min-h-[2lh] text-sm text-fault">
-          {configured ? problem : 'This copy of SBM is not connected to its database yet.'}
+          {problem}
         </p>
         <div className="mt-auto flex flex-col gap-2 pt-4">
-          <Button type="submit" busy={busy} disabled={!configured}>
+          <Button type="submit" busy={busy}>
             Sign in
           </Button>
           <Link to="/join" className="press grid min-h-14 place-content-center rounded-full text-base font-medium text-soft">
