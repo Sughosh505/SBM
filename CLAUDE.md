@@ -1,7 +1,7 @@
 # SBM
 
 Private Android app for two people: a daily check-in with fixed questions and goals, reminders, and
-steps and sleep read from the watch. React inside Capacitor, Supabase for data, Vercel for updates.
+steps and sleep read from the watch. React inside Capacitor. A small server and its Postgres on Vercel.
 
 **Start every session with [`docs/RULES.md`](docs/RULES.md).** It has the working loop, the rules and
 the module tracker. After every module go back to it, tick what was built and tested with evidence,
@@ -14,28 +14,27 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 |---|---|
 | `npm run dev` | App on http://localhost:5280 |
 | `npm run check` | Types, lint and unit tests, side by side. Must pass before every commit |
-| `npm run db` | Test database without Docker, on port 55321, empty at every start |
-| `npm run test:db` | Security and joining tests. Starts its own test database |
+| `npm run db` | The server with a test database, on port 55321, empty at every start. No Docker |
+| `npm run test:db` | Server and security tests. Starts its own server |
 | `npm run test:e2e` | Browser tests: builds the app, then runs it in Chrome at phone size. Add `04` for one module |
 | `node e2e/mcp.mjs 03` | Walks through a module with the Playwright MCP server. Needs `npm run dev` and `npm run db` |
 | `npm run motions` | A page to try every motion by hand |
 | `SBM_COPY=1 npm run …` | The same, for a second copy of the project, such as a git worktree. Moves every port by 100 (`scripts/ports.mjs`) |
-| `npm run db:start` | The real Supabase in Docker. Only GitHub uses it: the owner does not want Docker running here |
 
 ## Layout
 
 | Path | Holds |
 |---|---|
 | `src/domain/` | Every business rule, as pure functions with tests next to them. No React, no network |
-| `src/data/` | Sign-in, loading, the copy on the phone, and the outbox that sends changes |
+| `src/data/` | Sign-in, loading, the copy on the phone, and the outbox that sends changes. `phone.ts` is for a copy without a database, which can only be tried |
 | `src/ui/` | Shared parts. `src/styles/tokens.css` has every colour and size |
 | `src/features/` | The screens, one folder each. `src/app/` ties them together |
 | `src/native/` | Everything that talks to Android |
 | `e2e/` | Browser tests, one file per module, and the MCP walks |
-| `supabase/` | Migrations, the `join` function, and their tests |
+| `server/` | The whole server, its migrations, and their tests. `api/index.ts` is where Vercel calls it |
 | `design/` | The five canvases. Graphite, number 5, is the one in use. `motion/` is the page with every motion |
 | `docs/` | Rules and tracker, colours and type (`design.md`), motion, one note per module, phone setup |
-| `.github/workflows/` | All tests again on GitHub, against the real Supabase |
+| `.github/workflows/` | All tests again on GitHub, against a Postgres like the live one |
 
 ## Conventions
 
@@ -47,7 +46,9 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
   `src/ui/springs.ts`.
 - `src/domain/testing.ts` has `perfect(day, change)` for tests.
 - Screens change data only through `useMe().save()`, which keeps it safe without internet.
-- A new table needs row security, explicit grants and privacy tests in the same commit.
+- A new table needs row security, explicit grants, its columns in `server/days.ts`, and privacy tests in
+  the same commit. A migration that has reached `main` is never edited: add the next one.
+- Files in `server/` import each other with `.ts` at the end, because Node runs them as they are.
 - Interface text uses plain words and sentence case. It says "fiber" and "litres".
 - No colour, font or motion that is not in `docs/design.md` or `docs/motion.md`. New ones need the
   owner's yes.

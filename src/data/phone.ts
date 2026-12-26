@@ -10,10 +10,9 @@ const KEY = 'sbm.tryout';
 
 /** Takes the place of the database in a copy that has none, so it can still be tried. */
 export const phone = {
-  load: async (): Promise<Snapshot | null> => JSON.parse(localStorage.getItem(KEY) ?? 'null'),
-  send: async (_id: string, change: Change): Promise<SendResult> => {
-    const known = await phone.load();
-    if (known) localStorage.setItem(KEY, JSON.stringify(apply(known, change)));
+  load: async (): Promise<Snapshot> => JSON.parse(localStorage.getItem(KEY)!),
+  send: async (change: Change): Promise<SendResult> => {
+    localStorage.setItem(KEY, JSON.stringify(apply(await phone.load(), change)));
     return 'sent';
   },
 };

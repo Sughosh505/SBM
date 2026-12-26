@@ -1,11 +1,15 @@
--- SBM tables. Each person reaches only their own rows, and only after joining.
+-- What people enter. Each person reaches only their own rows.
 
--- Nothing in public is reachable unless a later line says so.
-alter default privileges in schema public revoke all on tables from anon, authenticated;
-alter default privileges in schema public revoke all on functions from public, anon, authenticated;
+revoke all on schema public from public;
+grant usage on schema public to person;
 
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+-- Whose request this is. The server sets it for one transaction, after checking the key.
+create function public.me() returns uuid
+language sql stable set search_path = '' as $$
+  select nullif(current_setting('sbm.person', true), '')::uuid
+$$;
+revoke all on function public.me() from public;
+grant execute on function public.me() to person;
 
 create function private.touch() returns trigger
 language plpgsql set search_path = '' as $$
@@ -14,15 +18,14 @@ begin
   return new;
 end $$;
 
--- A person exists once the join function has made their profile. Every other table hangs off it,
--- so an account made any other way can store nothing.
+-- A person exists once the server has made their profile. Every other table hangs off it.
 create table public.profiles (
-  id uuid primary key references auth.users (id) on delete cascade,
+  id uuid primary key references private.accounts (id) on delete cascade,
   display_name text not null check (char_length(btrim(display_name)) between 1 and 40),
   height_cm numeric(4, 1) check (height_cm between 100 and 230),
   start_weight_kg numeric(4, 1) check (start_weight_kg between 30 and 200),
   goal_weight_kg numeric(4, 1) check (goal_weight_kg between 30 and 200),
-  first_day date not null,
+  first_day date not null check (first_day >= '2020-01-01'),
   reminders jsonb not null default '{}'
     check (jsonb_typeof(reminders) = 'object' and pg_column_size(reminders) < 4096),
   onboarded_at timestamptz,
@@ -47,7 +50,7 @@ create table public.targets (
 
 create table public.checkins (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  day date not null,
+  day date not null check (day >= '2020-01-01'),
   sleep_minutes smallint not null check (sleep_minutes between 0 and 1440),
   steps integer not null check (steps between 0 and 200000),
   sleep_source text not null check (sleep_source in ('watch', 'typed')),
@@ -77,7 +80,7 @@ create table public.checkins (
 
 create table public.health_days (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  day date not null,
+  day date not null check (day >= '2020-01-01'),
   steps integer check (steps between 0 and 200000),
   sleep_minutes smallint check (sleep_minutes between 0 and 1440),
   updated_at timestamptz not null default now(),
@@ -87,7 +90,7 @@ create table public.health_days (
 
 create table public.weights (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  day date not null,
+  day date not null check (day >= '2020-01-01'),
   kg numeric(4, 1) not null check (kg between 30 and 200),
   updated_at timestamptz not null default now(),
   primary key (user_id, day)
@@ -106,49 +109,60 @@ alter table public.checkins enable row level security;
 alter table public.health_days enable row level security;
 alter table public.weights enable row level security;
 
-create policy "read own profile" on public.profiles for select to authenticated
-  using (id = (select auth.uid()));
-create policy "change own profile" on public.profiles for update to authenticated
-  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create policy "read own profile" on public.profiles for select to person
+  using (id = (select public.me()));
+create policy "change own profile" on public.profiles for update to person
+  using (id = (select public.me())) with check (id = (select public.me()));
 
-create policy "read own targets" on public.targets for select to authenticated
-  using (user_id = (select auth.uid()));
-create policy "change own targets" on public.targets for update to authenticated
-  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "read own targets" on public.targets for select to person
+  using (user_id = (select public.me()));
+create policy "change own targets" on public.targets for update to person
+  using (user_id = (select public.me())) with check (user_id = (select public.me()));
 
-create policy "read own check-ins" on public.checkins for select to authenticated
-  using (user_id = (select auth.uid()));
-create policy "add own check-ins" on public.checkins for insert to authenticated
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
-create policy "change own check-ins" on public.checkins for update to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "read own check-ins" on public.checkins for select to person
+  using (user_id = (select public.me()));
+create policy "add own check-ins" on public.checkins for insert to person
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "change own check-ins" on public.checkins for update to person
+  using (user_id = (select public.me()))
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
 
-create policy "read own health days" on public.health_days for select to authenticated
-  using (user_id = (select auth.uid()));
-create policy "add own health days" on public.health_days for insert to authenticated
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
-create policy "change own health days" on public.health_days for update to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "read own health days" on public.health_days for select to person
+  using (user_id = (select public.me()));
+create policy "add own health days" on public.health_days for insert to person
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "change own health days" on public.health_days for update to person
+  using (user_id = (select public.me()))
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
 
-create policy "read own weights" on public.weights for select to authenticated
-  using (user_id = (select auth.uid()));
-create policy "add own weights" on public.weights for insert to authenticated
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
-create policy "change own weights" on public.weights for update to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "read own weights" on public.weights for select to person
+  using (user_id = (select public.me()));
+create policy "add own weights" on public.weights for insert to person
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
+create policy "change own weights" on public.weights for update to person
+  using (user_id = (select public.me()))
+  with check (user_id = (select public.me()) and day <= (now() at time zone 'utc')::date + 1);
 
--- Table rights. Nobody signed out gets any. Profiles and targets are made by the join function, so
--- people can change theirs but not add one, and the joining day cannot be moved.
-revoke all on all tables in schema public from anon, authenticated;
+-- Table rights. Profiles and targets are made while joining, so people can change theirs but not add
+-- one, and the joining day cannot be moved. Nothing is ever deleted by a person.
 grant select on public.profiles, public.targets, public.checkins, public.health_days, public.weights
-  to authenticated;
+  to person;
 grant update (display_name, height_cm, start_weight_kg, goal_weight_kg, reminders, onboarded_at)
-  on public.profiles to authenticated;
+  on public.profiles to person;
 grant update (sleep_minutes, steps, exercise_days, food_points, protein, fiber, starch, milk, fun, water)
-  on public.targets to authenticated;
-grant insert, update on public.checkins, public.health_days, public.weights to authenticated;
-grant all on public.profiles, public.targets, public.checkins, public.health_days, public.weights
-  to service_role;
+  on public.targets to person;
+grant insert, update on public.checkins, public.health_days, public.weights to person;
+
+create function private.check_room() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  -- One at a time, so two people who join together cannot both take the last place.
+  perform pg_advisory_xact_lock(727001);
+  if (select count(*) from public.profiles) >= (select places from private.settings) then
+    raise exception 'SBM is full' using errcode = 'SBM01';
+  end if;
+  return new;
+end $$;
+create trigger room before insert on public.profiles for each row execute function private.check_room();
+
+revoke all on all functions in schema private from public;

@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { buildHistory, type History } from '@/domain/history';
 import { apply, type Change } from './changes';
-import { configured, supabase } from './client';
 import { createOutbox, type Outbox, type SendResult } from './outbox';
 import { phone } from './phone';
 import {
@@ -18,67 +17,47 @@ import {
   toWeight,
   type Snapshot,
 } from './rows';
-import type { Person } from './session';
+import { configured } from './server';
+import { askAsMe, type Person } from './session';
 
-const PAGE = 1000;
+type Rows = Record<string, unknown>[];
 
-async function everyDay(table: 'checkins' | 'health_days' | 'weights', id: string) {
-  const rows: Record<string, unknown>[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data } = await supabase
-      .from(table)
-      .select()
-      .eq('user_id', id)
-      .order('day')
-      .range(from, from + PAGE - 1)
-      .throwOnError();
-    rows.push(...data);
-    if (data.length < PAGE) return rows;
-  }
-}
-
-/** Null for an account that never joined. */
-async function load(id: string): Promise<Snapshot | null> {
-  const [profile, targets, checkIns, health, weights] = await Promise.all([
-    supabase.from('profiles').select().eq('id', id).maybeSingle().throwOnError(),
-    supabase.from('targets').select().eq('user_id', id).maybeSingle().throwOnError(),
-    everyDay('checkins', id),
-    everyDay('health_days', id),
-    everyDay('weights', id),
-  ]);
-  if (!profile.data || !targets.data) return null;
+async function load(): Promise<Snapshot> {
+  const { status, body } = await askAsMe('me');
+  if (status !== 200 || !body) throw new Error(`Not loaded: ${status}`);
   return {
-    profile: toProfile(profile.data),
-    targets: toTargets(targets.data),
-    checkIns: checkIns.map(toCheckIn),
-    health: health.map(toHealth),
-    weights: weights.map(toWeight),
+    profile: toProfile(body.profile as Rows[number]),
+    targets: toTargets(body.targets as Rows[number]),
+    checkIns: (body.checkins as Rows).map(toCheckIn),
+    health: (body.health_days as Rows).map(toHealth),
+    weights: (body.weights as Rows).map(toWeight),
   };
 }
 
 /** The database will never accept this change. */
 export class Refused extends Error {}
 
-async function send(id: string, change: Change): Promise<SendResult> {
-  const write = () => {
-    switch (change.kind) {
-      case 'checkin':
-        return supabase.from('checkins').upsert(fromCheckIn(id, change.checkIn));
-      case 'weight':
-        return supabase.from('weights').upsert(fromWeight(id, change.weight));
-      case 'health':
-        return supabase.from('health_days').upsert(change.days.map((d) => fromHealth(id, d)));
-      case 'targets':
-        return supabase.from('targets').update(fromTargets(change.targets)).eq('user_id', id);
-      case 'profile':
-        return supabase.from('profiles').update(fromProfile(change.patch, new Date())).eq('id', id);
-    }
-  };
-  const { error, status } = await write();
-  if (!error) return 'sent';
-  // No connection, a session that cannot be renewed yet, or a busy server: try again later.
-  if (!status || status === 401 || status === 408 || status === 429 || status >= 500) return 'offline';
-  throw new Refused(error.code);
+function rowsOf(change: Change): { table: string; rows: Rows } {
+  switch (change.kind) {
+    case 'checkin':
+      return { table: 'checkins', rows: [fromCheckIn(change.checkIn)] };
+    case 'weight':
+      return { table: 'weights', rows: [fromWeight(change.weight)] };
+    case 'health':
+      return { table: 'health_days', rows: change.days.map(fromHealth) };
+    case 'targets':
+      return { table: 'targets', rows: [fromTargets(change.targets)] };
+    case 'profile':
+      return { table: 'profiles', rows: [fromProfile(change.patch, new Date())] };
+  }
+}
+
+async function send(change: Change): Promise<SendResult> {
+  const { status, body } = await askAsMe('save', rowsOf(change));
+  if (status === 204) return 'sent';
+  if (body?.result === 'refused') throw new Refused(String(body.code));
+  // No connection, signed out meanwhile, or a server with a problem: it stays here and goes out later.
+  return 'offline';
 }
 
 const store = configured ? { load, send } : phone;
@@ -118,21 +97,20 @@ interface Props {
   children: ReactNode;
   loading: ReactNode;
   failed: (retry: () => void) => ReactNode;
-  stranger: ReactNode;
 }
 
-export function MeProvider({ person, children, loading, failed, stranger }: Props) {
+export function MeProvider({ person, children, loading, failed }: Props) {
   const { id } = person;
   const client = useQueryClient();
-  const [outbox] = useState<Outbox>(() => createOutbox(localStorage, outboxKey(id), (c) => store.send(id, c)));
+  const [outbox] = useState<Outbox>(() => createOutbox(localStorage, outboxKey(id), store.send));
   const waiting = useSyncExternalStore(outbox.subscribe, outbox.waiting);
 
   const queryKey = useMemo(() => ['me', id], [id]);
   const { data, isError, refetch } = useQuery({
     queryKey,
     queryFn: async () => {
-      const fresh = await store.load(id);
-      return fresh && outbox.changes().reduce(apply, fresh);
+      const fresh = await store.load();
+      return outbox.changes().reduce(apply, fresh);
     },
     initialData: () => readCache(id),
     initialDataUpdatedAt: 0,
@@ -166,7 +144,7 @@ export function MeProvider({ person, children, loading, failed, stranger }: Prop
     async (change: Change) => {
       await client.cancelQueries({ queryKey });
       outbox.add(change);
-      client.setQueryData<Snapshot | null>(queryKey, (s) => s && apply(s, change));
+      client.setQueryData<Snapshot>(queryKey, (s) => s && apply(s, change));
       try {
         return await outbox.flush();
       } catch (error) {
@@ -209,6 +187,5 @@ export function MeProvider({ person, children, loading, failed, stranger }: Prop
   );
 
   if (me) return <Context value={me}>{children}</Context>;
-  if (data === null) return stranger;
   return isError ? failed(() => void refetch()) : loading;
 }

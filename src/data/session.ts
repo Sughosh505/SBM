@@ -1,55 +1,75 @@
+import { Preferences } from '@capacitor/preferences';
 import { useSyncExternalStore } from 'react';
-import { supabase } from './client';
+import { ask, configured, type Answer } from './server';
 
 export interface Person {
   id: string;
   email: string;
 }
 
-const KEY = 'sbm.person';
-const listeners = new Set<() => void>();
-let person: Person | null = read();
+/** A person, and the key that shows the server it is them. */
+interface Session extends Person {
+  key: string;
+}
 
-function read(): Person | null {
+const PERSON = 'sbm.person';
+/** Android's own settings storage, so signing in lasts until the app is removed. */
+const SESSION = 'sbm.session';
+
+const parse = (text: string | null) => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    return JSON.parse(text ?? 'null');
   } catch {
     return null;
   }
-}
+};
 
-function set(next: Person | null) {
+const listeners = new Set<() => void>();
+/** Kept a second time where it can be read at once, so the first picture is the right one. */
+let person: Person | null = parse(localStorage.getItem(PERSON));
+let session: Promise<Session | null> = Promise.resolve(null);
+
+function show(next: Person | null) {
   if (next?.id === person?.id && next?.email === person?.email) return;
   person = next;
-  if (next) localStorage.setItem(KEY, JSON.stringify(next));
-  else localStorage.removeItem(KEY);
+  if (next) localStorage.setItem(PERSON, JSON.stringify(next));
+  else localStorage.removeItem(PERSON);
   for (const listener of listeners) listener();
 }
 
-/**
- * Who uses this phone. It is remembered separately from the session, because without internet the
- * session cannot always be renewed, and that must not look like being signed out.
- */
-export function startSession(): () => void {
-  const { data } = supabase.auth.onAuthStateChange((event, session) => {
-    if (session?.user) set({ id: session.user.id, email: session.user.email ?? '' });
-    else if (event === 'SIGNED_OUT') set(null);
-    else if (event === 'INITIAL_SESSION' && person) {
-      // Outside this callback, or the client would wait for itself.
-      setTimeout(async () => {
-        const { data: now, error } = await supabase.auth.getSession();
-        if (!error && !now.session && navigator.onLine) set(null);
-      });
-    }
+async function remember(next: Session | null) {
+  session = Promise.resolve(next);
+  if (next) await Preferences.set({ key: SESSION, value: JSON.stringify(next) });
+  else await Preferences.remove({ key: SESSION });
+  show(next && { id: next.id, email: next.email });
+}
+
+/** Finds out who uses this phone. No internet needed. */
+export function startSession() {
+  session = Preferences.get({ key: SESSION }).then(({ value }) => {
+    const saved: Session | null = parse(value);
+    show(saved && { id: saved.id, email: saved.email });
+    return saved;
   });
-  return () => data.subscription.unsubscribe();
+}
+
+/**
+ * Asks the server something as the person who is signed in. When it no longer knows this phone, they
+ * have to sign in again. What was not sent yet stays on the phone, and goes out after that.
+ */
+export async function askAsMe(path: string, body?: unknown): Promise<Answer> {
+  const mine = await session;
+  if (!mine) return { status: 401, body: null };
+  const answer = await ask(path, { key: mine.key, body });
+  if (answer.status === 401 && (await session)?.key === mine.key) await remember(null);
+  return answer;
 }
 
 /** For a copy without a database: someone who exists on this phone only. */
 export function tryOut(prepare: (id: string) => void) {
   const id = 'phone';
   prepare(id);
-  set({ id, email: '' });
+  show({ id, email: '' });
 }
 
 export const usePerson = (): Person | null =>
@@ -62,40 +82,28 @@ export const usePerson = (): Person | null =>
   );
 
 export type SignInResult = 'ok' | 'wrong' | 'offline' | 'busy' | 'error';
+export type JoinResult = 'ok' | 'full' | 'email-taken' | 'weak-password' | 'invalid' | 'offline' | 'busy' | 'error';
 
-export async function signIn(email: string, password: string): Promise<SignInResult> {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-  if (!error) return 'ok';
-  if (error.code === 'invalid_credentials') return 'wrong';
-  if (error.status === 429) return 'busy';
-  return error.status ? 'error' : 'offline';
+/** What the server says instead of letting someone in. Everything else is a fault on our side. */
+const REASONS = new Set<unknown>(['wrong', 'busy', 'full', 'email-taken', 'weak-password', 'invalid']);
+
+async function comeIn<Result>({ status, body }: Answer): Promise<Result | 'ok' | 'offline' | 'error'> {
+  if (status === 0) return 'offline';
+  if (status !== 200) return REASONS.has(body?.result) ? (body!.result as Result) : 'error';
+  await remember(body as unknown as Session);
+  return 'ok';
 }
 
-export type JoinResult =
-  | 'ok'
-  | 'full'
-  | 'email-taken'
-  | 'weak-password'
-  | 'invalid'
-  | 'offline'
-  | 'error';
+export const signIn = async (email: string, password: string): Promise<SignInResult> =>
+  comeIn(await ask('sign-in', { body: { email, password } }));
 
-export async function join(input: {
-  name: string;
-  email: string;
-  password: string;
-  today: string;
-}): Promise<JoinResult> {
-  const { data, error } = await supabase.functions.invoke('join', { body: input });
-  if (!error) return data.result as JoinResult;
-  const response = (error as { context?: unknown }).context;
-  if (!(response instanceof Response)) return 'offline';
-  const body = (await response.json().catch(() => null)) as { result?: JoinResult } | null;
-  return body?.result ?? 'error';
-}
+export const join = async (input: { name: string; email: string; password: string; today: string }): Promise<JoinResult> =>
+  comeIn(await ask('join', { body: input }));
 
 /** Signs out on this phone only. */
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-  set(null);
+  const mine = await session;
+  // Without internet the server hears nothing, and forgets this phone by itself after half a year.
+  if (configured && mine) void ask('sign-out', { key: mine.key, body: {} });
+  await remember(null);
 }

@@ -14,10 +14,10 @@ unless marked **open**.
 | Phone app | Android APK, installed directly | Only an installed app can read steps and sleep from Health Connect, and reminders fire from the phone itself |
 | Screens | React and TypeScript, bundled in the APK | Opens instantly and offline |
 | Updates | The APK fetches new screens from Vercel and uses them at the next start | A small fix never means reinstalling |
-| Data and sign-in | Supabase (Postgres, Auth, one Edge Function) | Row level security keeps each person's data their own |
+| Data and sign-in | A small server on Vercel with a Postgres database (Neon) | One free project of its own. Row level security keeps each person's data their own |
 
-The web build on Vercel exists to host updates. It also works in a browser, without steps, sleep
-or reminders.
+The web build on Vercel hosts the updates. It also works in a browser, without steps, sleep or
+reminders. A build that has no database yet can be tried: it keeps everything on the phone.
 
 ## 2. The day
 
@@ -163,7 +163,10 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 - A new account needs a first name, an email and a password. There is no code to type.
 - There is room for 6 accounts, a number the owner can change. SBM is for two people, and this keeps
   strangers who find the address from filling the database. Nobody sees another person's days.
-- Email and password, then signed in for good on that phone.
+- Email and password, then signed in for good on that phone. A phone that was not used for half a year
+  signs in again.
+- After ten wrong passwords in a quarter of an hour there is a pause.
+- What was entered without internet is never lost by signing in again as the same person.
 
 ## 11. Data
 
@@ -174,6 +177,9 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 | `checkins` | person and day | answers, where steps and sleep came from, goals that day |
 | `health_days` | person and day | steps and sleep read from the watch |
 | `weights` | person and day | kilograms |
+
+Accounts, the keys of signed-in phones and the number of places are in a part of the database that only
+the server can read.
 
 A person can read and write only their own rows. Scores are never stored; they are worked out from
 the answers.

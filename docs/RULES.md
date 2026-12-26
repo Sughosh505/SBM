@@ -14,8 +14,8 @@ a chat message or a commit title says.
 5. Tick the module below and write the evidence: test counts and what was looked at.
 6. Update `SPEC.md` if a decision changed, `CLAUDE.md` if a command or convention changed,
    `docs/motion.md` if something moves, and write `docs/modules/NN-name.md`.
-7. Commit and push to `next`. GitHub runs every test again, there against the real Supabase. When
-   it is green, push the same commit to `main`, then go back to step 1.
+7. Commit and push to `next`. GitHub runs every test again, there against a Postgres like the live one.
+   When it is green, push the same commit to `main`, then go back to step 1. Vercel puts `main` online.
 
 ## Rules
 
@@ -35,10 +35,10 @@ a chat message or a commit title says.
 **Privacy and safety**
 
 - This repository is public. No names, emails, weights, screenshots of real data, keystore or
-  service key, ever. Local secrets live in files that `.gitignore` covers.
+  database address, ever. Local secrets live in files that `.gitignore` covers.
 - Every table has row level security and a test that a second person cannot read or write it.
-- Test accounts exist only in test databases. Never create them in the live project.
-- Docker stays off on the owner's computer. Tests there use the stand-in, `npm run db`.
+- Test accounts exist only in test databases. Never create them in the live one.
+- Docker stays off on the owner's computer. `npm run db` runs the server and a real Postgres without it.
 
 **The people using it**
 
@@ -63,8 +63,8 @@ A module is done when all three boxes are ticked.
 |---|---|---|---|---|---|
 | 0 | Foundation: tooling, docs, tokens, app shell | [x] | [x] | [x] | Tested through module 3. Design linter: 0 failures. Outbox has 6 tests of its own |
 | 1 | Rules engine: days, scoring, stars, stats, badges | [x] | [x] | [x] | 97 unit tests pass. 12 rules broken on purpose, all 12 caught |
-| 2 | Database: tables, security, join function | [x] | [x] | [x] | 45 tests through the real API pass. Security switched off on purpose in 9 places, all caught. The code for joining was taken out on the owner's wish; a limit of 6 accounts took its place |
-| 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 9 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
+| 2 | Server, database and security | [x] | [x] | [ ] | Rebuilt as a server of our own, because no Supabase project was free. 57 server tests pass. 21 protections taken out one at a time, all caught |
+| 3 | Sign-in, joining and first setup | [x] | [x] | [x] | 10 browser tests pass, MCP walk 03 passes, 108 unit tests pass. Looked at 8 screens, 3 of them with the largest text |
 | 4 | Daily check-in | [x] | [x] | [x] | 12 browser tests pass, MCP walk 04 passes, 129 unit tests pass. The walk found that the page stayed blocked while the help sheet slid away. Fixed, with a test. Looked at 10 screens |
 | 5 | Home | [x] | [x] | [x] | 11 browser tests pass, MCP walk 05 passes, 141 unit tests pass. The tests found taps lost behind the header and an endless loading page without internet. Both fixed. Looked at 17 screens, and at three motions frame by frame |
 | 6 | Food guide | [x] | [x] | [x] | 3 browser tests pass, MCP walk 06 passes, 141 unit tests pass. Looked at 8 screens, 2 of them with the largest text |
@@ -73,10 +73,10 @@ A module is done when all three boxes are ticked.
 | 9 | Reminders | [ ] | [ ] | [ ] | |
 | 10 | Steps and sleep from the watch | [ ] | [ ] | [ ] | |
 | 11 | Android app, signing and updates | [ ] | [ ] | [ ] | |
-| 12 | Live Supabase and Vercel | [ ] | [ ] | [ ] | |
+| 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026 as a copy to try, without a database |
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
 
 ## Waiting on the owner
 
-- A free Supabase slot. The free plan allows two live projects and both are in use, so module 12
-  needs one of them paused.
+- A free database for module 12, added to the SBM project in Vercel. It is an account in the owner's name,
+  so only the owner can make it.

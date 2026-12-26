@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { configured } from '@/data/client';
+import { configured } from '@/data/server';
 import { Join } from '@/features/auth/Join';
 import { SignIn } from '@/features/auth/SignIn';
 import { TryOut } from '@/features/auth/TryOut';

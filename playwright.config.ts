@@ -31,8 +31,8 @@ export default defineConfig({
   // A fresh build each run: closer to what ships than the dev server, and it loads faster. React's
   // own warnings stay on, and a test fails when one appears.
   webServer: [
-    // The stand-in, unless a database is running already. On GitHub that is the real Supabase.
-    { command: 'node --no-warnings scripts/database.mjs', port: DB_PORT, reuseExistingServer: true },
+    // The server, unless it is running already.
+    { command: 'npm run db', port: DB_PORT, reuseExistingServer: true },
     {
       command: 'npx vite build --mode development --outDir e2e/.build --emptyOutDir --logLevel warn && npx vite preview --outDir e2e/.build',
       url: `http://localhost:${TEST_PORT}`,

@@ -7,7 +7,7 @@ the week is going. Food is counted in servings, not calories.
 - Android app, installed as an APK
 - Steps and sleep come from the watch through Health Connect
 - Reminders are scheduled on the phone and work offline
-- Data lives in Supabase, where each person can reach only their own rows
+- Data lives in a Postgres database, where each person can reach only their own rows
 - New screens arrive by themselves from Vercel, without reinstalling
 
 ## Status

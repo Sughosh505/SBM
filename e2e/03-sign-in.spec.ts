@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { newEmail, PASSWORD } from '../supabase/tests/local';
-import { API, db, enter, EVENING, expect, largeText, makePerson, shot, sound, test, TODAY } from './support';
+import { perfect } from '../src/domain/testing';
+import { API, enter, EVENING, expect, largeText, makePerson, newEmail, PASSWORD, shot, sound, sql, test, TODAY } from './support';
 
 const fillJoin = async (page: Page, email: string, password = PASSWORD) => {
   await page.getByLabel('First name').fill('Asha');
@@ -52,11 +52,10 @@ test('someone joins and sets up', async ({ page }) => {
   await button(page, 'Finish').click();
   await expect(page).toHaveURL('/');
 
-  const { data } = await db.from('profiles').select().eq('height_cm', 172).order('created_at', { ascending: false }).limit(1).single();
-  expect(data).toMatchObject({ display_name: 'Asha', first_day: TODAY, start_weight_kg: 70.1, goal_weight_kg: 64.5 });
-  expect(data.onboarded_at).not.toBeNull();
-  const { data: weights } = await db.from('weights').select('day,kg').eq('user_id', data.id);
-  expect(weights).toEqual([{ day: TODAY, kg: 70.1 }]);
+  const [saved] = await sql('select p.* from public.profiles p join private.accounts a on a.id = p.id where a.email = $1', [email]);
+  expect(saved).toMatchObject({ display_name: 'Asha', first_day: TODAY, height_cm: 172, start_weight_kg: 70.1, goal_weight_kg: 64.5 });
+  expect(saved!.onboarded_at).not.toBeNull();
+  expect(await sql('select day, kg from public.weights where user_id = $1', [saved!.id])).toEqual([{ day: TODAY, kg: 70.1 }]);
 
   // Still signed in, and not asked again.
   await page.reload();
@@ -77,9 +76,9 @@ test('height and weight can be skipped', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'What do you weigh now?' })).toBeVisible();
   await button(page, 'Skip').click();
   await expect(page).toHaveURL('/');
-  const { data } = await db.from('profiles').select().eq('id', who.id).single();
-  expect([data.height_cm, data.start_weight_kg, data.goal_weight_kg]).toEqual([null, null, null]);
-  expect(data.onboarded_at).not.toBeNull();
+  const [saved] = await sql('select * from public.profiles where id = $1', [who.id]);
+  expect([saved!.height_cm, saved!.start_weight_kg, saved!.goal_weight_kg]).toEqual([null, null, null]);
+  expect(saved!.onboarded_at).not.toBeNull();
 });
 
 test('signing in: wrong password, then the right one', async ({ page }) => {
@@ -103,7 +102,7 @@ test('joining says when the email is taken, and when there is no room left', asy
   await fillJoin(page, who.email);
   await expect(page.getByText('This email already has an account. Sign in instead.')).toBeVisible();
 
-  await page.route('**/functions/v1/join', (r) => r.fulfill({ status: 403, json: { result: 'full' }, headers: { 'access-control-allow-origin': '*' } }));
+  await page.route('**/api/join', (r) => r.fulfill({ status: 403, json: { result: 'full' } }));
   await fillJoin(page, newEmail('late'));
   await expect(page.getByRole('alert')).toHaveText('There is no room for another account. Ask the person who gave you SBM.');
 });
@@ -127,25 +126,46 @@ test('no internet: signing in says so, and a phone that was signed in still open
 
 test('the first load failing offers another try', async ({ page }) => {
   const who = await makePerson();
-  await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 500, body: '{}' }));
+  await page.route(API, (r) => r.fulfill({ status: 500, body: '{}' }));
   await enter(page, who);
   await expect(page.getByRole('main', { name: 'Loading' })).toBeVisible();
   await shot(page, '03-loading');
   await expect(page.getByRole('heading', { name: 'We could not load your days' })).toBeVisible({ timeout: 20_000 });
   await shot(page, '03-failed');
   await sound(page);
-  await page.unroute('**/rest/v1/**');
+  await page.unroute(API);
   await button(page, 'Try again').click();
   await expect(page.getByText('Asha')).toBeVisible();
 });
 
-test('an account that never joined gets a way out', async ({ page }) => {
-  const email = newEmail('stranger');
-  const { data } = await db.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
-  await enter(page, { id: data.user!.id, email });
-  await expect(page.getByRole('heading', { name: 'This account is not part of SBM' })).toBeVisible();
-  await button(page, 'Sign in with another account').click();
+test('a phone the server no longer knows signs in again, and what was waiting still goes out', async ({ page }) => {
+  const who = await makePerson({ checkIns: [perfect(TODAY, { water: 1 })] });
+  const water = async () => (await sql('select water from public.checkins where user_id = $1', [who.id]))[0]!.water;
+  await enter(page, who, '/check-in');
+  await expect(page.getByRole('heading', { name: 'Your answers' })).toBeVisible();
+  await page.route(API, (r) => r.abort());
+  await page.getByRole('button', { name: /^Water/ }).click();
+  await page.getByLabel('Water, as a number').fill('3');
+  await button(page, 'Save').click();
+  await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
+
+  await sql('delete from private.sessions where account = $1', [who.id]);
+  await page.unroute(API);
+  await page.reload();
   await expect(page).toHaveURL('/sign-in');
+  expect(await water()).toBe(1);
+  await page.getByLabel('Email').fill(who.email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await button(page, 'Sign in').click();
+  await expect(page).toHaveURL('/');
+  await expect.poll(water).toBe(3);
+});
+
+test('a phone that only tried SBM starts at signing in', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sbm.person', JSON.stringify({ id: 'phone', email: '' })));
+  await page.goto('/');
+  await expect(page).toHaveURL('/sign-in');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 });
 
 test('the ruler follows a finger, a flick, the keys and the buttons', async ({ page }) => {

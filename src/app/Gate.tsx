@@ -10,7 +10,7 @@ export function SignedIn() {
   const person = usePerson();
   if (!person) return <Navigate to="/sign-in" replace />;
   return (
-    <MeProvider key={person.id} person={person} loading={<Loading />} failed={failed} stranger={<Stranger />}>
+    <MeProvider key={person.id} person={person} loading={<Loading />} failed={failed}>
       <Outlet />
       <ScrollRestoration />
     </MeProvider>
@@ -60,9 +60,3 @@ const Failed = ({ retry }: { retry: () => void }) => (
 );
 
 const failed = (retry: () => void) => <Failed retry={retry} />;
-
-const Stranger = () => (
-  <Message title="This account is not part of SBM" body="Sign in with the email you used when you set up SBM, or set up a new account.">
-    <Button onClick={() => void signOut()}>Sign in with another account</Button>
-  </Message>
-);

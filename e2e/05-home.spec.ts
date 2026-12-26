@@ -4,7 +4,7 @@ import { formatMinutes, formatNumber, longDate, weekRange } from '../src/domain/
 import { buildHistory, summariseWeek, totalStars } from '../src/domain/history';
 import { perfect } from '../src/domain/testing';
 import { DEFAULT_TARGETS } from '../src/domain/types';
-import { day, db, enter, EVENING, expect, largeText, last, makePerson, said, shot, someWeeks, sound, swipe, test, TODAY } from './support';
+import { API, day, enter, EVENING, expect, largeText, last, makePerson, said, shot, someWeeks, sound, sql, swipe, test, TODAY } from './support';
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name });
@@ -194,15 +194,15 @@ test('a weigh-in, once a week', async ({ page }) => {
   await button(page, 'Save').click();
   await expect(button(page, 'Saved')).toBeVisible();
   await expect(link(page, 'Update weight 66.4 kg, today')).toBeVisible();
-  const { data } = await db.from('weights').select('day, kg').eq('user_id', who.id).order('day');
-  expect(data!.at(-1)).toEqual({ day: TODAY, kg: 66.4 });
+  const weights = await sql('select day, kg from public.weights where user_id = $1 order by day', [who.id]);
+  expect(weights.at(-1)).toEqual({ day: TODAY, kg: 66.4 });
 });
 
 test('pulling down brings in what is new', async ({ page, context }) => {
   const who = await makePerson({ firstDay: day(-3), health: [{ day: TODAY, steps: 8_120, sleepMinutes: null }], weights: [{ day: TODAY, kg: 68 }] });
   await enter(page, who);
   await expect(link(page, /^Steps of 12,000 8,120$/)).toBeVisible();
-  await db.from('health_days').update({ steps: 8_557 }).eq('user_id', who.id).eq('day', TODAY);
+  await sql('update public.health_days set steps = 8557 where user_id = $1', [who.id]);
   const lift = await swipe(page, [200, 160], [200, 340], { lift: false });
   await page.screenshot({ path: 'e2e/shots/05-9-pull.png' });
   await lift();
@@ -225,7 +225,7 @@ test('pulling down brings in what is new', async ({ page, context }) => {
 test('loading, and a first start without internet', async ({ page, context }) => {
   const who = await makePerson({ firstDay: day(-3) });
   let slow = true;
-  await page.route('**/rest/v1/**', async (route) => {
+  await page.route(API, async (route) => {
     if (slow) await new Promise((r) => setTimeout(r, 1_500));
     await route.continue().catch(() => {});
   });
@@ -236,11 +236,11 @@ test('loading, and a first start without internet', async ({ page, context }) =>
 
   slow = false;
   await page.evaluate((id) => localStorage.removeItem(`sbm.me.${id}`), who.id);
-  await page.route('**/rest/v1/**', (route) => route.abort('internetdisconnected'));
+  await page.route(API, (route) => route.abort('internetdisconnected'));
   await context.addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
   await page.reload();
   await expect(page.getByRole('heading', { name: 'We could not load your days' })).toBeVisible();
-  await page.unroute('**/rest/v1/**');
+  await page.unroute(API);
   await button(page, 'Try again').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Good evening, Asha' })).toBeVisible();
 });

@@ -1,4 +1,4 @@
-import { configured } from '@/data/client';
+import { configured } from '@/data/server';
 import { useMe } from '@/data/me';
 import { signOut } from '@/data/session';
 import { Button } from '@/ui/Button';

@@ -9,5 +9,5 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error"
   },
-  "ignorePatterns": ["dist", "android", "design", ".claude", "supabase/functions"]
+  "ignorePatterns": ["dist", "android", "design", ".claude"]
 }

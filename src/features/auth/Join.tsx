@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
-import { join, signIn, usePerson, type JoinResult } from '@/data/session';
+import { join, usePerson, type JoinResult } from '@/data/session';
 import { toDay } from '@/domain/day';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
@@ -15,6 +15,7 @@ const PROBLEM: Record<Exclude<JoinResult, 'ok'>, Problems> = {
   'weak-password': { password: 'Use at least 8 characters.' },
   invalid: { form: 'Check what you filled in and try again.' },
   offline: { form: 'There is no internet connection. Connect and try again.' },
+  busy: { form: 'Too many tries. Wait a few minutes and try again.' },
   error: { form: 'Something went wrong on our side. Try again in a minute.' },
 };
 
@@ -45,11 +46,8 @@ export function Join() {
 
     setBusy(true);
     const result = await join({ ...values, today: toDay(new Date()) });
-    if (result !== 'ok') setProblems(PROBLEM[result]);
-    else if ((await signIn(values.email, values.password)) !== 'ok') {
-      setProblems({ form: 'Your account is ready. Go back and sign in.' });
-    }
     setBusy(false);
+    if (result !== 'ok') setProblems(PROBLEM[result]);
   };
 
   return (

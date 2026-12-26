@@ -119,7 +119,7 @@ describe('changes', () => {
 describe('rows', () => {
   it('survive the trip to the database and back', () => {
     const c = perfect('2026-12-24', { exercise: 'rest', exerciseType: null, intensity: null, water: 2.25 });
-    expect(toCheckIn(fromCheckIn('a', c))).toEqual(c);
+    expect(toCheckIn(fromCheckIn(c))).toEqual(c);
     expect(toTargets(fromTargets(DEFAULT_TARGETS))).toEqual(DEFAULT_TARGETS);
   });
   it('send only the parts of the profile that changed', () => {

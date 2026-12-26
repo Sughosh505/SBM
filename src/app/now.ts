@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { configured } from '@/data/client';
+import { configured } from '@/data/server';
 import { OPEN_HOUR } from '@/domain/day';
 
 /** A copy to try out is always in the evening, so the check-in is open whenever someone tries it. */

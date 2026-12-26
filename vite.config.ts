@@ -4,14 +4,17 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { DB_PORT, DEV_PORT, TEST_PORT } from './scripts/ports.mjs';
 
-// A second copy of the project uses its own test database, whatever .env.development says.
-if (process.env.SBM_COPY) process.env.VITE_SUPABASE_URL ??= `http://127.0.0.1:${DB_PORT}`;
+// On Vercel a copy without a database can still be tried: it keeps everything on the phone.
+if (process.env.VERCEL && !process.env.DATABASE_URL) process.env.VITE_TRY_OUT ??= '1';
+
+// Here, as on Vercel, the app finds its server at its own address, under /api.
+const proxy = { '/api': `http://127.0.0.1:${DB_PORT}` };
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { port: DEV_PORT, strictPort: true },
-  preview: { port: TEST_PORT, strictPort: true },
+  server: { port: DEV_PORT, strictPort: true, proxy },
+  preview: { port: TEST_PORT, strictPort: true, proxy },
   build: { target: 'es2022' },
   test: { include: ['src/**/*.test.ts'], environment: 'node' },
 });

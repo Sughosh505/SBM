@@ -1,0 +1,108 @@
+import { beforeAll, expect, it } from 'vitest';
+import { ask, checkInRow, newPerson, put, refusal, sql, today, type Someone } from './local';
+
+// Someone of their own, so this file can run beside the others.
+let mia: Someone;
+const CHECK = '23514';
+
+beforeAll(async () => {
+  mia = await newPerson('Mia');
+});
+
+const save = async (table: string, ...rows: Record<string, unknown>[]) => {
+  const { status, body } = await ask('save', { key: mia.key, body: { table, rows } });
+  return status === 204 ? 'saved' : `${body.result} ${body.code}`;
+};
+const mine = async (table: string) => (await ask('me', { key: mia.key })).body[table];
+
+it('keeps one check-in a day, and saving again replaces it', async () => {
+  expect(await save('checkins', checkInRow({ steps: 5_000 }))).toBe('saved');
+  expect(await save('checkins', checkInRow({ steps: 7_000, exercise: 'rest', exercise_type: null, intensity: null }))).toBe('saved');
+  const rows = await mine('checkins');
+  expect(rows).toHaveLength(1);
+  // Everything comes back as it went in: days as text, servings as numbers, goals as an object.
+  expect(rows[0]).toMatchObject(checkInRow({ steps: 7_000, exercise: 'rest', exercise_type: null, intensity: null }));
+});
+
+it('allows tomorrow for phones ahead of UTC, and nothing later', async () => {
+  expect(await save('weights', { day: today(1), kg: 60 })).toBe('saved');
+  expect(await save('weights', { day: today(2), kg: 60 })).toBe('refused 42501');
+});
+
+it('gives the days back in order', async () => {
+  await save('weights', { day: today(-1), kg: 61.5 }, { day: today(-9), kg: 63 });
+  expect((await mine('weights')).map((w: { day: string; kg: number }) => [w.day, w.kg])).toEqual([[today(-9), 63], [today(-1), 61.5], [today(1), 60]]);
+});
+
+it('keeps what is known when the watch sends only half of a day', async () => {
+  await save('health_days', { day: today(), steps: 100, sleep_minutes: 400 }, { day: today(-1), steps: 50, sleep_minutes: null });
+  await save('health_days', { day: today(), steps: 900, sleep_minutes: null }, { day: today(-1), sleep_minutes: 420 });
+  const days = (await mine('health_days')).map((h: Record<string, unknown>) => [h.day, h.steps, h.sleep_minutes]);
+  expect(days).toEqual([[today(-1), 50, 420], [today(), 900, 400]]);
+});
+
+it('writes all rows of a change or none', async () => {
+  const before = await mine('health_days');
+  expect(await save('health_days', { day: today(-5), steps: 10 }, { day: today(-6), steps: -1 })).toBe(`refused ${CHECK}`);
+  expect(await mine('health_days')).toEqual(before);
+});
+
+it.each([
+  ['a kind of exercise without a yes', { exercise: 'missed' }],
+  ['a yes without the kind', { exercise_type: null }],
+  ['a yes without how hard', { intensity: null }],
+  ['more servings than the slider has', { protein: 8.5 }],
+  ['less than nothing', { water: -0.25 }],
+  ['an unknown answer', { hunger: 'starving' }],
+  ['goals with a piece missing', { targets: { steps: 12_000 } }],
+  ['two days of sleep in one', { sleep_minutes: 1_441 }],
+])('refuses %s', async (_, change) => {
+  expect(await save('checkins', checkInRow(change))).toBe(`refused ${CHECK}`);
+});
+
+it('refuses impossible weights and goals', async () => {
+  expect(await save('weights', { day: today(), kg: 29.9 })).toBe(`refused ${CHECK}`);
+  expect(await save('targets', { exercise_days: 8 })).toBe(`refused ${CHECK}`);
+  expect(await save('profiles', { display_name: '   ' })).toBe(`refused ${CHECK}`);
+  expect(await save('profiles', { height_cm: 17 })).toBe(`refused ${CHECK}`);
+  expect(await save('health_days', { day: today(-3) })).toBe(`refused ${CHECK}`);
+});
+
+it('answers nonsense with a refusal, not with a fault', async () => {
+  expect(await save('weights', { day: 'someday', kg: 60 })).toBe('refused 22007');
+  expect(await save('weights', { day: '-infinity', kg: 60 })).toBe(`refused ${CHECK}`);
+  expect(await save('weights', { day: today(), kg: 'heavy' })).toBe('refused 22P02');
+  expect(await save('weights', { kg: 60 })).toBe('refused 42501');
+  expect(await save('weights', { day: today(), kg: 60 }, { day: today(), kg: 61 })).toBe('refused 21000');
+});
+
+it('changes only the parts of a profile that were sent', async () => {
+  expect(await save('profiles', { height_cm: 171.5, goal_weight_kg: 68 })).toBe('saved');
+  expect(await save('profiles', { display_name: 'Maria', onboarded_at: '2026-12-26T14:30:00.000Z' })).toBe('saved');
+  expect(await save('profiles', { goal_weight_kg: null })).toBe('saved');
+  expect(await save('profiles', { reminders: { walk: { on: true, times: ['18:00'] } } })).toBe('saved');
+  const profile = await mine('profile');
+  expect(profile).toMatchObject({ display_name: 'Maria', height_cm: 171.5, goal_weight_kg: null, reminders: { walk: { on: true, times: ['18:00'] } } });
+  expect(Date.parse(profile.onboarded_at)).toBe(Date.parse('2026-12-26T14:30:00.000Z'));
+  expect(Date.parse(profile.updated_at)).toBeGreaterThan(Date.parse(profile.created_at));
+});
+
+it('changes goals, and leaves the copies in old check-ins alone', async () => {
+  expect(await save('targets', { steps: 8_000, water: 2.25 })).toBe('saved');
+  expect(await mine('targets')).toMatchObject({ steps: 8_000, water: 2.25, protein: 3.5 });
+  expect((await mine('checkins'))[0].targets.steps).toBe(12_000);
+});
+
+it('removes everything about someone when the owner removes their account', async () => {
+  const gone = await newPerson('Noa');
+  await put('weights', { user_id: gone.id, day: today(), kg: 60 });
+  await sql('delete from private.accounts where id = $1', [gone.id]);
+  expect((await ask('me', { key: gone.key })).status).toBe(401);
+  const left = await sql('select (select count(*) from public.profiles where id = $1) + (select count(*) from public.weights where user_id = $1) as n', [gone.id]);
+  expect(left).toEqual([{ n: 0 }]);
+});
+
+it('cannot store anything for an account without a profile', async () => {
+  const [account] = await sql("insert into private.accounts (email, password) values ($1, 'none') returning id", [`half-${Date.now()}@example.test`]);
+  expect(await refusal(put('weights', { user_id: account!.id, day: today(), kg: 60 }, account!.id))).toBe('23503');
+});

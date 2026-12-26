@@ -4,12 +4,11 @@ import { fromCheckIn, fromHealth, fromWeight } from '../src/data/rows';
 import { addDays, toDay, type Day } from '../src/domain/day';
 import { someWeeks as examples } from '../src/domain/examples';
 import type { CheckIn, HealthDay, Weight } from '../src/domain/types';
-import { admin, client, newEmail, PASSWORD, type Local } from '../supabase/tests/local';
+import { change, newPerson, put, type Someone } from '../server/tests/local';
 
-const local: Local = JSON.parse(process.env.SBM_LOCAL ?? '{}');
-export const db = admin(local);
-/** Everything the app asks of the database. */
-export const API = `${local.url}/**`;
+export { change, newEmail, PASSWORD, sql } from '../server/tests/local';
+/** Everything the app asks the server. */
+export const API = '**/api/**';
 
 /** The last time it was this hour. In the past, so a session made now is still good then. */
 export function last(hour: number, minute = 0): Date {
@@ -32,53 +31,36 @@ export interface Seed {
   targets?: Record<string, unknown>;
 }
 
-export interface Account {
-  id: string;
-  email: string;
-}
-
-const must = <T extends { error: unknown }>(r: T): T => {
-  if (r.error) throw r.error;
-  return r;
-};
-
 /** Makes someone who has already joined and finished the first setup. */
-export async function makePerson(seed: Seed = {}): Promise<Account> {
-  const email = newEmail('asha');
-  const { data } = must(await db.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true }));
-  const id = data.user!.id;
-  must(
-    await db.from('profiles').insert({
-      id,
-      display_name: 'Asha',
-      first_day: seed.firstDay ?? TODAY,
-      onboarded_at: EVENING.toISOString(),
-      height_cm: 165,
-      start_weight_kg: 70,
-      goal_weight_kg: 63,
-      ...seed.profile,
-    }),
-  );
-  must(await db.from('targets').insert({ user_id: id, ...seed.targets }));
-  if (seed.checkIns?.length) must(await db.from('checkins').insert(seed.checkIns.map((c) => fromCheckIn(id, c))));
-  if (seed.health?.length) must(await db.from('health_days').insert(seed.health.map((h) => fromHealth(id, h))));
-  if (seed.weights?.length) must(await db.from('weights').insert(seed.weights.map((w) => fromWeight(id, w))));
-  return { id, email };
+export async function makePerson(seed: Seed = {}): Promise<Someone> {
+  const who = await newPerson('Asha');
+  await change('profiles', who.id, {
+    first_day: seed.firstDay ?? TODAY,
+    onboarded_at: EVENING.toISOString(),
+    height_cm: 165,
+    start_weight_kg: 70,
+    goal_weight_kg: 63,
+    ...seed.profile,
+  });
+  if (seed.targets) await change('targets', who.id, seed.targets);
+  const theirs = (rows: Record<string, unknown>[] = []) => rows.map((r) => ({ user_id: who.id, ...r }));
+  if (seed.checkIns?.length) await put('checkins', theirs(seed.checkIns.map(fromCheckIn)));
+  if (seed.health?.length) await put('health_days', theirs(seed.health.map(fromHealth)));
+  if (seed.weights?.length) await put('weights', theirs(seed.weights.map(fromWeight)));
+  return who;
 }
 
 /** Opens the app as this person, without going through the sign-in screen again. */
-export async function enter(page: Page, who: Account, path = '/', at: Date | 'real time' = EVENING) {
-  const { data, error } = await client(local).auth.signInWithPassword({ email: who.email, password: PASSWORD });
-  if (error) throw error;
+export async function enter(page: Page, who: Someone, path = '/', at: Date | 'real time' = EVENING) {
   if (at !== 'real time') await page.clock.setFixedTime(at);
   await page.addInitScript(
     ([session, person]) => {
       if (localStorage.getItem('sbm.test')) return;
       localStorage.setItem('sbm.test', '1');
-      localStorage.setItem('CapacitorStorage.sb-127-auth-token', session!);
+      localStorage.setItem('CapacitorStorage.sbm.session', session!);
       localStorage.setItem('sbm.person', person!);
     },
-    [JSON.stringify(data.session), JSON.stringify({ id: who.id, email: who.email })],
+    [JSON.stringify(who), JSON.stringify({ id: who.id, email: who.email })],
   );
   await page.goto(path);
 }

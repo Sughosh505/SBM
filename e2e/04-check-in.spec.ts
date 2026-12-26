@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { perfect } from '../src/domain/testing';
 import { addDays } from '../src/domain/day';
 import { weekdayName } from '../src/domain/format';
-import { API, day, db, enter, expect, largeText, last, makePerson, shot, someWeeks, sound, test, TODAY } from './support';
+import { API, day, enter, expect, largeText, last, makePerson, shot, someWeeks, sound, sql, test, TODAY } from './support';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const asks = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1, name: text })).toBeVisible();
@@ -14,7 +14,7 @@ const type = async (page: Page, name: string, value: string, go = 'Next') => {
   await page.getByLabel(`${name}, as a number`).fill(value);
   await button(page, go).click();
 };
-const row = async (id: string, on = TODAY) => (await db.from('checkins').select().eq('user_id', id).eq('day', on).maybeSingle()).data;
+const row = async (id: string, on = TODAY) => (await sql('select * from public.checkins where user_id = $1 and day = $2', [id, on]))[0];
 
 /** Protein to water, all on target. */
 const eatWell = async (page: Page, water = '2.25') => {
@@ -148,7 +148,7 @@ test('a half-finished check-in is picked up where it stopped', async ({ page }) 
   await expect(page.getByLabel('Steps, as a number')).toHaveValue('8,000');
   await button(page, 'Close').click();
   await expect(page).toHaveURL('/');
-  expect(await row(who.id)).toBeNull();
+  expect(await row(who.id)).toBeUndefined();
 });
 
 test('no internet: it is kept on the phone and sent later', async ({ page }) => {
@@ -159,13 +159,13 @@ test('no internet: it is kept on the phone and sent later', async ({ page }) => 
   await page.getByRole('button', { name: /^Water/ }).click();
   await type(page, 'Water', '3', 'Save');
   await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
-  expect((await row(who.id)).water).toBe(1);
+  expect((await row(who.id))?.water).toBe(1);
   // The app is closed, and opened again with internet.
   await page.reload();
   await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
   await page.unroute(API);
   await page.reload();
-  await expect.poll(async () => (await row(who.id)).water).toBe(3);
+  await expect.poll(async () => (await row(who.id))?.water).toBe(3);
 });
 
 test('a first save without internet says where it is', async ({ page }) => {
@@ -212,11 +212,11 @@ test('answers can be changed, and a changed one can ask for more', async ({ page
 test('a save the database refuses is told, not hidden', async ({ page }) => {
   const who = await makePerson({ checkIns: [perfect(TODAY)] });
   await enter(page, who, '/check-in');
-  await page.route('**/rest/v1/checkins*', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 400, json: { code: '23514' } }) : r.continue()));
+  await page.route('**/api/save', (r) => r.fulfill({ status: 400, json: { result: 'refused', code: '23514' } }));
   await page.getByRole('button', { name: /^Water/ }).click();
   await type(page, 'Water', '4', 'Save');
   await expect(page.getByRole('alert')).toHaveText('That could not be saved. Try again in a minute.');
-  await page.unroute('**/rest/v1/checkins*');
+  await page.unroute('**/api/save');
   await button(page, 'Save').click();
   await expect(page.getByRole('button', { name: 'Water 4 litres' })).toBeVisible();
 });

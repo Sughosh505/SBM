@@ -14,10 +14,6 @@ playwright-report/
 e2e/.auth/
 e2e/shots/
 coverage/
-# supabase
-supabase/.temp/
-supabase/.branches/
-supabase/functions/.env
 # android
 android/.gradle/
 android/build/

@@ -1,4 +1,4 @@
-# Every test, against the real Supabase in Docker, so nobody needs Docker on their own computer.
+# Every test again, against the kind of Postgres that the live app uses.
 name: Tests
 on:
   push:
@@ -10,6 +10,9 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  # Exists only while a job runs. As on the live database, the owner is no superuser.
+  DATABASE_URL: postgres://sbm_owner:local-only@localhost:5432/postgres
 jobs:
   check:
     name: Types, lint and unit tests
@@ -23,33 +26,45 @@ jobs:
       - run: npm run check
       - run: npm run build
 
-  database:
-    name: Database and joining
+  server:
+    name: Server and database
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    services: &postgres
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: local-only }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run db:start
+      - &owner
+        name: Make the owner
+        run: psql postgres://postgres:local-only@localhost:5432/postgres -c "create role sbm_owner login createrole createdb password 'local-only'"
       - run: npm run test:db
+      - name: Bring a database up to date the way Vercel does, twice
+        run: node scripts/migrate.mjs && node scripts/migrate.mjs
 
   app:
     name: The app in a browser
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    services: *postgres
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run db:start
+      - *owner
       - run: npm run test:e2e
       - name: Walk through every module with the Playwright MCP server
         run: |
+          npm run db > db.log 2>&1 &
           npm run dev > dev.log 2>&1 &
-          timeout 60 bash -c 'until curl -sf http://localhost:5280 > /dev/null; do sleep 0.5; done'
+          timeout 60 bash -c 'until curl -sf http://localhost:5280/api > /dev/null; do sleep 0.5; done'
           for walk in e2e/walks/[0-9]*.mjs; do node e2e/mcp.mjs "$(basename "$walk" .mjs)"; done
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

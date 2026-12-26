@@ -4,7 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { router } from './app/routes';
-import { configured } from './data/client';
+import { configured } from './data/server';
 import { startSession } from './data/session';
 import './styles/app.css';
 

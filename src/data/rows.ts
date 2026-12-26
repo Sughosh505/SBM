@@ -87,8 +87,7 @@ export const toCheckIn = (r: Row): CheckIn => ({
   targets: r.targets as Targets,
 });
 
-export const fromCheckIn = (id: string, c: CheckIn): Row => ({
-  user_id: id,
+export const fromCheckIn = (c: CheckIn): Row => ({
   day: c.day,
   sleep_minutes: Math.round(c.sleepMinutes),
   steps: Math.round(c.steps),
@@ -113,12 +112,11 @@ export const toHealth = (r: Row): HealthDay => ({
   sleepMinutes: r.sleep_minutes as number | null,
 });
 
-export const fromHealth = (id: string, h: HealthDay): Row => ({
-  user_id: id,
+export const fromHealth = (h: HealthDay): Row => ({
   day: h.day,
   steps: h.steps,
   sleep_minutes: h.sleepMinutes,
 });
 
 export const toWeight = (r: Row): Weight => ({ day: r.day as Day, kg: r.kg as number });
-export const fromWeight = (id: string, w: Weight): Row => ({ user_id: id, day: w.day, kg: w.kg });
+export const fromWeight = (w: Weight): Row => ({ day: w.day, kg: w.kg });
