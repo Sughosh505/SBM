@@ -79,6 +79,9 @@ jobs:
           disable-animations: true
           working-directory: android
           script: ./gradlew --console=plain :app:connectedDebugAndroidTest
+      - name: Say what failed
+        if: ${{ failure() }}
+        run: find android/app/build/outputs/androidTest-results -name '*.xml' -exec cat {} + | cut -c1-600 | head -150
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
