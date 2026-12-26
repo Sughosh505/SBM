@@ -27,7 +27,7 @@ go of it, and the water in the glass.
 
 | # | Motion | Where | State |
 |---|---|---|---|
-| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home. The bars also in the exercise chart of Stats | works |
+| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | works |
 | 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar. The white pill also in the switches of Stats | works |
 | 3 | Buttons give under the finger. Saving says so, then a tick draws itself | Everywhere | works |
 | 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | works |
@@ -42,9 +42,9 @@ go of it, and the water in the glass.
 | 13 | The fill slides from one answer to the other and the tick pops in | Check-in | works |
 | 14 | A sheet springs up and can be dragged away | Check-in, profile, goals | works |
 | 15 | The day fills four bars, stars drop, the score runs up, four stars bring confetti | Finish | works |
-| 16 | A line draws itself once, when first reached, then its last dot pops in | Stats | works |
-| 17 | A finger along the line reads any day, the number rolls with it | Stats | works |
-| 18 | The line bends from one week into the next, and so does the band of the goal | Stats | works |
+| 16 | The bars of a chart grow once, one after the other, when it is first reached | Stats | works |
+| 17 | A finger along the bars reads any day, the number rolls with it | Stats | works |
+| 18 | The bars grow or shrink from one week into the next, and the line of the target moves along | Stats | works |
 | 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | works |
 | 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | works |
 | 21 | A row unfolds and the ones below make room | Food guide, help | works |
@@ -53,5 +53,7 @@ go of it, and the water in the glass.
 | 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | works |
 | 25 | A glass fills with the water of the day and is full at the goal. It sloshes, then comes to rest | Check-in, water | works |
 | 26 | The moon climbs behind the bars with every hour slept, and the stars come out | Check-in, sleep | works |
+| 27 | The needle swings from the left end of the BMI scale to its place, once | Stats | works |
 
-The owner agreed to all 26 on 26 December 2026.
+The owner agreed to the first 26 on 26 December 2026, and asked the same day for bars in place of lines (16 to
+18) and for the BMI scale (27).

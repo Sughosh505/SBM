@@ -27,6 +27,7 @@ async function until(what, look, seconds = 60) {
     }
   }
   picture('11-failed');
+  await explain();
   throw new Error(`Not within ${seconds} seconds: ${what}. Last: ${String(last).slice(0, 2000)}`);
 }
 
@@ -42,6 +43,35 @@ function picture(name) {
   const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1e8 });
   writeFileSync(`${SHOTS}/${name}.png`, png);
   console.log(`::group::Picture ${name}\n${png.toString('base64').replace(/.{1,4000}/g, `PNG ${name} $&\n`)}::endgroup::`);
+}
+
+/** Asks the page itself what the updater sees. The emulator lets us, a phone would not. */
+async function explain() {
+  try {
+    console.log(shell(`logcat -d --pid=$(pidof ${APP})`).split('\n').filter((l) => /capgo|updater|download|worker|chromium|console/i.test(l)).slice(-60).join('\n'));
+    adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${shell(`pidof ${APP}`)}`);
+    const [tab] = await (await fetch('http://localhost:9333/json')).json();
+    const socket = new WebSocket(tab.webSocketDebuggerUrl);
+    await new Promise((ready, no) => ((socket.onopen = ready), (socket.onerror = no)));
+    const ask = (expression, id) =>
+      new Promise((answer) => {
+        socket.addEventListener('message', ({ data }) => JSON.parse(data).id === id && answer(data));
+        socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: `(async () => JSON.stringify(await (${expression})))().catch((e) => 'Failed: ' + e)`, awaitPromise: true } }));
+      });
+    const questions = [
+      `navigator.userAgent`,
+      `fetch('https://sbm-chi.vercel.app/updates/latest.json', { cache: 'no-store' }).then((r) => r.text())`,
+      `Capacitor.Plugins.Phone.info()`,
+      `Capacitor.Plugins.CapacitorUpdater.getNextBundle()`,
+      `Capacitor.Plugins.CapacitorUpdater.list()`,
+      `Capacitor.Plugins.CapacitorUpdater.current()`,
+      `fetch('https://sbm-chi.vercel.app/updates/latest.json').then((r) => r.json()).then((l) => Capacitor.Plugins.CapacitorUpdater.download({ url: 'https://sbm-chi.vercel.app' + l.file, version: l.version, checksum: l.checksum }))`,
+    ];
+    for (const [i, q] of questions.entries()) console.log(q.slice(0, 90), '\n  ', await Promise.race([ask(q, i + 1), wait(40_000, 'no answer')]));
+    socket.close();
+  } catch (error) {
+    console.log('Could not ask the page:', error);
+  }
 }
 
 const open = async () => {

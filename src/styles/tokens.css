@@ -28,7 +28,7 @@
   --color-food: #ffc658; /* Amber */
   --color-steps-ink: #062418; /* Pine: words and icons on Mint */
 
-  /* Something failed, and nothing else. */
+  /* Something failed. Also the end of the BMI scale. */
   --color-fault: #f07a7a; /* Coral */
 
   /* Days gone by: the pillar at 60% over Smoke, so nothing here is picked by hand. */
@@ -36,6 +36,8 @@
   --color-sleep-dim: color-mix(in srgb, var(--color-sleep) 60%, var(--color-tile));
   --color-exercise-dim: color-mix(in srgb, var(--color-exercise) 60%, var(--color-tile));
   --color-food-dim: color-mix(in srgb, var(--color-food) 60%, var(--color-tile));
+  /* Halfway between Amber and Coral, for one range of the BMI scale. */
+  --color-warm: color-mix(in srgb, var(--color-food) 50%, var(--color-fault));
 
   /* Geist for words, Geist Mono for numbers that are read as data. */
   --font-*: initial;

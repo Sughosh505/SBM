@@ -5,12 +5,11 @@ import { useMe } from '@/data/me';
 import { addDays, dayStatus, toDay, weekday, type Day } from '@/domain/day';
 import { longDate, shortDate, TYPE_LABEL } from '@/domain/format';
 import { exerciseKinds, longTrend, weekStars, weekTrend, type Point, type TrendId } from '@/domain/stats';
-import { answerFigure, averageText, changeText, dayNote, STARRED, targetText, TREND_NAME, weekNote } from '@/domain/trendText';
+import { answerFigure, averageText, changeText, dayNote, lineText, STARRED, targetText, TREND_NAME, weekNote } from '@/domain/trendText';
 import { Roll } from '@/ui/Roll';
 import { Scrub } from '@/ui/Scrub';
 import { TONE, type Tone } from '@/ui/tone';
-import { ColumnChart } from './ColumnChart';
-import { LineChart } from './LineChart';
+import { BarChart } from './BarChart';
 
 const toneOf = (id: TrendId): Tone => {
   if (id === 'score') return 'steps';
@@ -29,7 +28,7 @@ interface Props {
   onAt: (id: TrendId, at: number | null) => void;
 }
 
-/** One question over time: its average, the line with the goal behind it, and how often it was reached. */
+/** One question over time: its average, a bar for each day with the target as a line, and how often it was reached. */
 export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, onAt }: Props) {
   const { history } = useMe();
   const heading = useId();
@@ -71,11 +70,7 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
       onAt={(to) => onAt(id, to)}
       className="mt-2"
     >
-      {id === 'exercise' ? (
-        <ColumnChart key={String(long)} trend={trend} long={long} height={HIGH[id] ?? LOW} at={at} today={today} checkIn={(d) => history.byDay.get(d)} />
-      ) : (
-        <LineChart key={String(long)} trend={trend} long={long} tone={tone} height={HIGH[id] ?? LOW} at={at} today={today} />
-      )}
+      <BarChart key={String(long)} trend={trend} long={long} tone={tone} height={HIGH[id] ?? LOW} at={at} today={today} checkIn={(d) => history.byDay.get(d)} />
       <div className="flex pt-1.5 pb-2 text-sm">
         {points.map((p, i) => (
           <span key={p.day} className={clsx('flex w-0 flex-1 whitespace-nowrap', long && i === points.length - 1 ? 'justify-end pr-3' : 'justify-center', i === at ? 'font-semibold text-text' : 'text-quiet')}>
@@ -130,8 +125,8 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
         {kinds.length > 0 && <p className="text-soft">{kinds.map((k, i) => `${i ? TYPE_LABEL[k.type].toLowerCase() : TYPE_LABEL[k.type]} ${k.days}`).join(', ')}. A taller bar was harder.</p>}
         {change && <p className="text-soft">{change}.</p>}
         <p className="mt-1 text-sm text-quiet">
-          {long && id === 'exercise' ? `Goal: ${many(targets.exerciseDays, 'day')} a week.` : targetText(id, targets)}
-          {trend.goalChanged && ' Your goal changed along the way, so the band does too.'}
+          {long && id === 'exercise' ? `Goal: ${many(targets.exerciseDays, 'day')} a week.` : targetText(id, targets)} {lineText(trend, long)}
+          {trend.goalChanged && ' Your goal changed along the way, so the line moves too.'}
         </p>
       </div>
 

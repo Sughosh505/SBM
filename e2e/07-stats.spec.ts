@@ -18,9 +18,18 @@ async function pick(page: Page, name: string) {
 }
 /** What a chart says about each day or week, without looking at the picture. */
 const rows = async (of: Locator) => (await of.getByRole('row').all()).reduce(async (all, r) => [...(await all), await said(r)], Promise.resolve([] as string[]));
-/** The line itself, and how many pieces it has. */
-const line = (of: Locator) => of.locator('path[stroke-width="3"]').first();
-const pieces = async (of: Locator) => ((await line(of).getAttribute('d')) ?? '').split('M').length - 1;
+/** The bars of a chart from left to right: whether each reached its target, where its top is and how high it stands. */
+const bars = (of: Locator) =>
+  of.locator('[data-bar]').evaluateAll((all) =>
+    all.map((el) => {
+      const { top } = el.getBoundingClientRect();
+      return { reached: el.getAttribute('data-bar') === 'reached', top, height: el.parentElement!.getBoundingClientRect().bottom - top };
+    }),
+  );
+/** How high the target lines of a chart are, day by day. */
+const lines = (of: Locator) => of.locator('[data-line]').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+/** Standing, and not waiting below the ground to be reached. */
+const stands = async (of: Locator) => (await bars(of))[0]!.height > 2;
 
 /** The Monday of last week, a week that is over whatever day the tests run. */
 const MON = addDays(weekStart(TODAY), -7);
@@ -90,18 +99,21 @@ test('a day without an answer is a hole, and the watch fills in what it knows', 
   await expect(protein).toContainText('3.1');
   await expect(protein).toContainText('Average of 4 days');
   await expect(protein).toContainText('On target 2 of 4 days');
-  // Only Monday and Tuesday are joined, and the line ends at Tuesday. Nothing is drawn down to zero.
-  expect(await pieces(protein)).toBe(1);
-  expect(await line(protein).getAttribute('d')).toMatch(/ 75 [\d.]+$/);
+  // Four answers, four bars, and those on target end between the two lines.
+  await protein.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1_500);
+  expect((await bars(protein)).map((b) => b.reached)).toEqual([false, true, false, true]);
+  const [low, high] = await lines(protein);
+  for (const b of await bars(protein)) expect(b.top <= low! + 1 && b.top >= high! - 1).toBe(b.reached);
+  await expect(protein).toContainText('On target: 3.5 to 5 servings. Bars that end between the two lines are on target.');
 
   const steps = card(page, 'Steps');
   await expect(steps).toContainText('13,600');
   await expect(steps).toContainText('Average of 5 days');
   await expect(steps).toContainText('4 stars from 4 check-ins');
   expect((await rows(steps))[2]).toBe(`${longDate(on(2))}20,000, from the watch`);
-  // Monday to Thursday in one piece, thanks to the watch.
-  expect(await pieces(steps)).toBe(1);
-  expect(await line(steps).getAttribute('d')).toMatch(/ 175 [\d.]+$/);
+  // Five bars, one of them thanks to the watch.
+  expect(await bars(steps)).toHaveLength(5);
 
   const exercise = card(page, 'Exercise');
   await expect(exercise).toContainText('Out of 4 logged, goal 4 a week');
@@ -131,14 +143,18 @@ test('a goal that changed midweek shows on its day', async ({ page }) => {
   const steps = card(page, 'Steps');
   expect((await rows(steps)).map((r) => r.split(', ').at(-1))).toEqual(['no star', 'no star', 'no star', 'no star', 'star', 'star', 'star']);
   await expect(steps).toContainText('3 stars from 7 check-ins');
-  await expect(steps).toContainText('A star for 5,700 steps or more. Your goal changed along the way, so the band does too.');
+  await expect(steps).toContainText('A star for 5,700 steps or more. Bars that reach the line are on target. Your goal changed along the way, so the line moves too.');
   await expect(card(page, 'Sleep')).not.toContainText('Your goal changed');
   await steps.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_500);
+  const heights = await lines(steps);
+  expect(new Set(heights.slice(0, 4).map(Math.round)).size).toBe(1);
+  expect(heights[4]).toBeGreaterThan(heights[3]! + 10);
+  expect((await bars(steps)).map((b, i) => b.top <= heights[i]!)).toEqual([false, false, false, false, true, true, true]);
   await shot(page, '07-5-goal');
 });
 
-test('a finger along the line reads any day', async ({ page }) => {
+test('a finger along the bars reads any day', async ({ page }) => {
   const checkIns = [0, 1, 2, 4, 5, 6].map((n) => perfect(on(n), { sleepMinutes: 400 + n * 10, steps: 9_000 + n }));
   const who = await makePerson({ firstDay: MON, checkIns });
   await enter(page, who, '/stats');
@@ -182,32 +198,36 @@ test('a finger along the line reads any day', async ({ page }) => {
 });
 const dayName = (n: number) => `${'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[n]} ${shortDate(on(n))}`;
 
-test('the line bends into the next week, and draws itself only once', async ({ page }) => {
+test('the bars move into the next week, and grow only once', async ({ page }) => {
   const checkIns = [...Array(14).keys()].map((n) => perfect(on(n - 7), { sleepMinutes: n < 7 ? 300 : 600 }));
   const who = await makePerson({ firstDay: on(-7), checkIns });
   await enter(page, who, '/stats');
   await button(page, 'Earlier week').click();
   const water = card(page, 'Water');
   // Far below the fold it still waits to be reached.
-  await expect(line(water)).toHaveCSS('opacity', '0');
+  expect(await stands(water)).toBe(false);
   await water.scrollIntoViewIfNeeded();
-  await expect(line(water)).toHaveCSS('opacity', '1');
+  await expect.poll(() => stands(water)).toBe(true);
 
   const sleep = card(page, 'Sleep');
   await sleep.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_500);
-  const height = async () => Number((await line(sleep).getAttribute('d'))!.match(/^M\S+ (\S+?)C/)![1]);
+  const height = async () => (await bars(sleep))[0]!.height;
   const high = await height();
   await page.evaluate(() => {
-    const path = document.querySelector('#sleep path[stroke-width="3"]')!;
-    const seen: string[] = [];
+    const bar = document.querySelector('#sleep [data-bar]')!;
+    const seen = new Set<number>();
+    const look = () => {
+      seen.add(Math.round(bar.getBoundingClientRect().top));
+      requestAnimationFrame(look);
+    };
+    look();
     Object.assign(window, { seen });
-    new MutationObserver(() => seen.push(path.getAttribute('d')!)).observe(path, { attributeFilter: ['d'] });
   });
   await button(page, 'Earlier week').click();
   await expect(sleep).toContainText('5h');
-  await expect.poll(height).toBeGreaterThan(high + 20);
-  expect(await page.evaluate(() => new Set((window as unknown as { seen: string[] }).seen).size)).toBeGreaterThan(4);
+  await expect.poll(height).toBeLessThan(high - 20);
+  expect(await page.evaluate(() => (window as unknown as { seen: Set<number> }).seen.size)).toBeGreaterThan(4);
   await expect(button(page, 'Earlier week')).toBeDisabled();
   await expect(page.locator('#shown')).toHaveText('2 weeks ago');
   await expect(page.getByText(weekRange(on(-7)))).toBeVisible();
@@ -216,7 +236,7 @@ test('the line bends into the next week, and draws itself only once', async ({ p
   await link(page, 'Stats').click();
   await button(page, 'Earlier week').click();
   // Seen before, so it is there without being reached again.
-  await expect(line(water)).toHaveCSS('opacity', '1');
+  await expect.poll(() => stands(water)).toBe(true);
   await expect(water).not.toBeInViewport();
 });
 
@@ -265,12 +285,22 @@ test('weight, BMI and badges', async ({ page }) => {
   await expect(weight).toContainText('67.2 kg2 days ago');
   await expect(weight).toContainText('2.8 kg less than at the start, 70.0 kg.');
   await expect(weight).toContainText('0.7 kg to the next stop, 66.5 kg.');
-  await expect(card(page, 'BMI')).toHaveText('BMI24.7');
+  const bmi = card(page, 'BMI');
+  await expect(bmi).toContainText('For 165 cm and 67.2 kg');
+  await expect(bmi).toContainText('24.7Normal');
+  await expect(bmi).toContainText('On the heavier side of normal, 0.7 kg below where it ends.');
+  await expect(bmi.getByRole('listitem')).toHaveCount(5);
+  await expect(bmi.locator('[aria-current]')).toHaveText('Normal50.3 to 67.9 kgBMI 18.5 to 24.9');
   await page.waitForTimeout(2_200);
   await shot(page, '07-9-progress');
   await sound(page);
 
+  await bmi.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1_500);
+  await shot(page, '07-15-bmi');
+
   const chart = card(page, 'Weigh-ins');
+  expect(await bars(chart)).toHaveLength(5);
   await expect(chart.getByRole('row')).toHaveCount(5);
   await chart.getByRole('slider').focus();
   await page.keyboard.press('Home');
@@ -293,6 +323,25 @@ test('weight, BMI and badges', async ({ page }) => {
   await expect(page).toHaveURL('/stats');
   await pick(page, 'Progress');
   await expect(badge('7 in a row')).toContainText('Earned');
+});
+
+test('BMI on either side of normal, and without a height', async ({ page, baseURL }) => {
+  for (const [kg, name, side] of [
+    [48, 'Underweight', 'Below the normal range. It begins 2.3 kg higher, at 50.3 kg.'],
+    [84, 'Obese', 'Above the normal range. It ends 16.1 kg lower, at 67.9 kg.'],
+  ] as const) {
+    const other = await page.context().browser()!.newPage({ baseURL });
+    await enter(other, await makePerson({ weights: [{ day: TODAY, kg }] }), '/stats?view=progress');
+    await expect(card(other, 'BMI')).toContainText(side);
+    await expect(card(other, 'BMI').locator('[aria-current]')).toContainText(name);
+    await other.waitForTimeout(1_200);
+    await card(other, 'BMI').screenshot({ path: `e2e/shots/07-16-${kg}.png` });
+    await other.close();
+  }
+  await enter(page, await makePerson({ weights: [{ day: TODAY, kg: 70 }], profile: { height_cm: null } }), '/stats?view=progress');
+  await expect(card(page, 'BMI')).toContainText('Add your height');
+  await link(page, 'Add your height').click();
+  await expect(page).toHaveURL('/profile');
 });
 
 test('someone who is new', async ({ page }) => {
@@ -319,7 +368,7 @@ test('one check-in and one weight', async ({ page }) => {
   await expect(water).toContainText('Average of 1 day');
   await expect(water).toContainText('On target 0 of 1 day');
   await expect(water).not.toContainText('than the week before');
-  expect(await pieces(water)).toBe(0);
+  expect((await bars(water)).map((b) => b.reached)).toEqual([false]);
   expect((await rows(water))[weekday(TODAY)]).toBe(`${longDate(TODAY)}1.75 litres, close`);
   await expect(button(page, 'Earlier week')).toBeDisabled();
   await page.waitForTimeout(1_500);
@@ -328,7 +377,7 @@ test('one check-in and one weight', async ({ page }) => {
   await pick(page, 'Progress');
   await expect(card(page, 'Weight')).toContainText('The same as at the start.');
   await expect(link(page, 'Set a goal weight')).toBeVisible();
-  await expect(card(page, 'Weigh-ins')).toContainText('The line starts with the second one.');
+  await expect(card(page, 'Weigh-ins')).toContainText('The next one stands beside it.');
   await page.waitForTimeout(1_500);
   await shot(page, '07-14-one-weight');
   await sound(page);
@@ -342,7 +391,7 @@ test('with the largest text on a narrow phone, and with motion switched off', as
   await largeText(page);
   await button(page, 'Earlier week').click();
   // Without motion everything is there at once, also below the fold.
-  await expect(line(card(page, 'Water'))).toHaveCSS('opacity', '1');
+  expect(await stands(card(page, 'Water'))).toBe(true);
   await shot(page, '07-large-1');
   await sound(page);
   await card(page, 'Exercise').getByRole('slider').focus();

@@ -1,38 +1,13 @@
 import type { Trend } from './stats';
 
-/** The highest value a chart has room for. It always starts at zero, so a line never exaggerates. */
+/** The highest value a chart has room for. It always starts at zero, so a bar never exaggerates. */
 export function chartTop({ id, points }: Trend, long = false): number {
   if (id === 'score' || id === 'food') return 100;
   if (id === 'hunger') return 3;
   if (id === 'exercise') return long ? 7 : 3;
-  const most = Math.max(...points.map((p) => Math.max(p.value ?? 0, (p.goal.from ?? 0) * 1.25, p.goal.to ?? 0)));
+  const most = Math.max(...points.map((p) => Math.max(p.value ?? 0, (p.goal.from ?? 0) * 1.25, (p.goal.to ?? 0) * (p.goal.from === null ? 1.25 : 1))));
   return most * 1.05 || 1;
 }
-
-/** Neighbours that are both known, as [first, last] places. What lies between two of them is a gap. */
-export function runs(known: readonly boolean[]): [number, number][] {
-  const out: [number, number][] = [];
-  known.forEach((on, i) => {
-    if (!on) return;
-    const last = out.at(-1);
-    if (last && last[1] === i - 1) last[1] = i;
-    else out.push([i, i]);
-  });
-  return out;
-}
-
-export type Spot = readonly [x: number, y: number];
-
-const n = (v: number) => Math.round(v * 100) / 100;
-
-/** A soft line through every spot. It is flat at each one, so it never rises above what was measured. */
-export const curve = (spots: readonly Spot[]): string =>
-  spots.reduce((d, [x, y], i) => {
-    const before = spots[i - 1];
-    if (!before) return `M${n(x)} ${n(y)}`;
-    const mid = n((before[0] + x) / 2);
-    return `${d}C${mid} ${n(before[1])} ${mid} ${n(y)} ${n(x)} ${n(y)}`;
-  }, '');
 
 const STEPS = [1, 2, 5, 10, 20, 50];
 
@@ -55,3 +30,6 @@ export function weightLines(kgs: readonly number[]): number[] {
 /** The place nearest to where a finger is, both from 0 to 1. */
 export const nearest = (places: readonly number[], at: number): number =>
   places.reduce((best, p, i) => (Math.abs(p - at) < Math.abs(places[best]! - at) ? i : best), 0);
+
+/** At most this many weigh-ins get a bar, so each can still be told from the next. */
+export const WEIGHT_BARS = 16;

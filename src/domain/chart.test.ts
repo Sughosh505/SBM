@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartTop, curve, nearest, runs, weightLines } from './chart';
+import { chartTop, nearest, weightLines } from './chart';
 import { buildHistory } from './history';
 import { weekTrend } from './stats';
 import { perfect } from './testing';
@@ -14,6 +14,7 @@ describe('the height of a chart', () => {
     expect(chartTop(trend('steps', { steps: 3_000 }))).toBeCloseTo(11_400 * 1.25 * 1.05);
     expect(chartTop(trend('steps', { steps: 30_000 }))).toBeCloseTo(31_500);
     expect(chartTop(trend('protein', { protein: 0 }))).toBeCloseTo(5 * 1.05);
+    expect(chartTop(trend('milk', { milk: 0 }))).toBeCloseTo(DEFAULT_TARGETS.milk * 1.25 * 1.05);
   });
   it('is fixed where the answers have an end', () => {
     expect([chartTop(trend('score')), chartTop(trend('food')), chartTop(trend('hunger')), chartTop(trend('exercise')), chartTop(trend('exercise'), true)]).toEqual([100, 100, 3, 3, 7]);
@@ -21,16 +22,6 @@ describe('the height of a chart', () => {
   it('is never zero, even when the goal is none and none was eaten', () => {
     expect(chartTop(trend('fun', { fun: 0, targets: { ...DEFAULT_TARGETS, fun: 0 } }))).toBeGreaterThan(0);
   });
-});
-
-it('breaks the line wherever a day is missing', () => {
-  expect(runs([true, true, false, true, false, false, true])).toEqual([[0, 1], [3, 3], [6, 6]]);
-  expect(runs([false, false])).toEqual([]);
-});
-
-it('draws a line that stays between its spots', () => {
-  expect(curve([[0, 10]])).toBe('M0 10');
-  expect(curve([[0, 10], [10, 0]])).toBe('M0 10C5 10 5 0 10 0');
 });
 
 describe('the lines behind the weights', () => {

@@ -36,11 +36,15 @@ did not need, is what the owner's other app already uses for the same thing.
 | Rose | `#ff7f98` | `exercise` | Exercise |
 | Amber | `#ffc658` | `food` | Food |
 | Pine | `#062418` | `steps-ink` | Words and icons on Mint |
-| Coral | `#f07a7a` | `fault` | Something failed, and nothing else |
+| Coral | `#f07a7a` | `fault` | Something failed. Also the end of the BMI scale |
 
 **Derived.** `steps-dim`, `sleep-dim`, `exercise-dim` and `food-dim` are the pillar at 60% over Smoke, worked
 out by the browser. They mark days gone by next to the bright one. 60% is the lowest round step at which
-all four pass 3:1 on both Black and Smoke.
+all four pass 3:1 on both Black and Smoke. In Stats they also mark a bar that did not reach its target.
+
+**The BMI scale**, asked for by the owner with a picture in blue, green, yellow, orange and red, uses Sky, Mint,
+Amber, `warm` and Coral. `warm` is halfway between Amber and Coral, worked out by the browser. Only this scale uses
+them that way, and each range has its name and numbers on it. Words on it are Black, at 5.5 or better.
 
 ### Glass
 

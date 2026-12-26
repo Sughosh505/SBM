@@ -76,7 +76,15 @@ export function changeText({ id, summary, before }: Trend, long = false): string
 
 const GOAL: Partial<Record<TrendId, GoalId>> = { sleep: 'sleepMinutes', exercise: 'exerciseDays', food: 'foodPoints' };
 
-/** One sentence that says what the band is. */
+/** How to read the dashed line, or the two of them. */
+export function lineText({ id, points }: Trend, long = false): string {
+  if (id === 'exercise' && !long) return 'Any exercise reaches the line.';
+  const { from, to } = points.at(-1)!.goal;
+  if (from !== null && to !== null) return 'Bars that end between the two lines are on target.';
+  return to === null ? 'Bars that reach the line are on target.' : 'Bars that stay at or below the line are on target.';
+}
+
+/** One sentence that says what the target is. */
 export function targetText(id: TrendId, t: Targets): string {
   if (id === 'score') return `A good day scores ${GOOD_SCORE} or more, out of 100.`;
   if (id === 'hunger') return `On target: 1 to 4\u00a0hours.`;

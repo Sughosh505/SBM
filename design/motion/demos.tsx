@@ -18,7 +18,7 @@ import { choicesFor } from '@/features/checkin/labels';
 import { Portions, Tips } from '@/features/food/Portions';
 import { Medal } from '@/features/stats/Badges';
 import { drawAgain } from '@/features/stats/drawn';
-import { LineChart } from '@/features/stats/LineChart';
+import { BarChart } from '@/features/stats/BarChart';
 import { Road as RealRoad } from '@/features/weight/Road';
 import { BigNumber } from '@/ui/BigNumber';
 import { Button, IconButton } from '@/ui/Button';
@@ -631,7 +631,7 @@ export function Line({ scrub = false, arrows = false }: { scrub?: boolean; arrow
         <Roll text={formatNumber(Math.round(read ? (read.value ?? 0) : trend.summary!))} className="text-3xl font-semibold" />
       </div>
       <Scrub label="Steps" valueText={read ? longDate(read.day) : 'Average'} places={trend.points.map((_, i) => (i + 0.5) / 7)} at={at} onAt={setAt} className="mt-3">
-        <LineChart trend={trend} long={false} tone="steps" height={136} at={at} today={LAST} />
+        <BarChart trend={trend} long={false} tone="steps" height={136} at={at} today={LAST} checkIn={(d) => PAST.byDay.get(d)} />
       </Scrub>
       {arrows && (
         <div className="mt-3 flex justify-between gap-2.5 px-5">
@@ -639,7 +639,7 @@ export function Line({ scrub = false, arrows = false }: { scrub?: boolean; arrow
           <Button look="quiet" className="min-h-12" disabled={back === 1} onClick={() => setBack(back - 1)}>Later</Button>
         </div>
       )}
-      {scrub && <p className="mt-3 text-center text-quiet">Slide across the line</p>}
+      {scrub && <p className="mt-3 text-center text-quiet">Slide across the bars</p>}
     </div>
   );
 }

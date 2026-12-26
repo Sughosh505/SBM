@@ -2,10 +2,11 @@ import { ArrowRightIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useMe } from '@/data/me';
-import { daysAgo, formatKg, formatNumber } from '@/domain/format';
+import { daysAgo, formatKg } from '@/domain/format';
 import { bmi, latestWeight, nextMilestone, round1, startingWeight } from '@/domain/weight';
 import { Road } from '@/features/weight/Road';
 import { Badges } from './Badges';
+import { Bmi } from './Bmi';
 import { WeightChart } from './WeightChart';
 
 /** The marker walks the road once each time the app is opened. */
@@ -54,14 +55,7 @@ export function Progress({ now }: { now: Date }) {
               {goal !== null && !next && <p className="mt-3 text-soft">You have reached your goal weight, {formatKg(goal)}&nbsp;kg.</p>}
               {goal === null && <More to="/profile">Set a goal weight</More>}
             </section>
-            {index && (
-              <section aria-labelledby="bmi" className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-tile glass px-5 py-4">
-                <h2 id="bmi" className="text-lg leading-tight font-semibold tracking-tight">
-                  BMI
-                </h2>
-                <p className="figure text-2xl leading-none font-semibold">{formatNumber(index)}</p>
-              </section>
-            )}
+            {index ? <Bmi value={index} kg={last.kg} heightCm={profile.heightCm!} /> : <NoHeight />}
             <WeightChart weights={weights} stop={next?.to ?? null} />
           </>
         ) : (
@@ -78,6 +72,16 @@ export function Progress({ now }: { now: Date }) {
     </>
   );
 }
+
+const NoHeight = () => (
+  <section aria-labelledby="bmi" className="rounded-tile glass p-5">
+    <h2 id="bmi" className="text-lg leading-tight font-semibold tracking-tight">
+      BMI
+    </h2>
+    <p className="mt-1 text-soft">Add your height, and your place on the BMI scale shows up here.</p>
+    <More to="/profile">Add your height</More>
+  </section>
+);
 
 const More = ({ to, children }: { to: string; children: string }) => (
   <Link to={to} className="press mt-1 flex min-h-12 items-center gap-2 font-medium underline decoration-edge underline-offset-4">
