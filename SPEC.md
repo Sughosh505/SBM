@@ -122,7 +122,8 @@ Colours and type are documented in [`docs/design.md`](docs/design.md), every mot
 
 - 30 to 200 kg, steps of 0.1. One entry a day; a second one that day replaces the first.
 - The next milestone is the next 5% of the starting weight on the way to the goal weight, or the
-  goal itself if that is nearer. With no goal weight there is no milestone.
+  goal itself if that is nearer. With no goal weight there is no milestone. Without a starting weight
+  from the first setup, the first weigh-in counts as one.
 - BMI is shown as a number only, and only when height is known.
 
 ## 7. Badges

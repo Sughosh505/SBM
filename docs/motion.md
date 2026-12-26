@@ -40,14 +40,14 @@ go of it, and the water in the glass.
 | 11 | The ruler glides and snaps with a soft tick, number and bar follow | Check-in, setup | works |
 | 12 | Passing the goal lights the line, pops a star and gives a firm tap. For food a tick, since single foods earn no star | Check-in | works |
 | 13 | The fill slides from one answer to the other and the tick pops in | Check-in | works |
-| 14 | The help sheet springs up and can be dragged away | Check-in, food | works |
+| 14 | A sheet springs up and can be dragged away | Check-in, profile, goals | works |
 | 15 | The day fills four bars, stars drop, the score runs up, four stars bring confetti | Finish | works |
 | 16 | A line draws itself once, when first reached | Stats | planned |
 | 17 | A finger along the line reads any day, the number rolls with it | Stats | planned |
 | 18 | The line bends from one week into the next | Stats | planned |
 | 19 | The marker travels from the starting weight to today, milestones light up | Stats, weigh-in | planned |
 | 20 | A new badge flips over, its ring closes, a shine crosses it | Stats | planned |
-| 21 | A food group unfolds and the ones below make room | Food guide | works |
+| 21 | A row unfolds and the ones below make room | Food guide, help | works |
 | 22 | The switch slides and the bell swings | Reminders | planned |
 | 23 | An example of the reminder drops in | Reminders | planned |
 | 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | planned |

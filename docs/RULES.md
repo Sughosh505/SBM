@@ -69,7 +69,7 @@ A module is done when all three boxes are ticked.
 | 5 | Home | [x] | [x] | [x] | 11 browser tests pass, MCP walk 05 passes, 141 unit tests pass. The tests found taps lost behind the header and an endless loading page without internet. Both fixed. Looked at 17 screens, and at three motions frame by frame |
 | 6 | Food guide | [x] | [x] | [x] | 3 browser tests pass, MCP walk 06 passes, 141 unit tests pass. Looked at 8 screens, 2 of them with the largest text |
 | 7 | Stats and weekly trends | [ ] | [ ] | [ ] | |
-| 8 | Profile, goals and help | [ ] | [ ] | [ ] | |
+| 8 | Profile, goals and help | [x] | [x] | [ ] | 10 browser tests pass, MCP walk 08 passes, 187 unit tests pass. The limits are read from the migration by a test. Looked at 21 screens, 9 of them with the largest text |
 | 9 | Reminders | [ ] | [ ] | [ ] | |
 | 10 | Steps and sleep from the watch | [ ] | [ ] | [ ] | |
 | 11 | Android app, signing and updates | [ ] | [ ] | [ ] | |

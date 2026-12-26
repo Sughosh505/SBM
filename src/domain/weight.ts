@@ -10,6 +10,10 @@ export const round1 = (n: number): number => Math.round(n * 10) / 10;
 export const latestWeight = (weights: readonly Weight[]): Weight | null =>
   weights.reduce<Weight | null>((a, b) => (!a || b.day > a.day ? b : a), null);
 
+/** Where the road to a goal weight begins: what was given at setup, or else the first weigh-in. */
+export const startingWeight = (given: number | null, weights: readonly Weight[]): number | null =>
+  given ?? weights.reduce<Weight | null>((a, b) => (!a || b.day < a.day ? b : a), null)?.kg ?? null;
+
 export function weighInDue(weights: readonly Weight[], today: Day): boolean {
   const last = latestWeight(weights);
   return !last || diffDays(last.day, today) >= WEIGH_EVERY;

@@ -44,7 +44,9 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 - Scores, stars and streaks are never stored. `buildHistory()` works them out from the rows.
 - A number that changes is a `Roll`, a save is a `SaveButton` with `useSaver()`. Springs come from
   `src/ui/springs.ts`.
-- `src/domain/testing.ts` has `perfect(day, change)` for tests.
+- `src/domain/testing.ts` has `perfect(day, change)` for tests. With the test clock held still, a page
+  loaded a second time animates nothing: move around inside the app instead of using `page.goto` again.
+- Goal limits, and the sentences that say what is on target, live in `src/domain/goals.ts`.
 - Screens change data only through `useMe().save()`, which keeps it safe without internet.
 - A new table needs row security, explicit grants, its columns in `server/days.ts`, and privacy tests in
   the same commit. A migration that has reached `main` is never edited: add the next one.
@@ -52,7 +54,7 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 - Interface text uses plain words and sentence case. It says "fiber" and "litres".
 - No colour, font or motion that is not in `docs/design.md` or `docs/motion.md`. New ones need the
   owner's yes.
-- One module at a time. Push to `next`, wait for GitHub's tests (`gh run watch`), then push the same
+- A module is finished before the next one is merged. Push to `next`, wait for GitHub's tests (`gh run watch`), then push the same
   commit to `main`.
 
 ## Never in this repository

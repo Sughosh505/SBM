@@ -7,7 +7,7 @@ import { useMe } from '@/data/me';
 import { useSaver } from '@/data/saver';
 import { toDay } from '@/domain/day';
 import { daysAgo, formatKg } from '@/domain/format';
-import { latestWeight, nextMilestone, round1, WEIGHT_RANGE } from '@/domain/weight';
+import { latestWeight, nextMilestone, round1, startingWeight, WEIGHT_RANGE } from '@/domain/weight';
 import { BigNumber } from '@/ui/BigNumber';
 import { IconButton } from '@/ui/Button';
 import { QuestionTitle } from '@/ui/Flow';
@@ -23,14 +23,15 @@ export function WeighIn() {
   const navigate = useNavigate();
   const today = toDay(now);
   // What there was before this weigh-in, so the comparison stays put while it is saved.
-  const [last] = useState(() => latestWeight(weights));
+  const [before] = useState(weights);
+  const last = latestWeight(before);
   const [kg, setKg] = useState(last?.kg ?? profile.startWeightKg ?? 70);
   const leave = () => navigate('/');
   useBack(leave);
   const { state, run } = useSaver(leave);
 
   const { goalWeightKg: goal } = profile;
-  const start = profile.startWeightKg ?? last?.kg ?? kg;
+  const start = startingWeight(profile.startWeightKg, before) ?? kg;
   const next = nextMilestone(start, kg, goal);
 
   return (

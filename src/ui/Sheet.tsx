@@ -51,7 +51,7 @@ function Panel({ onClose, title, children, footer }: Omit<Props, 'open'>) {
         onClose();
       }}
       className={clsx(
-        'fixed inset-0 z-50 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-text backdrop:bg-transparent',
+        'fixed inset-0 z-50 m-0 size-full max-h-none max-w-none overflow-clip bg-transparent text-text backdrop:bg-transparent',
         !present && 'pointer-events-none',
       )}
     >

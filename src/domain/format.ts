@@ -21,6 +21,8 @@ export function formatMinutes(minutes: number): string {
 }
 
 const dayMonth = fmt({ day: 'numeric', month: 'long' });
+/** "3 December 2026" */
+export const fullDate = fmt({ day: 'numeric', month: 'long', year: 'numeric' });
 /** "21 Dec" */
 export const shortDate = fmt({ day: 'numeric', month: 'short' });
 /** "Fri 25 Dec" */
