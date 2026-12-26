@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bmi, latestWeight, milestones, nextMilestone, roadShare, weighInDue } from './weight';
+import { bmi, latestWeight, milestones, nextMilestone, roadShare, startingWeight, weighInDue } from './weight';
 
 describe('weigh-ins', () => {
   const weights = [{ day: '2026-12-20', kg: 80 }, { day: '2026-12-13', kg: 81 }];
@@ -61,5 +61,14 @@ describe('the road to the goal weight', () => {
     expect(roadShare(50, 53, 56)).toBeCloseTo(0.5);
     expect(roadShare(70, 72, 63)).toBe(0);
     expect(roadShare(70, 60, 63)).toBe(1);
+  });
+});
+
+describe('the start of the road', () => {
+  const weights = [{ day: '2026-12-20', kg: 80 }, { day: '2026-12-13', kg: 81 }];
+  it('is what was given at setup, or else the first weigh-in', () => {
+    expect(startingWeight(90, weights)).toBe(90);
+    expect(startingWeight(null, weights)).toBe(81);
+    expect(startingWeight(null, [])).toBeNull();
   });
 });

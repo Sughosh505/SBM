@@ -1,9 +1,10 @@
 import { BreadIcon, CaretDownIcon, CarrotIcon, CheeseIcon, CoffeeIcon, CookieIcon, CowIcon, DropIcon, type Icon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
+import { useLocation } from 'react-router';
 import { useMe } from '@/data/me';
 import { formatNumber } from '@/domain/format';
-import { GUIDES, type Guide, type GuideId } from '@/domain/guide';
+import { GUIDES, guideInHash, type Guide, type GuideId } from '@/domain/guide';
 import type { Targets } from '@/domain/types';
 import { MOVE } from '@/ui/springs';
 import { Portions, Tips } from './Portions';
@@ -29,7 +30,9 @@ function goalText(id: GuideId, t: Targets): string {
 /** What one serving is, group by group, and a day that shows how it adds up. */
 export function FoodGuide() {
   const { targets } = useMe();
-  const [open, setOpen] = useState<ReadonlySet<GuideId>>(new Set());
+  // A link such as /food#starch arrives with that group open.
+  const linked = guideInHash(useLocation().hash);
+  const [open, setOpen] = useState<ReadonlySet<GuideId>>(() => new Set(linked ? [linked] : []));
   const toggle = (id: GuideId) =>
     setOpen((was) => {
       const next = new Set(was);
@@ -58,7 +61,7 @@ function Group({ guide, goal, open, onToggle }: { guide: Guide; goal: string; op
   const Sign = ICON[guide.id];
   const content = `food-${guide.id}`;
   return (
-    <motion.li layout transition={MOVE} style={{ borderRadius: 24 }} className="overflow-hidden bg-tile">
+    <motion.li id={guide.id} layout transition={MOVE} style={{ borderRadius: 24 }} className="overflow-hidden bg-tile">
       <motion.h2 layout="position" transition={MOVE}>
         <button
           type="button"

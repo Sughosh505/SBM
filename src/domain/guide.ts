@@ -156,6 +156,9 @@ export const GUIDES: readonly Guide[] = [
 
 export const guide = (id: GuideId): Guide => GUIDES.find((g) => g.id === id)!;
 
+/** The group a link such as `/food#starch` points at. */
+export const guideInHash = (hash: string): GuideId | null => GUIDES.find((g) => `#${g.id}` === hash)?.id ?? null;
+
 type Counted = Pick<Targets, 'protein' | 'fiber' | 'starch' | 'milk' | 'fun' | 'water'>;
 
 export interface Meal {
