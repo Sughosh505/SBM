@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartTop, nearest, weightLines } from './chart';
+import { chartTop, goalRuns, nearest, weightLines } from './chart';
 import { buildHistory } from './history';
 import { weekTrend } from './stats';
 import { perfect } from './testing';
@@ -22,6 +22,13 @@ describe('the height of a chart', () => {
   it('is never zero, even when the goal is none and none was eaten', () => {
     expect(chartTop(trend('fun', { fun: 0, targets: { ...DEFAULT_TARGETS, fun: 0 } }))).toBeGreaterThan(0);
   });
+});
+
+it('draws one line for as long as a goal stays the same', () => {
+  const { points } = trend('steps');
+  expect(goalRuns(points)).toEqual([{ goal: { from: 11_400, to: null }, first: 0, days: 7 }]);
+  const changed = points.map((p, i) => (i < 4 ? p : { ...p, goal: { from: 5_700, to: null } }));
+  expect(goalRuns(changed).map(({ first, days }) => [first, days])).toEqual([[0, 4], [4, 3]]);
 });
 
 describe('the lines behind the weights', () => {

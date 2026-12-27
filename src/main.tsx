@@ -10,7 +10,7 @@ import { startSession } from './data/session';
 import { onReminderTap } from './native/alarms';
 import { native } from './native/phone';
 import { leaveApp, onBack, showApp, sizeText } from './native/start';
-import { lookForUpdate, pagesWork } from './native/update';
+import { keepLooking, pagesWork } from './native/update';
 import './styles/app.css';
 
 pagesWork();
@@ -37,10 +37,4 @@ onBack(() => {
   if (['/', '/sign-in', '/welcome'].includes(pathname)) leaveApp();
   else void router.navigate(pathname === '/join' ? '/sign-in' : '/');
 });
-if (native) {
-  const look = () => {
-    if (document.visibilityState === 'visible') lookForUpdate().catch(() => {});
-  };
-  look();
-  document.addEventListener('visibilitychange', look);
-}
+if (native) keepLooking();

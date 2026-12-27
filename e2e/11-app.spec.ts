@@ -14,6 +14,17 @@ test('the app shows itself, says that its pages work, and fetches newer ones onc
   expect((await phoneOf(page)).bundles).toHaveLength(1);
 });
 
+test('a look that fails, as on a phone that is not online yet, is made again', async ({ page }) => {
+  await onPhone(page, {}, newer);
+  let asked = 0;
+  await page.route('**/updates/latest.json', (route) => (++asked === 1 ? route.abort() : route.fallback()));
+  await enter(page, await makePerson());
+  await expect.poll(() => asked).toBe(1);
+  expect((await phoneOf(page)).next).toBeNull();
+  await expect.poll(async () => (await phoneOf(page)).next, { timeout: 10_000 }).toBe('b0');
+  expect(asked).toBe(2);
+});
+
 test('pages that are older, broken, or made for a newer app are left alone', async ({ page }) => {
   await onPhone(page, { bundles: [{ id: 'bad', version: newer.version, status: 'error' }] }, newer);
   await enter(page, await makePerson());

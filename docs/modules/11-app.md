@@ -6,7 +6,7 @@ only has to be installed again when its Android part changes.
 - **Versions** are `1.0.N`, where N counts minutes up to the commit (`scripts/version.mjs`). A newer commit
   is always a higher number, for the app and for the pages.
 - **New pages** are packed with every deployment (`scripts/bundle.mjs`). The app looks for them when it is
-  opened, checks them against their checksum, and puts them in place when someone leaves the app, so they are
+  opened, and again until one look has worked, checks them against their checksum, and puts them in place when someone leaves the app, so they are
   there the next time. A half-finished check-in is kept on the phone and goes on at the same question. Pages that do not say within
   ten seconds that they work are thrown out, and the last ones come back.
 - **A newer app** is needed when the pages expect more of the phone than it can do. Raise `level` under

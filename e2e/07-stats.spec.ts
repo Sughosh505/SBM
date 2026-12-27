@@ -26,8 +26,8 @@ const bars = (of: Locator) =>
       return { reached: el.getAttribute('data-bar') === 'reached', top, height: el.parentElement!.getBoundingClientRect().bottom - top };
     }),
   );
-/** How high the target lines of a chart are, day by day. */
-const lines = (of: Locator) => of.locator('[data-line]').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
+/** The target lines of a chart from left to right: how high each is, and how many days it covers. */
+const lines = (of: Locator) => of.locator('[data-line]').evaluateAll((all) => all.map((el) => ({ top: el.getBoundingClientRect().top, days: Number(el.getAttribute('data-line')) })));
 /** Standing, and not waiting below the ground to be reached. */
 const stands = async (of: Locator) => (await bars(of))[0]!.height > 2;
 
@@ -104,7 +104,7 @@ test('a day without an answer is a hole, and the watch fills in what it knows', 
   await page.waitForTimeout(1_500);
   expect((await bars(protein)).map((b) => b.reached)).toEqual([false, true, false, true]);
   const [low, high] = await lines(protein);
-  for (const b of await bars(protein)) expect(b.top <= low! + 1 && b.top >= high! - 1).toBe(b.reached);
+  for (const b of await bars(protein)) expect(b.top <= low!.top + 1 && b.top >= high!.top - 1).toBe(b.reached);
   await expect(protein).toContainText('On target: 3.5 to 5 servings. Bars that end between the two lines are on target.');
 
   const steps = card(page, 'Steps');
@@ -147,10 +147,10 @@ test('a goal that changed midweek shows on its day', async ({ page }) => {
   await expect(card(page, 'Sleep')).not.toContainText('Your goal changed');
   await steps.scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_500);
-  const heights = await lines(steps);
-  expect(new Set(heights.slice(0, 4).map(Math.round)).size).toBe(1);
-  expect(heights[4]).toBeGreaterThan(heights[3]! + 10);
-  expect((await bars(steps)).map((b, i) => b.top <= heights[i]!)).toEqual([false, false, false, false, true, true, true]);
+  const [before, after] = await lines(steps);
+  expect([before!.days, after!.days]).toEqual([4, 3]);
+  expect(after!.top).toBeGreaterThan(before!.top + 10);
+  expect((await bars(steps)).map((b, i) => b.top <= (i < 4 ? before : after)!.top)).toEqual([false, false, false, false, true, true, true]);
   await shot(page, '07-5-goal');
 });
 

@@ -41,7 +41,7 @@ const waiting = new Set<() => void>();
  * Looks for newer pages and fetches them. They are put in place once someone leaves the app, and are
  * there when it is opened again.
  */
-export async function lookForUpdate(): Promise<void> {
+async function lookForUpdate(): Promise<void> {
   found = await look();
   for (const tell of waiting) tell();
 }
@@ -52,3 +52,30 @@ export const onFound = (tell: () => void) => {
   waiting.add(tell);
   return () => void waiting.delete(tell);
 };
+
+/** After a look that failed, such as on a phone that is not online yet, the next one comes this much later. */
+const FIRST_WAIT = 5_000;
+const LONGEST_WAIT = 300_000;
+
+/** Looks whenever the app is opened, and again until one look has worked. */
+export function keepLooking() {
+  let wait = FIRST_WAIT;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let busy = false;
+  const go = async () => {
+    clearTimeout(timer);
+    if (busy || document.visibilityState !== 'visible') return;
+    busy = true;
+    try {
+      await lookForUpdate();
+      wait = FIRST_WAIT;
+    } catch {
+      timer = setTimeout(go, wait);
+      wait = Math.min(LONGEST_WAIT, wait * 2);
+    }
+    busy = false;
+  };
+  void go();
+  document.addEventListener('visibilitychange', go);
+  window.addEventListener('online', go);
+}
