@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInCard, lastSeven, newestCheckIn, newestMeasure, weeksBack } from './home';
+import { checkInCard, lastSeven, todaySoFar, weeksBack } from './home';
 import { buildHistory } from './history';
 import { perfect } from './testing';
 import { DEFAULT_TARGETS, type CheckIn, type HealthDay } from './types';
@@ -11,21 +11,24 @@ const morning = new Date(2026, 11, 25, 9);
 
 describe('tiles', () => {
   it('show today as soon as the watch knows it, before any check-in', () => {
-    const h = history([perfect('2026-12-24', { steps: 12_300 })], [{ day: '2026-12-25', steps: 640, sleepMinutes: null }]);
-    expect(newestMeasure(h, 'steps', morning)).toEqual({ day: '2026-12-25', value: 640, when: null });
-    expect(newestMeasure(h, 'sleep', morning)).toEqual({ day: '2026-12-24', value: 480, when: 'yesterday' });
+    const h = history([], [{ day: '2026-12-25', steps: 640, sleepMinutes: null }]);
+    expect(todaySoFar(h, morning)).toEqual({ steps: 640, sleepMinutes: null, checkIn: null });
+  });
+  it('never show yesterday', () => {
+    const h = history([perfect('2026-12-24')], [{ day: '2026-12-24', steps: 12_300, sleepMinutes: 480 }]);
+    expect(todaySoFar(h, morning)).toEqual({ steps: null, sleepMinutes: null, checkIn: null });
   });
   it('count zero steps as known', () => {
-    const h = history([], [{ day: '2026-12-25', steps: 0, sleepMinutes: null }]);
-    expect(newestMeasure(h, 'steps', morning)?.value).toBe(0);
+    expect(todaySoFar(history([], [{ day: '2026-12-25', steps: 0, sleepMinutes: null }]), morning).steps).toBe(0);
   });
-  it('show the newest check-in and say which day it is', () => {
-    const h = history([perfect('2026-12-22'), perfect('2026-12-19')]);
-    expect(newestCheckIn(h, evening)).toMatchObject({ day: '2026-12-22', when: 'on Tuesday' });
+  it('show the check-in of today once it is there', () => {
+    const c = perfect('2026-12-25', { steps: 9_000 });
+    expect(todaySoFar(history([c]), evening)).toEqual({ steps: 9_000, sleepMinutes: 480, checkIn: c });
   });
-  it('are empty when the last week is', () => {
-    expect(newestCheckIn(history([perfect('2026-12-18')]), evening)).toBeNull();
-    expect(newestCheckIn(history([perfect('2026-12-19')]), evening)?.day).toBe('2026-12-19');
+  it('keep counting after steps were typed', () => {
+    const typed = perfect('2026-12-25', { steps: 9_000, stepsSource: 'typed' });
+    const steps = (watch: number) => todaySoFar(history([typed], [{ day: '2026-12-25', steps: watch, sleepMinutes: null }]), evening).steps;
+    expect([steps(7_000), steps(9_400)]).toEqual([9_000, 9_400]);
   });
   it('chart the seven days that end today', () => {
     expect(lastSeven(evening, (d) => d.slice(8))).toEqual(['19', '20', '21', '22', '23', '24', '25']);

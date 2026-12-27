@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { grow, GROWS } from '@/app/grow';
 import { useNow } from '@/app/now';
-import { useWatch } from '@/app/PhoneLink';
+import { useSteps, useWatch } from '@/app/PhoneLink';
 import { useMe } from '@/data/me';
 import { toDay, type Day } from '@/domain/day';
 import { dayDate, daysAgo, formatKg, greeting } from '@/domain/format';
@@ -26,6 +26,7 @@ export function Home() {
 function Today() {
   const { profile, history, weights, waiting, refresh } = useMe();
   const watch = useWatch();
+  useSteps();
   const now = useNow();
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,6 +39,7 @@ function Today() {
 
   const [opened, setOpened] = useState<Day | null>(null);
   const [stale, setStale] = useState(false);
+  const stuck = useStuck(waiting > 0);
   const stars = useMemo(() => totalStars(history), [history]);
   const due = weighInDue(weights, toDay(now));
   const checkIn = (from: 'steps' | 'tile') => navigate('/check-in', grow('in', from));
@@ -64,10 +66,10 @@ function Today() {
             </h1>
           </header>
 
-          {(waiting > 0 || stale) && (
+          {(stuck || stale) && (
             <output className="mt-4 flex items-center gap-2 text-sm text-soft">
               <CloudSlashIcon className="shrink-0 text-xl" aria-hidden />
-              {waiting > 0 ? 'Your last change is safe on this phone. It is sent as soon as there is internet.' : 'No connection. This is what the phone remembers.'}
+              {stuck ? 'Your last change is safe on this phone. It is sent as soon as there is internet.' : 'No connection. This is what the phone remembers.'}
             </output>
           )}
 
@@ -92,6 +94,16 @@ function Today() {
       <DayPanel day={opened} now={now} onClose={() => setOpened(null)} onCheckIn={() => navigate('/check-in')} />
     </Waking>
   );
+}
+
+/** Steps are sent all the time while someone walks. Only a change that stays behind is worth a word. */
+function useStuck(waiting: boolean): boolean {
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setStuck(waiting), waiting ? 2_500 : 0);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+  return waiting && stuck;
 }
 
 /** The one thing to do today, and until when. */

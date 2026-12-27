@@ -26,7 +26,10 @@ test('the day at a glance', async ({ page }) => {
   await expect(link(page, `${totalStars(h)} stars so far`)).toBeVisible();
   await expect(link(page, /^Steps of 12,000 9,481$/)).toBeVisible();
   await expect(link(page, /^Sleep 7h 10m of 8h$/)).toBeVisible();
-  await expect(link(page, /^Food yesterday \d+ points, goal 62 Protein (on target|close|off target)/)).toBeVisible();
+  // Yesterday was logged, and never stands in for today.
+  await expect(link(page, /^Exercise Nothing yet \d of 4 this week$/)).toBeVisible();
+  await expect(link(page, /^Food goal 62 points Protein Fiber/)).toBeVisible();
+  await expect(page.getByRole('main').getByText('yesterday', { exact: false })).toHaveCount(0);
   await expect(page.getByText('For today. Open until 6 pm tomorrow')).toBeVisible();
   await shot(page, '05-1-home');
   await sound(page);

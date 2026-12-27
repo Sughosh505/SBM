@@ -12,12 +12,29 @@ export interface Watch {
   link: WatchLink | null;
   state: 'rest' | 'reading' | 'done' | 'failed';
   read: () => Promise<void>;
+  /** Only today, and without a word: for numbers that move while someone looks at them. */
+  follow: () => Promise<void>;
   connect: () => Promise<void>;
 }
 
-const NONE: Watch = { link: null, state: 'rest', read: async () => {}, connect: async () => {} };
+const NONE: Watch = { link: null, state: 'rest', read: async () => {}, follow: async () => {}, connect: async () => {} };
 const Context = createContext<Watch>(NONE);
 export const useWatch = (): Watch => useContext(Context);
+
+/** How often the steps of today are read again while they are on screen. */
+const EVERY = 10_000;
+
+/** Keeps the steps of today moving for as long as this screen is open. */
+export function useSteps() {
+  const { follow } = useWatch();
+  useEffect(() => {
+    if (!native) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void follow();
+    }, EVERY);
+    return () => clearInterval(timer);
+  }, [follow]);
+}
 
 const ASKED = 'sbm.asked';
 
@@ -36,7 +53,8 @@ function useOnVisit(run: () => void) {
 
 /** Keeps the reminders on this phone in step with the settings and with what is already done. */
 function useReminders() {
-  const { profile, history, weights } = useMe();
+  // Not the whole history, or every step would set all the alarms again.
+  const { profile, checkIns, weights } = useMe();
   const { reminders } = profile;
   const plan = useCallback(async () => {
     // Once, after the first setup. Later the Reminders page asks, when someone goes there.
@@ -45,10 +63,10 @@ function useReminders() {
       if ((await mayRemind()) === 'ask') await askToRemind();
     }
     clearShown();
-    const done = new Set(history.byDay.keys());
+    const done = new Set(checkIns.map((c) => c.day));
     const weighed = new Set(weights.map((w) => w.day));
     await setReminders(planReminders({ now: new Date(), settings: reminders, done, weighed }));
-  }, [reminders, history, weights]);
+  }, [reminders, checkIns, weights]);
   useOnVisit(useCallback(() => void plan().catch(() => {}), [plan]));
 }
 
@@ -90,6 +108,24 @@ function useWatchReader(): Watch {
     return running.current;
   }, [save, refresh]);
 
+  const allowed = link?.available === 'yes' && (link.steps || link.sleep);
+  const following = useRef(false);
+  const follow = useCallback(async () => {
+    if (!allowed || running.current || following.current) return;
+    following.current = true;
+    try {
+      const today = toDay(new Date());
+      // A single day also brings a part of yesterday's sleep, which would look like a short night.
+      const seen = healthDays(await Health.read({ days: 1 }), today).filter((d) => d.day === today);
+      const days = newDays(known.current, seen);
+      if (days.length && !running.current) save({ kind: 'health', days }).then(refresh, () => {});
+    } catch {
+      // The next one is seconds away.
+    } finally {
+      following.current = false;
+    }
+  }, [allowed, save, refresh]);
+
   const connect = useCallback(async () => {
     try {
       setLink(await Health.connect());
@@ -102,7 +138,7 @@ function useWatchReader(): Watch {
 
   useOnVisit(useCallback(() => void read(), [read]));
 
-  return useMemo(() => ({ link, state, read, connect }), [link, state, read, connect]);
+  return useMemo(() => ({ link, state, read, follow, connect }), [link, state, read, follow, connect]);
 }
 
 /** Everything that goes on between SBM and the phone while someone is signed in. Nothing in a browser. */

@@ -3,9 +3,10 @@
 `/` answers three questions at a glance: how is today going, is there something to do, how is the week.
 
 - **Header**: the date, the greeting, all stars so far, and the way to Profile.
-- **Tiles**: steps, sleep, exercise and food, each a small live chart of the last seven days. A tile shows
-  the newest day it knows something about, at most a week back, and says which day that is when it is not
-  today. Each opens its trend in Stats.
+- **Tiles**: steps, sleep, exercise and food, each a small live chart of the last seven days. The words and
+  numbers are always today's. What is not known yet says "Nothing yet", and yesterday never stands in for
+  it. Exercise and food arrive with today's check-in. In the Android app the steps go up while someone
+  walks: today is read again every 10 seconds for as long as Home is on screen. Each opens its trend in Stats.
 - **Check-in button**: start, continue a half finished one, or see the answers. Below it, how long the
   check-in is open or when the next one opens.
 - **Week**: seven days with a dot for every star, back to the week the person joined. Swipe or use the

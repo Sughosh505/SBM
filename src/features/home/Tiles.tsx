@@ -6,7 +6,7 @@ import { useMe } from '@/data/me';
 import { toDay } from '@/domain/day';
 import { formatMinutes, formatNumber, TYPE_LABEL } from '@/domain/format';
 import { summariseWeek } from '@/domain/history';
-import { lastSeven, newestCheckIn, newestMeasure } from '@/domain/home';
+import { lastSeven, todaySoFar } from '@/domain/home';
 import { FOOD_KEYS, type FoodKey, type Level } from '@/domain/score';
 import { pointFor } from '@/domain/stats';
 import type { CheckIn } from '@/domain/types';
@@ -25,49 +25,48 @@ export function Rise({ order, className, children }: { order: number; className?
   );
 }
 
-/** Today's four pillars. Each tile is a small live chart and opens its trend. */
+/** Today's four pillars, and only today's. Each tile is a small live chart and opens its trend. */
 export function Tiles({ now }: { now: Date }) {
   const { history, targets } = useMe();
   const still = !useWaking();
   const seen = useMemo(() => {
-    const day = <T,>(id: 'steps' | 'sleep', read: (v: number | null) => T) => lastSeven(now, (d) => read(pointFor(history, id, d, toDay(now)).value));
+    const today = todaySoFar(history, now);
+    const days = (id: 'steps' | 'sleep') => lastSeven(now, (d) => pointFor(history, id, d, toDay(now)).value);
     return {
-      steps: newestMeasure(history, 'steps', now),
-      stepDays: day('steps', (v) => v),
-      sleep: newestMeasure(history, 'sleep', now),
-      sleepDays: day('sleep', (v) => v),
-      checkIn: newestCheckIn(history, now),
+      ...today,
+      stepDays: [...days('steps').slice(0, -1), today.steps],
+      sleepDays: days('sleep'),
       moved: lastSeven(now, (d) => history.byDay.get(d)?.exercise === 'done'),
       week: summariseWeek(history, toDay(now), now),
     };
   }, [history, now]);
-  const { steps, sleep, checkIn, week } = seen;
+  const { steps, sleepMinutes, checkIn, week } = seen;
   const food = checkIn && history.results.get(checkIn.day)!;
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2.5">
       <Rise order={0} className="col-span-full">
         <Tile tone="steps">
-          <Head name="Steps" when={steps?.when} aside={`of ${formatNumber(targets.steps)}`} />
+          <Head name="Steps" aside={`of ${formatNumber(targets.steps)}`} />
           <div className="mt-2 flex items-end justify-between gap-4">
-            {steps ? <Roll text={formatNumber(steps.value)} still={still} delay={0.15} className="text-4xl font-semibold" /> : <Nothing />}
+            {steps !== null ? <Roll text={formatNumber(steps)} still={still} delay={0.15} className="text-4xl font-semibold" /> : <Nothing />}
             <MiniBars values={seen.stepDays} goal={targets.steps} tone="steps" className="h-16 min-w-0 max-w-32 flex-1" delay={0.25} />
           </div>
         </Tile>
       </Rise>
       <Rise order={1}>
         <Tile tone="sleep">
-          <Head name="Sleep" when={sleep?.when} />
+          <Head name="Sleep" />
           <MiniBars values={seen.sleepDays} goal={targets.sleepMinutes} tone="sleep" className="mt-3 h-12" delay={0.35} />
-          <p className="mt-3 text-2xl leading-[1.1] font-semibold">{sleep ? <Roll text={formatMinutes(sleep.value)} still={still} delay={0.25} /> : <Nothing />}</p>
+          <p className="mt-3 text-2xl leading-[1.1] font-semibold">{sleepMinutes !== null ? <Roll text={formatMinutes(sleepMinutes)} still={still} delay={0.25} /> : <Nothing />}</p>
           <p className="mt-1 text-sm text-quiet">of {formatMinutes(targets.sleepMinutes)}</p>
         </Tile>
       </Rise>
       <Rise order={2}>
         <Tile tone="exercise">
-          <Head name="Exercise" when={checkIn?.when} />
+          <Head name="Exercise" />
           <Pulse days={seen.moved} />
-          <p className="mt-3 text-2xl leading-[1.1] font-semibold tracking-tight">{checkIn ? exerciseWord(checkIn.value) : <Nothing />}</p>
+          <p className="mt-3 text-2xl leading-[1.1] font-semibold tracking-tight">{checkIn ? exerciseWord(checkIn) : <Nothing />}</p>
           <p className="mt-1 text-sm text-quiet">
             {week.exercise.value} of {week.exercise.goal} this week
           </p>
@@ -76,7 +75,7 @@ export function Tiles({ now }: { now: Date }) {
       <Rise order={3} className="col-span-full">
         <Tile tone="food">
           <div className="flex items-baseline justify-between gap-3">
-            <Head name="Food" when={checkIn?.when} />
+            <Head name="Food" />
             {food ? (
               <span className="text-sm whitespace-nowrap text-quiet">
                 <Roll text={String(food.food)} still={still} delay={0.35} className="text-xl font-semibold text-text" /> points, goal {targets.foodPoints}
@@ -103,12 +102,9 @@ const Tile = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
   </Link>
 );
 
-const Head = ({ name, when, aside }: { name: string; when?: string | null; aside?: string }) => (
+const Head = ({ name, aside }: { name: string; aside?: string }) => (
   <p className="flex items-baseline justify-between gap-3">
-    <span className="font-medium">
-      {name}
-      {when && <span className="text-sm font-normal text-quiet"> {when}</span>}
-    </span>
+    <span className="font-medium">{name}</span>
     {aside && <span className="text-sm text-quiet">{aside}</span>}
   </p>
 );

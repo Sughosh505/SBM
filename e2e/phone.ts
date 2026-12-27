@@ -85,9 +85,18 @@ export async function onPhone(page: Page, change: Partial<PretendPhone> = {}, la
           p.health.sleep ||= p.answers.sleep;
           return link();
         },
-        read: () => {
+        read: ({ days }) => {
           if (p.health.fails) throw new Error('Health Connect is busy');
-          return { steps: p.health.steps ? p.data.steps : [], sleep: p.health.sleep ? p.data.sleep : [] };
+          // As the real one does: nothing from before the first day, and sleep from the day before it.
+          const from = new Date();
+          from.setHours(0, 0, 0, 0);
+          from.setDate(from.getDate() - days + 1);
+          const first = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+          const nights = from.setDate(from.getDate() - 1);
+          return {
+            steps: p.health.steps ? p.data.steps.filter((s) => s.day >= first) : [],
+            sleep: p.health.sleep ? p.data.sleep.filter((s) => s.start >= nights) : [],
+          };
         },
         open: () => {},
       },

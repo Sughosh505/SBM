@@ -51,6 +51,47 @@ test('steps and sleep arrive on opening, and follow the watch after the check-in
   await expect.poll(async () => (await healthOf(who.id))[1]).toEqual({ day: TODAY, steps: 11_020, sleep_minutes: 455 });
 });
 
+test('the steps on Home go up while someone walks', async ({ page }) => {
+  // It waits for the real seconds between two readings.
+  test.setTimeout(80_000);
+  const who = await makePerson({ firstDay: day(-3), checkIns: [perfect(day(-1))], weights: [{ day: TODAY, kg: 68 }] });
+  // Yesterday had a nap too, which reading a single day must not mistake for the whole night.
+  const nap = { start: at(day(-1), 14).getTime(), end: at(day(-1), 14, 40).getTime() };
+  const sleep = [...DATA.sleep, night(day(-1), [23, 0], [6, 0]), nap];
+  await onPhone(page, { data: { ...DATA, sleep } });
+  await enter(page, who);
+  const steps = page.getByRole('link', { name: /^Steps of 12,000/ });
+  await expect(steps).toHaveAccessibleName('Steps of 12,000 9,481');
+  await expect.poll(async () => (await healthOf(who.id)).length).toBe(2);
+  const before = await healthOf(who.id);
+  expect(before[0]!.sleep_minutes).toBe(460);
+
+  // Nobody touches the phone. Nothing on the page may jump, and the alarms are left alone.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.notes = 0;
+    new MutationObserver(() => (w.notes += document.querySelectorAll('main output').length)).observe(document.body, { childList: true, subtree: true });
+  });
+  const alarms = async () => (await phoneOf(page)).calls.filter((c) => c === 'LocalNotifications.getPending').length;
+  const set = await alarms();
+  const walk = (n: number) => page.evaluate((v) => ((window as any).phone.data.steps[1].steps = v), n);
+  await walk(9_730);
+  await expect(steps).toHaveAccessibleName('Steps of 12,000 9,730', { timeout: 13_000 });
+  await walk(10_052);
+  await expect(steps).toHaveAccessibleName('Steps of 12,000 10,052', { timeout: 13_000 });
+  await expect.poll(() => healthOf(who.id)).toEqual([before[0], { ...before[1], steps: 10_052 }]);
+  expect(await page.evaluate(() => (window as any).notes)).toBe(0);
+  expect(await alarms()).toBe(set);
+  await shot(page, '10-6-walking');
+
+  // Another screen, or a phone in a pocket, asks for nothing.
+  const reads = async () => (await phoneOf(page)).calls.filter((c) => c === 'Health.read').length;
+  await page.getByRole('link', { name: 'Food', exact: true }).last().click();
+  const asked = await reads();
+  await page.waitForTimeout(11_000);
+  expect(await reads()).toBe(asked);
+});
+
 test('a check-in starts with what the watch says', async ({ page }) => {
   const who = await makePerson();
   await onPhone(page, { data: DATA });

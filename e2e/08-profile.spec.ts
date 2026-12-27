@@ -223,7 +223,7 @@ test('a new goal leaves the days gone by alone, and the standard goals come back
   await button(page, 'Back').click();
   await link(page, 'Home').click();
   await expect(link(page, '4 stars so far')).toBeVisible();
-  await expect(link(page, /^Steps yesterday of 20,000/)).toBeVisible();
+  await expect(link(page, /^Steps of 20,000 Nothing yet$/)).toBeVisible();
   const [kept] = await sql('select targets from public.checkins where user_id = $1 and day = $2', [who.id, logged]);
   expect(kept!.targets).toEqual(DEFAULT_TARGETS);
 

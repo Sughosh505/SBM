@@ -93,7 +93,8 @@ The goals in force are stored with each check-in, so changing a goal never rewri
 ## 5. Screens
 
 **Home.** Greeting, total stars, weigh-in card when the last one is 7 or more days old, one live tile
-for each pillar with its last seven days, the check-in button with when it closes or opens, the week
+for each pillar with today's number and its last seven days (yesterday never stands in for today, and
+steps go up while someone walks), the check-in button with when it closes or opens, the week
 with arrows and swiping to earlier weeks, each day's status (tap for that day's answers), the four
 daily goals, weekly effort for sleep, steps, exercise and food, and update weight. Pulling down
 refreshes. A bar at the bottom leads to Home, Food, Stats and Profile.

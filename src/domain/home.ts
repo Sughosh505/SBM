@@ -1,33 +1,28 @@
 import { addDays, diffDays, OPEN_HOUR, openDay, toDay, weekStart, type Day } from './day';
-import { formatTime, relativeDay } from './format';
+import { formatTime } from './format';
 import type { History } from './history';
 import { pointFor } from './stats';
 import type { CheckIn } from './types';
 
-/** A tile shows the newest day it knows something about, at most this many days back. */
-const LOOK_BACK = 7;
-
-export interface Newest<T> {
-  day: Day;
-  value: T;
-  /** "yesterday" or "on Tuesday". Null for today, which needs no words. */
-  when: string | null;
+export interface TodaySoFar {
+  /** Null while nothing is known yet. Yesterday never stands in for today. */
+  steps: number | null;
+  sleepMinutes: number | null;
+  checkIn: CheckIn | null;
 }
 
-function newest<T>(now: Date, read: (day: Day) => T | null | undefined): Newest<T> | null {
-  for (let ago = 0; ago < LOOK_BACK; ago++) {
-    const day = addDays(toDay(now), -ago);
-    const value = read(day) ?? null;
-    if (value !== null) return { day, value, when: ago === 0 ? null : relativeDay(day, now) };
-  }
-  return null;
+/** What Home shows about today: the watch as the day goes on, and the check-in once it is there. */
+export function todaySoFar(h: History, now: Date): TodaySoFar {
+  const today = toDay(now);
+  const steps = pointFor(h, 'steps', today, today).value;
+  const watch = h.health.get(today)?.steps ?? null;
+  return {
+    // Someone who typed their steps and walks on sees the watch again once it has counted more.
+    steps: steps === null ? watch : Math.max(steps, watch ?? 0),
+    sleepMinutes: pointFor(h, 'sleep', today, today).value,
+    checkIn: h.byDay.get(today) ?? null,
+  };
 }
-
-/** Steps or sleep, from a check-in or straight from the watch. */
-export const newestMeasure = (h: History, id: 'steps' | 'sleep', now: Date): Newest<number> | null =>
-  newest(now, (day) => pointFor(h, id, day, toDay(now)).value);
-
-export const newestCheckIn = (h: History, now: Date): Newest<CheckIn> | null => newest(now, (day) => h.byDay.get(day));
 
 /** The last seven days up to today, for the small charts. */
 export const lastSeven = <T>(now: Date, read: (day: Day) => T): T[] =>
