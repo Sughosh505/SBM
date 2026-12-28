@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { formatKg } from '@/domain/format';
 import { milestones, roadShare } from '@/domain/weight';
 import { MOVE } from '@/ui/springs';
@@ -23,11 +23,14 @@ export function Road({ start, current, goal, travel = false }: Props) {
   const fill = useTransform(at, (v) => `${(v - 1) * 100}%`);
   // Hangs to the right of its spot at the start and to the left at the goal, so it stays on the road.
   const lean = useTransform(at, (v) => `${-v * 100}%`);
-  const [reached, setReached] = useState(at.get());
   const travelled = useRef(!travel);
-  const stops = milestones(start, goal);
+  const stops = milestones(start, goal).map((kg) => ({ kg, share: roadShare(start, kg, goal) }));
+  // Only how many it has passed: drawing everything again for each step of the marker made it stutter.
+  const passes = useSyncExternalStore(
+    useCallback((changed) => at.on('change', changed), [at]),
+    () => stops.filter((s) => at.get() >= s.share - 1e-6).length,
+  );
 
-  useEffect(() => at.on('change', setReached), [at]);
   useEffect(() => {
     if (still) {
       at.set(to);
@@ -56,9 +59,8 @@ export function Road({ start, current, goal, travel = false }: Props) {
           <span className="absolute inset-0 overflow-hidden rounded-full">
             <motion.span className="block size-full rounded-full bg-text" style={{ x: fill }} />
           </span>
-          {stops.map((kg) => {
-            const share = roadShare(start, kg, goal);
-            const passed = reached >= share - 1e-6;
+          {stops.map(({ kg, share }, i) => {
+            const passed = i < passes;
             return (
               <motion.span
                 key={kg}

@@ -43,7 +43,8 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 - Goals are copied into each check-in. Score a day with its own copy, never with today's goals.
 - Scores, stars and streaks are never stored. `buildHistory()` works them out from the rows.
 - A number that changes is a `Roll`, a save is a `SaveButton` with `useSaver()`. Springs come from
-  `src/ui/springs.ts`.
+  `src/ui/springs.ts`. What moves by itself uses them as CSS (`slide spring-move` in `app.css`, `Arrive` for
+  pages), so it stays smooth while React works. Motion is for what a finger holds, and for what grows out of something.
 - `src/domain/testing.ts` has `perfect(day, change)` for tests. With the test clock held still, a page
   loaded a second time animates nothing: move around inside the app instead of using `page.goto` again.
 - Goal limits, and the sentences that say what is on target, live in `src/domain/goals.ts`.

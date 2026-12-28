@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet, ScrollRestoration } from 'react-router';
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { MeProvider, useMe } from '@/data/me';
 import { signOut, usePerson } from '@/data/session';
 import { setReminders } from '@/native/alarms';
@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button';
 import { FourBars } from '@/ui/FourBars';
 import { Mark } from '@/ui/Mark';
 import { PhoneLink } from './PhoneLink';
+import { PageWay, pageWay, useWay } from './way';
 
 /** Signed-in screens. Their data is loaded here, so no screen has to handle "not there yet". */
 export function SignedIn() {
@@ -29,8 +30,18 @@ export function Ready() {
   if (!useMe().profile.ready) return <Navigate to="/welcome" replace />;
   return (
     <PhoneLink>
-      <Outlet />
+      <Pages />
     </PhoneLink>
+  );
+}
+
+/** Remembers the page before this one, so the next knows which side it comes from. */
+function Pages() {
+  const way = useWay(useLocation().pathname, pageWay);
+  return (
+    <PageWay value={way}>
+      <Outlet />
+    </PageWay>
   );
 }
 

@@ -158,7 +158,8 @@ test('no internet: it is kept on the phone and sent later', async ({ page }) => 
   await page.route(API, (r) => r.abort());
   await page.getByRole('button', { name: /^Water/ }).click();
   await type(page, 'Water', '3', 'Save');
-  await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeVisible();
+  // Back in the list where the person left it.
+  await expect(page.getByRole('button', { name: 'Water 3 litres' })).toBeInViewport({ ratio: 1 });
   expect((await row(who.id))?.water).toBe(1);
   // The app is closed, and opened again with internet.
   await page.reload();
@@ -201,12 +202,16 @@ test('answers can be changed, and a changed one can ask for more', async ({ page
   await page.getByRole('radio', { name: 'High' }).check();
   await button(page, 'Save').click();
   await expect(page.getByRole('button', { name: 'Intensity High' })).toBeVisible();
+  // The answer that was opened lights up, and no other.
+  await expect(page.locator('.lit')).toHaveCount(1);
+  await expect(page.getByRole('listitem').filter({ has: page.locator('.lit') })).toContainText('ExerciseYes');
   expect(await row(who.id)).toMatchObject({ exercise: 'done', exercise_type: 'cardio', intensity: 'hard' });
   // Going back from an edit keeps the old answer.
   await page.getByRole('button', { name: /^Steps/ }).click();
   await page.getByLabel('Steps, as a number').fill('5');
   await button(page, 'Back').click();
   await expect(page.getByRole('button', { name: 'Steps 12,000' })).toBeVisible();
+  await expect(page.locator('.lit')).toHaveCount(0);
 });
 
 test('a save the database refuses is told, not hidden', async ({ page }) => {

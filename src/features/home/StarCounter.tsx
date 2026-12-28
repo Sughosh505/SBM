@@ -16,6 +16,10 @@ export interface Landing {
   y: number;
 }
 
+const FLIGHT = 0.75;
+/** Seconds until this star is in the counter. Its dot in the week lights up at the same moment. */
+export const landsAt = (i: number): number => 0.1 + i * 0.13 + FLIGHT;
+
 /** All stars so far. New ones fly in from where the finish left them. */
 export function StarCounter({ total, landing }: { total: number; landing: Landing[] }) {
   const still = useReducedMotion();
@@ -54,7 +58,7 @@ export function StarCounter({ total, landing }: { total: number; landing: Landin
       </Link>
       {goal &&
         flying.map((s, i) => {
-          const move = { duration: 0.75, delay: 0.1 + i * 0.13 };
+          const move = { duration: FLIGHT, delay: landsAt(i) - FLIGHT };
           return (
             <motion.span
               key={s.key}

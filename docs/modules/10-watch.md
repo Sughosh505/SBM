@@ -8,6 +8,8 @@ what to do when numbers are missing.
 - **While Home is on screen** today alone is read again every 10 seconds, without a word on the page. A
   number moves as soon as Health Connect has it. How soon that is depends on the watch's own app: SBM
   cannot see a step before that app has shared it.
+- **A new number is sent alone.** The days that are already on the phone are not loaded again for it, only
+  when a load was cut off by the save (`save` in `src/data/me.tsx`).
 - **Steps** are Health Connect's own daily total. **Sleep** belongs to the day it ends on, shared time
   counts once, and sleep that ends after 6 pm is the start of the next night (`src/domain/watch.ts`).
 - **Answers** that came from the watch keep following it. Typed ones stay.
@@ -18,7 +20,7 @@ The phone's side is `HealthPlugin.kt` and `HealthReader.kt`. They only ask for r
 
 ## Tests
 
-`e2e/10-watch.spec.ts`, 7 tests against a pretend phone (`e2e/phone.ts`): numbers arriving and following
-the watch, steps that go up on Home while someone walks, a check-in that starts with them, connecting half and whole, a missing Health Connect, a
+`e2e/10-watch.spec.ts`, 8 tests against a pretend phone (`e2e/phone.ts`): numbers arriving and following
+the watch, steps that go up on Home while someone walks and send nothing but themselves, steps that arrive during a slow load, a check-in that starts with them, connecting half and whole, a missing Health Connect, a
 failed read, an empty one, a browser, and the largest text. `HealthReaderTest.kt` asks the real Health
 Connect of an emulator, on GitHub.

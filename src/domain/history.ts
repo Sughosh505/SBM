@@ -34,10 +34,21 @@ export function buildHistory(input: {
   const checkIns = input.checkIns
     .map((c) => withWatch(c, health.get(c.day)))
     .toSorted((a, b) => (a.day < b.day ? -1 : 1));
+  // A day is only ever scored together with its own week, so the past does not slow it down as it grows.
+  const results = new Map<Day, DayResult>();
+  let monday: Day | null = null;
+  let week: CheckIn[] = [];
+  for (const c of checkIns) {
+    const start = weekStart(c.day);
+    if (start !== monday) week = [];
+    monday = start;
+    week.push(c);
+    results.set(c.day, scoreDay(c, week));
+  }
   return {
     checkIns,
     byDay: new Map(checkIns.map((c) => [c.day, c])),
-    results: new Map(checkIns.map((c) => [c.day, scoreDay(c, checkIns)])),
+    results,
     health,
     firstDay: input.firstDay,
     targets: input.targets,

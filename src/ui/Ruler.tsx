@@ -45,11 +45,14 @@ export function Ruler({ name, value, valueText, min, max, tape, tone, onChange, 
 
   useEffect(() => {
     const el = canvas.current!;
-    const paint = () => drawTape(el, position.get(), tape, lo, hi);
+    // Asking the page for sizes and colours is slow, so it is done once and not for every frame.
+    let look: Look | null = null;
+    const paint = () => look && drawTape(look, position.get(), tape, lo, hi);
     const watch = new ResizeObserver(() => {
       const scale = window.devicePixelRatio || 1;
       el.width = Math.round(el.clientWidth * scale);
       el.height = Math.round(el.clientHeight * scale);
+      look = lookOf(el);
       paint();
     });
     watch.observe(el);
@@ -170,18 +173,37 @@ export function Ruler({ name, value, valueText, min, max, tape, tone, onChange, 
   );
 }
 
-function drawTape(el: HTMLCanvasElement, at: number, tape: Tape, lo: number, hi: number) {
+interface Look {
+  ctx: CanvasRenderingContext2D;
+  scale: number;
+  width: number;
+  height: number;
+  strong: string;
+  quiet: string;
+  font: string;
+}
+
+function lookOf(el: HTMLCanvasElement): Look | null {
   const ctx = el.getContext('2d');
-  if (!ctx || !el.clientWidth) return;
-  const scale = el.width / el.clientWidth;
-  const width = el.clientWidth;
-  const middle = width / 2;
+  const { clientWidth: width, clientHeight: height } = el;
+  if (!ctx || !width) return null;
   const style = getComputedStyle(el);
-  const strong = style.getPropertyValue('--color-text');
-  const quiet = style.getPropertyValue('--color-quiet');
+  return {
+    ctx,
+    scale: el.width / width,
+    width,
+    height,
+    strong: style.getPropertyValue('--color-text'),
+    quiet: style.getPropertyValue('--color-quiet'),
+    font: `500 ${style.fontSize} ${style.fontFamily}`,
+  };
+}
+
+function drawTape({ ctx, scale, width, height, strong, quiet, font }: Look, at: number, tape: Tape, lo: number, hi: number) {
+  const middle = width / 2;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.clearRect(0, 0, width, el.clientHeight);
-  ctx.font = `500 ${style.fontSize} ${style.fontFamily}`;
+  ctx.clearRect(0, 0, width, height);
+  ctx.font = font;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const reach = middle / tape.gap;

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { badges } from './badges';
 import { addDays, at } from './day';
+import { someWeeks } from './examples';
 import { buildHistory, longestStreak, streak, summariseWeek, totalStars } from './history';
+import { scoreDay } from './score';
 import { longTrend, pointFor, weekTrend } from './stats';
 import { perfect } from './testing';
 import { DEFAULT_TARGETS as T, type CheckIn, type HealthDay } from './types';
@@ -13,6 +15,16 @@ const build = (checkIns: CheckIn[], health: HealthDay[] = [], targets = T) =>
   buildHistory({ checkIns, health, targets, firstDay: '2026-11-02' });
 const run = (from: string, n: number, change: Partial<CheckIn> = {}) =>
   Array.from({ length: n }, (_, i) => perfect(addDays(from, i), change));
+
+it('scores each day with its own week exactly as with all days there are', () => {
+  // More rest days than fit into some of the weeks, so the days before a rest day matter.
+  const { checkIns } = someWeeks('2026-12-24', 30);
+  const rests = checkIns.map((c, i) => (i % 4 < 2 ? { ...c, exercise: 'rest' as const, exerciseType: null, intensity: null } : c));
+  for (const days of [checkIns, rests]) {
+    expect([...build(days).results]).toEqual(days.map((c) => [c.day, scoreDay(c, days)]));
+  }
+  expect(new Set([...build(rests).results.values()].map((r) => r.stars.exercise))).toEqual(new Set([true, false]));
+});
 
 describe('streaks and totals', () => {
   it('counts days in a row and does not break while today is still open', () => {

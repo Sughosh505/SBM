@@ -6,7 +6,8 @@
 - **Tiles**: steps, sleep, exercise and food, each a small live chart of the last seven days. The words and
   numbers are always today's. What is not known yet says "Nothing yet", and yesterday never stands in for
   it. Exercise and food arrive with today's check-in. In the Android app the steps go up while someone
-  walks: today is read again every 10 seconds for as long as Home is on screen. Each opens its trend in Stats.
+  walks: today is read again every 10 seconds for as long as Home is on screen. A tick next to the goal of
+  steps or sleep draws itself when today reaches it. Each opens its trend in Stats.
 - **Check-in button**: start, continue a half finished one, or see the answers. Below it, how long the
   check-in is open or when the next one opens.
 - **Week**: seven days with a dot for every star, back to the week the person joined. Swipe or use the
@@ -28,13 +29,16 @@ is simply there. The rules are in `src/domain/home.ts` and `weight.ts`.
 - **Stars fly** from exactly where the finish left them: the finish hands their places to Home.
 - **A day opens** by sharing its shape with the panel (`layoutId`). The panel is a real modal dialog, and
   lets go of the page as soon as it starts to shrink.
+- **The dots of the day light up** with the stars: `landsAt()` in `StarCounter.tsx` says when each one is home.
+- **Pages** know which side they come from through `src/app/way.ts`. `Arrive` slides them in, and nothing
+  slides out, so a screen reader never finds two pages.
 - **Weeks and pulling** follow the finger on motion values, so React does not draw anything meanwhile.
 
 ## Tests
 
-`e2e/05-home.spec.ts`, 11 tests: the day at a glance, swiping weeks, a logged, an open and a missed day,
+`e2e/05-home.spec.ts`, 12 tests: the day at a glance, swiping weeks, a logged, an open and a missed day,
 stars flying in, the first day, the weigh-in, pulling down with and without internet, loading, a first
-start without internet, the tab bar, and large text without motion.
+start without internet, the tab bar, the side each page comes from, and large text without motion.
 
 ## Found by the tests and fixed
 

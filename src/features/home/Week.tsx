@@ -2,23 +2,29 @@ import { CaretLeftIcon, CaretRightIcon, CheckIcon, StarIcon } from '@phosphor-ic
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
+import { timeWay, useWay } from '@/app/way';
 import { useMe } from '@/data/me';
 import { addDays, toDay, weekday, weekStart, type Day } from '@/domain/day';
 import { formatMinutes, formatNumber, longDate, weekLabel, weekRange } from '@/domain/format';
 import { summariseWeek, type Effort, type WeekSummary } from '@/domain/history';
 import { weeksBack } from '@/domain/home';
 import { STAR_KEYS, type DayResult } from '@/domain/score';
+import { Arrive } from '@/ui/Arrive';
 import { IconButton } from '@/ui/Button';
 import { Pager } from '@/ui/Pager';
 import { Roll } from '@/ui/Roll';
-import { FILL, MOVE } from '@/ui/springs';
+import { slideX } from '@/ui/slide';
+import { MOVE } from '@/ui/springs';
 import { TONE, type Tone } from '@/ui/tone';
+import { landsAt } from './StarCounter';
 
 interface Props {
   now: Date;
   /** The day whose details are open. */
   opened: Day | null;
   onOpen: (day: Day) => void;
+  /** The day whose stars are flying into the counter right now. */
+  landing: Day | null;
 }
 
 function useWeek(now: Date, back: number): WeekSummary {
@@ -27,11 +33,12 @@ function useWeek(now: Date, back: number): WeekSummary {
 }
 
 /** Seven days at a time, back to the week the person joined. */
-export function Week({ now, opened, onOpen }: Props) {
+export function Week({ now, opened, onOpen, landing }: Props) {
   const { history } = useMe();
   const [back, setBack] = useState(0);
   const last = weeksBack(history, now);
   const week = useWeek(now, back);
+  const way = useWay(week.monday, timeWay);
 
   return (
     <section aria-labelledby="week" className="mt-9">
@@ -40,10 +47,12 @@ export function Week({ now, opened, onOpen }: Props) {
           <CaretLeftIcon weight="bold" />
         </IconButton>
         <div className="text-center" aria-live="polite">
-          <h2 id="week" className="text-xl leading-tight font-semibold tracking-tight">
-            {weekLabel(week.monday, now)}
-          </h2>
-          <p className="text-sm text-quiet">{weekRange(week.monday)}</p>
+          <Arrive key={week.monday} way={way} from={20}>
+            <h2 id="week" className="text-xl leading-tight font-semibold tracking-tight">
+              {weekLabel(week.monday, now)}
+            </h2>
+            <p className="text-sm text-quiet">{weekRange(week.monday)}</p>
+          </Arrive>
         </div>
         <IconButton label="Later week" disabled={back <= 0} onClick={() => setBack(back - 1)}>
           <CaretRightIcon weight="bold" />
@@ -56,14 +65,14 @@ export function Week({ now, opened, onOpen }: Props) {
         onBack={setBack}
         className="-mx-1 mt-3"
       >
-        {(b) => <Days back={b} now={now} opened={opened} onOpen={onOpen} />}
+        {(b) => <Days back={b} now={now} opened={opened} onOpen={onOpen} landing={landing} />}
       </Pager>
       <EffortTile week={week} />
     </section>
   );
 }
 
-function Days({ back, now, opened, onOpen }: Props & { back: number }) {
+function Days({ back, now, opened, onOpen, landing }: Props & { back: number }) {
   const week = useWeek(now, back);
   return (
     <ul className="grid grid-cols-7 gap-1.5 px-1 py-1">
@@ -86,16 +95,11 @@ function Days({ back, now, opened, onOpen }: Props & { back: number }) {
               )}
             >
               {/* Gone while the day is open, and back once it has shrunk to its own size again. */}
-              <motion.span
-                initial={false}
-                animate={{ opacity: opened === day ? 0 : 1 }}
-                transition={opened === day ? { duration: 0 } : { duration: 0.14, delay: 0.24 }}
-                className="flex flex-col items-center gap-2"
-              >
+              <span className={clsx('flex flex-col items-center gap-2', opened === day ? 'opacity-0' : 'transition-opacity delay-240 duration-140')}>
                 <span className={clsx('text-sm leading-tight', status === 'open' ? 'text-text' : 'text-quiet')}>{'MTWTFSS'[weekday(day)]}</span>
                 <span className={clsx('font-mono text-sm leading-tight tracking-tight', quiet ? 'text-quiet' : 'font-medium text-text')}>{Number(day.slice(8))}</span>
-                <Dots result={result} quiet={quiet} />
-              </motion.span>
+                <Dots result={result} quiet={quiet} landing={day === landing} />
+              </span>
             </motion.button>
           </li>
         );
@@ -113,13 +117,20 @@ const STATUS: Record<WeekSummary['days'][number]['status'], (r: DayResult | null
 };
 
 /** One dot for every star, always in the same place. */
-const Dots = ({ result, quiet }: { result: DayResult | null; quiet: boolean }) => (
-  <span aria-hidden className={clsx('grid grid-cols-2 gap-1', quiet && 'invisible')}>
-    {STAR_KEYS.map((k) => (
-      <span key={k} className={clsx('size-2 rounded-full', result?.stars[k] ? TONE[k].fill : 'bg-line')} />
-    ))}
-  </span>
-);
+const Dots = ({ result, quiet, landing }: { result: DayResult | null; quiet: boolean; landing: boolean }) => {
+  const earned = STAR_KEYS.filter((k) => result?.stars[k]);
+  return (
+    <span aria-hidden className={clsx('grid grid-cols-2 gap-1', quiet && 'invisible')}>
+      {STAR_KEYS.map((k) => (
+        <span key={k} className={clsx('size-2 rounded-full', earned.includes(k) && !landing ? TONE[k].fill : 'bg-line')}>
+          {landing && earned.includes(k) && (
+            <span className={clsx('light-up block size-full rounded-full', TONE[k].fill)} data-fresh="" style={{ transitionDelay: `${landsAt(earned.indexOf(k))}s` }} />
+          )}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /** The daily goals, and how far the week is with each of them. */
 function EffortTile({ week }: { week: WeekSummary }) {
@@ -158,11 +169,9 @@ function EffortTile({ week }: { week: WeekSummary }) {
               </p>
             </div>
             <span aria-hidden className="mt-2 block h-1.75 overflow-hidden rounded-full bg-line">
-              <motion.span
-                className={clsx('block size-full rounded-full', TONE[tone].fill)}
-                initial={false}
-                animate={{ x: `${(Math.min(1, effort.value / effort.goal || 0) - 1) * 100}%` }}
-                transition={FILL}
+              <span
+                className={clsx('slide spring-fill block size-full rounded-full', TONE[tone].fill)}
+                style={slideX(`${(Math.min(1, effort.value / effort.goal || 0) - 1) * 100}%`)}
               />
             </span>
           </li>

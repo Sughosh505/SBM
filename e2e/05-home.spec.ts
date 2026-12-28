@@ -1,10 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { toDay, weekday } from '../src/domain/day';
 import { formatMinutes, formatNumber, longDate, weekRange } from '../src/domain/format';
 import { buildHistory, summariseWeek, totalStars } from '../src/domain/history';
 import { perfect } from '../src/domain/testing';
 import { DEFAULT_TARGETS } from '../src/domain/types';
-import { API, day, enter, EVENING, expect, largeText, last, makePerson, said, shot, someWeeks, sound, sql, swipe, test, TODAY } from './support';
+import { API, day, enter, EVENING, expect, largeText, last, makePerson, noteArrivals, said, shot, someWeeks, sound, sql, swipe, test, TODAY } from './support';
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name });
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name });
@@ -154,10 +154,15 @@ test('new stars fly into the counter', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Three stars today' })).toBeVisible();
   await page.waitForTimeout(1_000);
   await button(page, 'Continue').click();
+  // The dots of the day wait for the stars, and are ordinary dots again once all have landed.
+  const dots = cell(page, TODAY).locator('.light-up');
+  await expect(dots).toHaveCount(3);
   await page.waitForTimeout(350);
   await page.screenshot({ path: 'e2e/shots/05-5-stars.png' });
   await expect(link(page, '11 stars so far')).toBeVisible();
   await expect(link(page, '11 stars so far')).toContainText('11');
+  await expect(dots).toHaveCount(0);
+  await expect(cell(page, TODAY)).toHaveAccessibleName(`${longDate(TODAY)}, 3 of 4 stars`);
   await expect(button(page, 'Check-in complete')).toBeVisible();
   await expect(page.getByText('Tap to see it. The next one opens at 6 pm tomorrow')).toBeVisible();
   await shot(page, '05-6-done');
@@ -257,9 +262,46 @@ test('the tab bar', async ({ page }) => {
     await expect(page).toHaveURL(path);
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
     await expect(nav.locator('[aria-current]')).toHaveCount(1);
+    // The white circle ends up exactly behind the icon.
+    const middle = async (of: Locator) => (await of.boundingBox().then((b) => [b!.x + b!.width / 2, b!.y + b!.height / 2])).map(Math.round);
+    await expect.poll(() => middle(nav.locator('.slide > span'))).toEqual(await middle(nav.getByRole('link', { name }).locator('svg')));
   }
   await link(page, 'Your profile').click();
   await expect(page).toHaveURL(/profile$/);
+});
+
+test('pages and weeks come in from the side they lie on', async ({ page }) => {
+  const who = await makePerson({ firstDay: day(-20), weights: [{ day: day(-9), kg: 68 }] });
+  await enter(page, who);
+  const came = await noteArrivals(page);
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await nav.getByRole('link', { name: 'Stats' }).click();
+  await expect.poll(came).toEqual([32]);
+  await nav.getByRole('link', { name: 'Food' }).click();
+  await expect.poll(came).toEqual([-32]);
+  await nav.getByRole('link', { name: 'Profile' }).click();
+  await expect.poll(came).toEqual([32]);
+  await link(page, /^Goals/).click();
+  await expect.poll(came).toEqual([32]);
+  await button(page, 'Back').click();
+  await expect.poll(came).toEqual([-32]);
+  await nav.getByRole('link', { name: 'Home' }).click();
+  await expect.poll(came).toEqual([-32]);
+  await button(page, 'Earlier week').click();
+  await expect.poll(came).toEqual([-20]);
+  await button(page, 'Later week').click();
+  await expect.poll(came).toEqual([20]);
+  await link(page, /weigh in/).click();
+  await expect.poll(came).toEqual([32]);
+  await button(page, 'Close').click();
+  await expect.poll(came).toEqual([-32]);
+  // The check-in grows out of its button instead.
+  await button(page, 'Start check-in').click();
+  await expect(page).toHaveURL(/check-in/);
+  await button(page, 'Close').click();
+  await expect(button(page, 'Start check-in')).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await came()).toEqual([]);
 });
 
 test('with the largest text on a narrow phone, and with motion switched off', async ({ page }) => {

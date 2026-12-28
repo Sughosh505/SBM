@@ -11,6 +11,7 @@ them can be changed until the check-in closes.
 - **Sleep** has a moon that climbs behind the bars with every hour. **Water** has a glass that is full at
   the goal, and sloshes.
 - **Choices** (exercise, kind, effort, hunger): large cards. The mint fill slides to the picked one.
+- **Changing an answer** leads back to the list where the person left it, and that answer lights up once.
 - **Watch numbers** are filled in and keep following the watch until the person changes them. One tap
   goes back to the watch.
 - **Help** on every food question opens the serving list from the food guide.

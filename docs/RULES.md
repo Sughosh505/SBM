@@ -75,6 +75,7 @@ A module is done when all three boxes are ticked.
 | 11 | Android app, signing and updates | [x] | [x] | [ ] | On GitHub's emulator the signed app installs, fetches the live pages and keeps them, opens without internet, and takes a newer app over the old one with the same key. 3 browser tests pass. Not tried on a real phone yet |
 | 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026. A Neon database is connected, its tables were made by the build, and `/api` answers ok. No account has been tried on it yet |
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
+| 14 | Speed, and motions 28 to 33 | [x] | [x] | [ ] | 245 unit, 78 browser and 59 server tests pass, MCP walks 03 to 10 pass. Measured before and after, in [`14-speed.md`](modules/14-speed.md). Two mistakes made on purpose in the saving of steps, both caught. Looked at 20 screens, and at the slides in slow motion. A stray dot in front of a waiting tick was found that way and fixed. Design linter not run. On its own branch, so GitHub has not tested it, and it was not tried on a real phone |
 
 ## Waiting on the owner
 

@@ -5,6 +5,7 @@ import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './board.css';
 import * as D from './demos';
+import * as M from './more';
 
 interface Motion {
   name: string;
@@ -73,6 +74,18 @@ const SECTIONS: { name: string; motions: Motion[] }[] = [
     motions: [
       { name: 'A glass that fills', state: 'Say yes and I add it', show: <D.Glass />, how: 'The water question could show a glass. It fills and sloshes as you move the ruler.' },
       { name: 'A moon that rises', state: 'Say yes and I add it', show: <D.Night />, how: 'The sleep question could show the night. The moon climbs with every hour you slept.' },
+    ],
+  },
+  {
+    name: 'Added since',
+    motions: [
+      { name: 'Your place on the BMI scale', built: true, plays: true, show: <M.Bmi />, how: 'The needle swings from the left end to your place, once.' },
+      { name: 'A page opens', built: true, show: <M.PageOpens />, how: 'Goals, reminders, watch, help and the weigh-in come in from the right. The page under them comes back from the left.' },
+      { name: 'Effort and Progress', built: true, show: <M.Views />, how: 'The page slides in the way the white pill went.' },
+      { name: 'The name of the week', built: true, show: <M.WeekName />, how: 'An earlier week comes in from the left, a later one from the right, the way time runs.' },
+      { name: 'Goal reached on Home', built: true, show: <M.GoalOnHome />, how: 'A tick draws itself next to the goal the moment today reaches it, and stays there.' },
+      { name: 'The day lights up', built: true, plays: true, show: <M.DotsLight />, how: 'After a check-in the dots of that day light up one by one, each as its star lands in the counter.' },
+      { name: 'A changed answer', built: true, show: <M.AnswerLights />, how: 'Back in the list, the answer you changed is in sight and lights up once.' },
     ],
   },
 ];

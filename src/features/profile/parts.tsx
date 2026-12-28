@@ -2,7 +2,9 @@ import { CaretLeftIcon, CaretRightIcon, CloudSlashIcon } from '@phosphor-icons/r
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useBack } from '@/app/back';
-import { useMe } from '@/data/me';
+import { usePageWay } from '@/app/way';
+import { useWaiting } from '@/data/me';
+import { Arrive } from '@/ui/Arrive';
 import { Button, IconButton } from '@/ui/Button';
 
 /** A page under Profile, without the tab bar: a way back at the top, also for Android's gesture. */
@@ -11,15 +13,17 @@ export function SubPage({ title, children }: { title: string; children: ReactNod
   const back = () => navigate('/profile');
   useBack(back);
   return (
-    <main className="mx-auto max-w-md px-5 pt-(--edge-top) pb-(--edge-bottom)">
-      <header className="-mx-2 flex h-14 items-center">
-        <IconButton label="Back" onClick={back}>
-          <CaretLeftIcon weight="bold" />
-        </IconButton>
-      </header>
-      <h1 className="text-2xl leading-tight font-semibold tracking-tight">{title}</h1>
-      {children}
-    </main>
+    <Arrive way={usePageWay()}>
+      <main className="mx-auto max-w-md px-5 pt-(--edge-top) pb-(--edge-bottom)">
+        <header className="-mx-2 flex h-14 items-center">
+          <IconButton label="Back" onClick={back}>
+            <CaretLeftIcon weight="bold" />
+          </IconButton>
+        </header>
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight">{title}</h1>
+        {children}
+      </main>
+    </Arrive>
   );
 }
 
@@ -75,7 +79,7 @@ export function Row({ mark, label, value, note, to, onClick }: RowProps) {
 
 /** Said only while a change is still on this phone. */
 export function Waiting() {
-  const { waiting } = useMe();
+  const waiting = useWaiting();
   if (!waiting) return null;
   return (
     <output className="mt-4 flex items-center gap-2 text-sm text-soft">

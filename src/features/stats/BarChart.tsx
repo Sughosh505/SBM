@@ -1,11 +1,10 @@
 import { CouchIcon, XIcon } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
-import { motion } from 'motion/react';
 import { chartTop, goalRuns } from '@/domain/chart';
 import type { Day } from '@/domain/day';
 import type { Trend } from '@/domain/stats';
 import type { CheckIn } from '@/domain/types';
-import { MOVE } from '@/ui/springs';
+import { fresh, slideY } from '@/ui/slide';
 import { TONE, type Tone } from '@/ui/tone';
 import { useFirstReach } from './drawn';
 
@@ -42,13 +41,12 @@ export function BarChart({ trend, long, tone, height, at, today, checkIn }: Prop
                 <Sign weight={p.hit ? 'fill' : 'bold'} className={clsx('absolute bottom-2 left-1/2 -translate-x-1/2 text-xl', p.hit ? TONE[tone].icon : 'text-edge')} />
               ) : (
                 <span className="absolute inset-y-0 left-1/2 w-5.5 -translate-x-1/2 overflow-hidden">
-                  <motion.span
+                  <span
                     data-bar={p.hit ? 'reached' : 'missed'}
-                    className={clsx('absolute inset-0 rounded-t-bar', p.hit ? TONE[tone].fill : TONE[tone].dim)}
-                    initial={plays ? { y: '100%' } : false}
+                    className={clsx('slide spring-move absolute inset-0 rounded-t-bar', p.hit ? TONE[tone].fill : TONE[tone].dim)}
+                    {...fresh(plays)}
                     // None at all still shows: it was an answer.
-                    animate={{ y: drawn ? `${100 - Math.max(4, share(p.value))}%` : '100%' }}
-                    transition={{ ...MOVE, delay: plays ? i * 0.05 : 0 }}
+                    style={{ ...slideY(drawn ? `${100 - Math.max(4, share(p.value))}%` : '100%', '100%'), transitionDelay: plays ? `${i * 0.05}s` : undefined }}
                   />
                 </span>
               )}
@@ -59,19 +57,16 @@ export function BarChart({ trend, long, tone, height, at, today, checkIn }: Prop
           [goal.from, goal.to].map(
             (v, k) =>
               v !== null && (
-                <motion.span
+                <span
                   key={`${first}${k}`}
                   data-line={days}
-                  className="absolute inset-y-0"
-                  style={{ left: `${(first / count) * 100}%`, width: `${(days / count) * 100}%` }}
-                  initial={false}
-                  animate={{ y: `${100 - share(v)}%` }}
-                  transition={MOVE}
+                  className="slide spring-move absolute inset-y-0"
+                  style={{ left: `${(first / count) * 100}%`, width: `${(days / count) * 100}%`, ...slideY(`${100 - share(v)}%`) }}
                 >
                   {/* Dark under the dashes, or they would be lost where the line crosses a bar. */}
                   <span className="absolute inset-x-0 -top-0.5 h-1 bg-page/75" />
                   <span className="absolute inset-x-0 -top-px border-t-[1.5px] border-dashed border-soft" />
-                </motion.span>
+                </span>
               ),
           ),
         )}

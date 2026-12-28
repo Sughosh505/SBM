@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { at } from '../src/domain/day';
 import { perfect } from '../src/domain/testing';
-import { day, enter, EVENING, expect, largeText, makePerson, said, shot, sound, sql, test, TODAY } from './support';
+import { change, day, enter, EVENING, expect, largeText, makePerson, said, shot, sound, sql, test, TODAY } from './support';
 import { comeBack, onPhone, phoneOf } from './phone';
 
 const night = (d: string, from: [number, number], to: [number, number]) => {
@@ -74,12 +74,20 @@ test('the steps on Home go up while someone walks', async ({ page }) => {
   });
   const alarms = async () => (await phoneOf(page)).calls.filter((c) => c === 'LocalNotifications.getPending').length;
   const set = await alarms();
+  const sent: { path: string; size: number }[] = [];
+  page.on('request', (r) => r.url().includes('/api/') && sent.push({ path: r.url().split('/api/')[1]!, size: r.postData()?.length ?? 0 }));
   const walk = (n: number) => page.evaluate((v) => ((window as any).phone.data.steps[1].steps = v), n);
   await walk(9_730);
   await expect(steps).toHaveAccessibleName('Steps of 12,000 9,730', { timeout: 13_000 });
-  await walk(10_052);
-  await expect(steps).toHaveAccessibleName('Steps of 12,000 10,052', { timeout: 13_000 });
-  await expect.poll(() => healthOf(who.id)).toEqual([before[0], { ...before[1], steps: 10_052 }]);
+  await expect(steps.locator('svg')).toHaveCount(0);
+  await walk(12_052);
+  await expect(steps).toHaveAccessibleName('Steps of 12,000 12,052', { timeout: 13_000 });
+  // The goal is reached, and a tick says so.
+  await expect(steps.locator('svg')).toHaveCount(1);
+  await expect.poll(() => healthOf(who.id)).toEqual([before[0], { ...before[1], steps: 12_052 }]);
+  // Each time only the new number is sent, and the past is not loaded again.
+  expect(sent.map((r) => r.path)).toEqual(['save', 'save']);
+  expect(Math.max(...sent.map((r) => r.size))).toBeLessThan(200);
   expect(await page.evaluate(() => (window as any).notes)).toBe(0);
   expect(await alarms()).toBe(set);
   await shot(page, '10-6-walking');
@@ -90,6 +98,29 @@ test('the steps on Home go up while someone walks', async ({ page }) => {
   const asked = await reads();
   await page.waitForTimeout(11_000);
   expect(await reads()).toBe(asked);
+});
+
+test('steps that arrive while the days are loading do not keep them out', async ({ page }) => {
+  const who = await makePerson({ firstDay: day(-3) });
+  await onPhone(page, { data: DATA });
+  await enter(page, who);
+  await expect.poll(async () => (await healthOf(who.id)).length).toBe(2);
+  // Something changed elsewhere. The next load is slow, and the watch has something new before it is there.
+  await change('profiles', who.id, { display_name: 'Mira' });
+  let loads = 0;
+  await page.route('**/api/me', async (route) => {
+    if (loads++ === 0) await new Promise((done) => setTimeout(done, 3_000));
+    await route.fallback().catch(() => {});
+  });
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('test.phone')!);
+    p.data.steps[1].steps = 11_111;
+    localStorage.setItem('test.phone', JSON.stringify(p));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Good evening, Mira' })).toBeVisible({ timeout: 2_500 });
+  await expect.poll(async () => (await healthOf(who.id))[1]!.steps).toBe(11_111);
+  expect(loads).toBe(2);
 });
 
 test('a check-in starts with what the watch says', async ({ page }) => {

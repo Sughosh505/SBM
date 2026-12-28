@@ -20,6 +20,10 @@ Every motion in the app has a number. `npm run motions` opens a page where each 
 | Pop | 420, 16 | Stars, ticks, small things that appear |
 | Fill | 120, 20 | Large areas that fill up: the finish, the moon |
 
+The browser plays most of them itself, from the same springs written down as curves in `tokens.css`
+(`slide spring-move` and the like in `app.css`), so they stay smooth while the app is busy building a page.
+What a finger holds on to uses Motion, whose springs keep the speed they had.
+
 Two things have a spring of their own, because they imitate something real: the ruler when a finger lets
 go of it, and the water in the glass.
 
@@ -28,7 +32,7 @@ go of it, and the water in the glass.
 | # | Motion | Where | State |
 |---|---|---|---|
 | 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | works |
-| 2 | The white circle glides to the tab, its icon fills in, the page slides the same way | Tab bar. The white pill also in the switches of Stats | works |
+| 2 | The white circle leaves for the tab with the tap itself, its icon fills in, the page slides the same way | Tab bar. The white pill also in the switches of Stats | works |
 | 3 | Buttons give under the finger. Saving says so, then a tick draws itself | Everywhere | works |
 | 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | works |
 | 5 | Pulling down stretches the four bars, they bounce while the watch is read, digits roll | Home | works |
@@ -54,6 +58,12 @@ go of it, and the water in the glass.
 | 25 | A glass fills with the water of the day and is full at the goal. It sloshes, then comes to rest | Check-in, water | works |
 | 26 | The moon climbs behind the bars with every hour slept, and the stars come out | Check-in, sleep | works |
 | 27 | The needle swings from the left end of the BMI scale to its place, once | Stats | works |
+| 28 | A page opened from another comes in from the right, and the one under it comes back from the left | Goals, reminders, watch, help, weigh-in | works |
+| 29 | Effort and Progress slide in the way the white pill went | Stats | works |
+| 30 | The name of the week comes in from the left for an earlier week, from the right for a later one | Home, Stats | works |
+| 31 | A tick draws itself next to a goal the moment today reaches it, and stays | Home, steps and sleep | works |
+| 32 | The dots of the day light up one by one, each as its star lands in the counter | Check-in to Home | works |
+| 33 | An answer that was changed is in sight and lights up once in the list | Check-in, your answers | works |
 
 The owner agreed to the first 26 on 26 December 2026, and asked the same day for bars in place of lines (16 to
-18) and for the BMI scale (27).
+18) and for the BMI scale (27). On 28 December 2026 they asked for more motion that helps (28 to 33).

@@ -1,11 +1,13 @@
 import { ArrowRightIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
+import { timeWay, useWay } from '@/app/way';
 import { useMe } from '@/data/me';
 import { addDays, toDay, weekOf, weekStart } from '@/domain/day';
 import { shortDate, weekLabel, weekRange } from '@/domain/format';
 import { weeksBack } from '@/domain/home';
 import { TRENDS, type TrendId } from '@/domain/stats';
+import { Arrive } from '@/ui/Arrive';
 import { IconButton } from '@/ui/Button';
 import { Segmented } from '@/ui/Segmented';
 import { TrendCard } from './TrendCard';
@@ -28,6 +30,7 @@ export function Effort({ now }: { now: Date }) {
   const last = Math.floor(weeksBack(history, now) / step);
   const monday = addDays(weekStart(toDay(now)), -7 * page * step);
   const first = long ? addDays(monday, -7 * (LONG - 1)) : monday;
+  const way = useWay(first, timeWay);
   const go = (to: number) => {
     setBack(to * step);
     setReading(null);
@@ -58,10 +61,12 @@ export function Effort({ now }: { now: Date }) {
           <CaretLeftIcon weight="bold" />
         </IconButton>
         <div className="text-center" aria-live="polite">
-          <p id="shown" className="text-xl leading-tight font-semibold tracking-tight">
-            {long ? (page === 0 ? 'Last 8 weeks' : `${page * LONG} weeks earlier`) : weekLabel(monday, now)}
-          </p>
-          <p className="text-sm text-quiet">{long ? `${shortDate(first)} to ${shortDate(addDays(monday, 6))}` : weekRange(monday)}</p>
+          <Arrive key={first} way={way} from={20}>
+            <p id="shown" className="text-xl leading-tight font-semibold tracking-tight">
+              {long ? (page === 0 ? 'Last 8 weeks' : `${page * LONG} weeks earlier`) : weekLabel(monday, now)}
+            </p>
+            <p className="text-sm text-quiet">{long ? `${shortDate(first)} to ${shortDate(addDays(monday, 6))}` : weekRange(monday)}</p>
+          </Arrive>
         </div>
         <IconButton label={long ? 'Later weeks' : 'Later week'} disabled={page <= 0} onClick={() => go(page - 1)}>
           <CaretRightIcon weight="bold" />

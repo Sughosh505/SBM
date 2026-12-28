@@ -72,7 +72,7 @@ function useReminders() {
 
 /** Reads the watch whenever the app is opened or comes back, and saves what is new. */
 function useWatchReader(): Watch {
-  const { health, save, refresh } = useMe();
+  const { health, save } = useMe();
   const [link, setLink] = useState<WatchLink | null>(null);
   const [state, setState] = useState<Watch['state']>('rest');
   const known = useRef(health);
@@ -95,8 +95,7 @@ function useWatchReader(): Watch {
         setState('reading');
         const days = newDays(known.current, healthDays(await Health.read({ days: WATCH_DAYS }), toDay(new Date())));
         // Not waited for: the numbers are on screen at once, and go out when there is internet.
-        // Saving stops whatever was loading, so everything is loaded again after it.
-        if (days.length) save({ kind: 'health', days }).then(refresh, () => {});
+        if (days.length) save({ kind: 'health', days }).catch(() => {});
         setState('done');
       } catch (error) {
         console.warn('The watch could not be read', error);
@@ -106,7 +105,7 @@ function useWatchReader(): Watch {
       }
     })();
     return running.current;
-  }, [save, refresh]);
+  }, [save]);
 
   const allowed = link?.available === 'yes' && (link.steps || link.sleep);
   const following = useRef(false);
@@ -118,13 +117,13 @@ function useWatchReader(): Watch {
       // A single day also brings a part of yesterday's sleep, which would look like a short night.
       const seen = healthDays(await Health.read({ days: 1 }), today).filter((d) => d.day === today);
       const days = newDays(known.current, seen);
-      if (days.length && !running.current) save({ kind: 'health', days }).then(refresh, () => {});
+      if (days.length && !running.current) save({ kind: 'health', days }).catch(() => {});
     } catch {
       // The next one is seconds away.
     } finally {
       following.current = false;
     }
-  }, [allowed, save, refresh]);
+  }, [allowed, save]);
 
   const connect = useCallback(async () => {
     try {

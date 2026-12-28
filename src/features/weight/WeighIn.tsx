@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBack } from '@/app/back';
 import { useNow } from '@/app/now';
+import { usePageWay } from '@/app/way';
 import { useMe } from '@/data/me';
 import { useSaver } from '@/data/saver';
 import { toDay } from '@/domain/day';
 import { daysAgo, formatKg } from '@/domain/format';
 import { latestWeight, nextMilestone, round1, startingWeight, WEIGHT_RANGE } from '@/domain/weight';
+import { Arrive } from '@/ui/Arrive';
 import { BigNumber } from '@/ui/BigNumber';
 import { IconButton } from '@/ui/Button';
 import { QuestionTitle } from '@/ui/Flow';
@@ -35,29 +37,31 @@ export function WeighIn() {
   const next = nextMilestone(start, kg, goal);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-(--edge-top) pb-(--edge-bottom)">
-      <header className="-mx-2 flex h-14 items-center justify-end">
-        <IconButton label="Close" onClick={leave}>
-          <XIcon weight="bold" />
-        </IconButton>
-      </header>
-      <QuestionTitle>What do you weigh today?</QuestionTitle>
-      <div className="flex flex-1 flex-col justify-end gap-7 py-6">
-        {goal !== null && goal !== start && <Road start={start} current={kg} goal={goal} />}
-        <div>
-          <BigNumber text={formatKg(kg)} unit="kg" edit={{ value: kg, min: WEIGHT_RANGE.min, max: WEIGHT_RANGE.max, decimals: 1, label: 'Weight in kg', onChange: setKg }} />
-          <p className="mt-2 min-h-[2lh] text-soft">
-            {last ? `${change(kg - last.kg)} ${daysAgo(last.day, now)}. ` : 'This is your first weigh-in. '}
-            {next && `${formatKg(Math.abs(round1(kg - next.to)))}\u00a0kg to ${next.isGoal ? 'your goal' : 'the next stop'}, ${formatKg(next.to)}\u00a0kg.`}
-            {goal !== null && goal !== start && !next && 'That is your goal weight.'}
-          </p>
+    <Arrive way={usePageWay()}>
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-(--edge-top) pb-(--edge-bottom)">
+        <header className="-mx-2 flex h-14 items-center justify-end">
+          <IconButton label="Close" onClick={leave}>
+            <XIcon weight="bold" />
+          </IconButton>
+        </header>
+        <QuestionTitle>What do you weigh today?</QuestionTitle>
+        <div className="flex flex-1 flex-col justify-end gap-7 py-6">
+          {goal !== null && goal !== start && <Road start={start} current={kg} goal={goal} />}
+          <div>
+            <BigNumber text={formatKg(kg)} unit="kg" edit={{ value: kg, min: WEIGHT_RANGE.min, max: WEIGHT_RANGE.max, decimals: 1, label: 'Weight in kg', onChange: setKg }} />
+            <p className="mt-2 min-h-[2lh] text-soft">
+              {last ? `${change(kg - last.kg)} ${daysAgo(last.day, now)}. ` : 'This is your first weigh-in. '}
+              {next && `${formatKg(Math.abs(round1(kg - next.to)))}\u00a0kg to ${next.isGoal ? 'your goal' : 'the next stop'}, ${formatKg(next.to)}\u00a0kg.`}
+              {goal !== null && goal !== start && !next && 'That is your goal weight.'}
+            </p>
+          </div>
+          <Stepper name="Weight" value={kg} valueText={`${formatKg(kg)} kg`} min={WEIGHT_RANGE.min} max={WEIGHT_RANGE.max} tape={TAPES.kg} tone="steps" onChange={setKg} />
         </div>
-        <Stepper name="Weight" value={kg} valueText={`${formatKg(kg)} kg`} min={WEIGHT_RANGE.min} max={WEIGHT_RANGE.max} tape={TAPES.kg} tone="steps" onChange={setKg} />
-      </div>
-      <footer className="flex flex-col gap-2 pt-2">
-        <SaveButton state={state} onClick={() => void run({ kind: 'weight', weight: { day: today, kg } })} />
-      </footer>
-    </main>
+        <footer className="flex flex-col gap-2 pt-2">
+          <SaveButton state={state} onClick={() => void run({ kind: 'weight', weight: { day: today, kg } })} />
+        </footer>
+      </main>
+    </Arrive>
   );
 }
 

@@ -3,7 +3,8 @@ import { clsx } from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { IconButton } from './Button';
-import { OUT, SNAP } from './springs';
+import { slideX } from './slide';
+import { SNAP } from './springs';
 
 interface Props {
   /** Counting from 0. */
@@ -35,12 +36,7 @@ export function Flow({ step, total, id, direction, onBack, onClose, footer, chil
         <div aria-hidden className="flex gap-1.25">
           {Array.from({ length: total }, (_, i) => (
             <span key={i} className="h-1.25 w-3 overflow-hidden rounded-full bg-line">
-              <motion.span
-                className="block size-full rounded-full bg-steps"
-                initial={false}
-                animate={{ x: i <= step ? '0%' : '-101%' }}
-                transition={{ duration: 0.25, ease: OUT }}
-              />
+              <span className="slide block size-full rounded-full bg-steps transition-transform duration-250 ease-out" style={slideX(i <= step ? '0%' : '-101%')} />
             </span>
           ))}
         </div>

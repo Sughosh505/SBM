@@ -99,6 +99,20 @@ export async function sound(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 140)).join(' | ')}`)).toEqual([]);
 }
 
+/** Notes from which side pages and headings slide in from now on: 32 from the right, -20 from the left. */
+export async function noteArrivals(page: Page) {
+  await page.evaluate(() => {
+    const sides: number[] = [];
+    Object.assign(window, { sides });
+    document.addEventListener('transitionrun', (e) => {
+      const el = e.target as HTMLElement;
+      if (e.propertyName === 'transform' && el.matches('.arrive')) sides.push(parseFloat(getComputedStyle(el).getPropertyValue('--x0')));
+    });
+  });
+  /** What came in since this was last asked. */
+  return () => page.evaluate(() => (window as unknown as { sides: number[] }).sides.splice(0));
+}
+
 /** What a screen reader finds in here, without the parts that are only for the eye. */
 export const said = (part: Locator) =>
   part.evaluate((el) => {

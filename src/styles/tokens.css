@@ -79,11 +79,21 @@
 
   --ease-*: initial;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The springs of src/ui/springs.ts, drawn as curves. The browser plays these without the app's own code,
+     so they stay smooth while a page is being built. springs.test.ts says what to write here. */
+  --ease-move: linear(0, 0.1304, 0.3682, 0.5905, 0.7581, 0.8697, 0.9371, 0.9744, 0.9929, 1.0009, 1.0035, 1.0036, 1.0028, 1.0019, 1.0012, 1.0007, 1);
+  --ease-snap: linear(0, 0.1598, 0.4266, 0.6528, 0.8079, 0.9021, 0.9543, 0.981, 0.9935, 0.9987, 1.0005, 1);
+  --ease-pop: linear(0, 0.1713, 0.5366, 0.9037, 1.156, 1.2591, 1.2396, 1.1521, 1.0512, 0.9741, 0.9356, 0.9327, 0.9522, 0.9791, 1.0019, 1.0151, 1.0183, 1.0145, 1.0076, 1.001, 0.9967, 0.9952, 0.9958, 0.9975, 0.9993, 1.0006, 1, 1);
+  --ease-fill: linear(0, 0.0468, 0.153, 0.282, 0.4125, 0.5326, 0.637, 0.724, 0.7943, 0.8496, 0.8921, 0.9242, 0.9479, 0.9651, 0.9773, 0.9858, 0.9916, 0.9954, 0.9979, 0.9994, 1.0002, 1);
 }
 
 :root {
   --time-press: 120ms;
   --time-short: 220ms;
+  --time-move: 500ms;
+  --time-snap: 350ms;
+  --time-pop: 850ms;
+  --time-fill: 650ms;
   --edge-top: max(env(safe-area-inset-top, 0px), 12px);
   --edge-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Day } from '@/domain/day';
 import { weekdayName } from '@/domain/format';
 import { thud } from '@/native/haptics';
+import { fresh, slideY } from './slide';
 import { MOVE, OUT, POP } from './springs';
 import { Tick } from './Tick';
 import { TONE, type Tone } from './tone';
@@ -56,9 +57,12 @@ export function DayBars({ bars, current, goal, goalLabel, tone, reached = null, 
             <div key={b.day} className="relative w-5.5 overflow-hidden">
               {b.value === null ? (
                 <span className="absolute inset-x-0 bottom-0 h-0.75 rounded-full bg-line" />
+              ) : b.day !== current ? (
+                <span className={clsx('slide spring-move absolute inset-0 rounded-t-bar', TONE[tone].dim)} {...fresh(true)} style={slideY(down(b.value), '100%')} />
               ) : (
+                // This one follows a finger, so its spring has to keep the speed it had.
                 <motion.span
-                  className={clsx('absolute inset-0 rounded-t-bar', b.day === current ? TONE[tone].fill : TONE[tone].dim)}
+                  className={clsx('absolute inset-0 rounded-t-bar', TONE[tone].fill)}
                   initial={{ y: '100%' }}
                   animate={{ y: down(b.value) }}
                   transition={MOVE}

@@ -40,10 +40,10 @@ The rules are in `src/domain/stats.ts`, `chart.ts` and `trendText.ts`, with test
 
 ## Tests
 
-`e2e/07-stats.spec.ts`, 11 tests: every chart against the rules and the way in from Home, holes and watch
+`e2e/07-stats.spec.ts`, 12 tests: every chart against the rules and the way in from Home, holes and watch
 numbers, a goal that changed midweek, reading a day by finger, tap and keyboard, growing once and moving to another week,
-eight weeks, weight, BMI on every side of normal, badges, someone new, one check-in and one weight, and the largest text
-without motion.
+eight weeks, weight, BMI on every side of normal, badges, someone new, one check-in and one weight, the way
+the two views slide, and the largest text without motion.
 
 ## Found on the way and fixed
 

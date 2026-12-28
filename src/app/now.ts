@@ -12,8 +12,13 @@ function read(): Date {
 let current = read();
 const listeners = new Set<() => void>();
 
+const minute = (d: Date) => Math.floor(d.getTime() / 60_000);
+
 function refresh() {
-  current = read();
+  const now = read();
+  // The same minute stays the same object, so nothing on screen is worked out again for it.
+  if (minute(now) === minute(current)) return;
+  current = now;
   for (const listener of listeners) listener();
 }
 

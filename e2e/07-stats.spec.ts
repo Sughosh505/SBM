@@ -6,7 +6,7 @@ import { longTrend, TRENDS, weekTrend } from '../src/domain/stats';
 import { perfect } from '../src/domain/testing';
 import { averageText, TREND_NAME } from '../src/domain/trendText';
 import { DEFAULT_TARGETS } from '../src/domain/types';
-import { day, enter, expect, largeText, makePerson, said, shot, someWeeks, sound, swipe, test, TODAY } from './support';
+import { day, enter, expect, largeText, makePerson, noteArrivals, said, shot, someWeeks, sound, swipe, test, TODAY } from './support';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name });
@@ -342,6 +342,23 @@ test('BMI on either side of normal, and without a height', async ({ page, baseUR
   await expect(card(page, 'BMI')).toContainText('Add your height');
   await link(page, 'Add your height').click();
   await expect(page).toHaveURL('/profile');
+});
+
+test('Effort and Progress slide the way the pill goes', async ({ page }) => {
+  const who = await makePerson({ firstDay: on(0), checkIns: [perfect(on(1))] });
+  await enter(page, who, '/stats');
+  const came = await noteArrivals(page);
+  await pick(page, 'Progress');
+  await expect.poll(came).toEqual([32]);
+  await pick(page, 'Effort');
+  await expect.poll(came).toEqual([-32]);
+  // The white pill covers the whole of what is chosen, whatever its words.
+  for (const name of ['Progress', 'Effort']) {
+    await pick(page, name);
+    const chosen = page.getByRole('radio', { name });
+    const box = async (of: Locator) => Object.values((await of.boundingBox())!).map(Math.round);
+    await expect.poll(() => box(page.getByRole('group', { name: 'What to show' }).locator('.slide'))).toEqual(await box(chosen));
+  }
 });
 
 test('someone who is new', async ({ page }) => {

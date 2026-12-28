@@ -20,6 +20,9 @@ import { AmountStep, ChoiceStep } from './Steps';
 
 type View = 'asking' | 'review' | 'editing' | 'saved';
 
+/** The list opens where the person left it. */
+const inSight = (row: HTMLLIElement | null) => row?.scrollIntoView({ block: 'center' });
+
 export function CheckInPage() {
   const me = useMe();
   const now = useNow();
@@ -37,6 +40,9 @@ export function CheckInPage() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(false);
   const [onlyHere, setOnlyHere] = useState(false);
+  /** The answer that was opened from the list, and whether it has been saved since. */
+  const [edited, setEdited] = useState<{ id: QuestionId; saved: boolean } | null>(null);
+  const changed = view === 'review' && edited?.saved ? edited.id : null;
 
   const targets = saved?.targets ?? me.targets;
   const watch = me.history.health.get(day);
@@ -95,6 +101,7 @@ export function CheckInPage() {
       setOnlyHere(result === 'offline');
       dropDraft(me.profile.id);
       setWorking(fromCheckIn(checkIn));
+      setEdited(edited && { ...edited, saved: true });
       setView(view === 'editing' ? 'review' : 'saved');
     } catch {
       setProblem(true);
@@ -102,7 +109,7 @@ export function CheckInPage() {
     setBusy(false);
   };
 
-  if (view === 'saved') return <Celebration day={day} onlyHere={onlyHere} onDone={(stars) => navigate('/', { state: { stars } })} />;
+  if (view === 'saved') return <Celebration day={day} onlyHere={onlyHere} onDone={(stars) => navigate('/', { state: { stars, day } })} />;
 
   if (view === 'review' && saved) {
     return (
@@ -118,11 +125,13 @@ export function CheckInPage() {
         </p>
         <ul className="mt-6 overflow-hidden rounded-tile glass">
           {questions.map((item) => (
-            <li key={item.id} className="border-line not-first:border-t">
+            <li key={item.id} ref={item.id === changed ? inSight : undefined} className="relative border-line not-first:border-t">
+              {item.id === changed && <span aria-hidden className="lit pointer-events-none absolute inset-0 bg-text/15" />}
               <button
                 type="button"
                 onClick={() => {
                   setDirection(1);
+                  setEdited({ id: item.id, saved: false });
                   setWorking({ ...working, at: item.id });
                   setView('editing');
                 }}

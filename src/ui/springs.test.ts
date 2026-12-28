@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spring } from 'motion';
 import { expect, it } from 'vitest';
 import * as springs from './springs';
 
@@ -10,6 +11,16 @@ it('moves with the springs in docs/motion.md', () => {
   const { OUT, ...used } = springs;
   expect(Object.fromEntries(Object.entries(used).map(([k, s]) => [k, [s.stiffness, s.damping]]))).toEqual(written);
   expect(readFileSync('src/styles/tokens.css', 'utf8')).toContain(`--ease-out: cubic-bezier(${OUT.join(', ')})`);
+});
+
+it('draws the same springs as curves for the browser to play', () => {
+  const css = readFileSync('src/styles/tokens.css', 'utf8');
+  const { OUT: _, ...used } = springs;
+  for (const [name, s] of Object.entries(used)) {
+    const [, time, curve] = /^(\d+ms) (.*)$/.exec(String(spring({ ...s, keyframes: [0, 1] })))!;
+    expect(css).toContain(`--ease-${name.toLowerCase()}: ${curve};`);
+    expect(css).toContain(`--time-${name.toLowerCase()}: ${time};`);
+  }
 });
 
 it('has no other spring, except where a finger lets go of the ruler', () => {

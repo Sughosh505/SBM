@@ -77,8 +77,6 @@ function readCache(id: string): Snapshot | undefined {
 
 export interface Me extends Snapshot {
   history: History;
-  /** Changes still on this phone only. */
-  waiting: number;
   save: (change: Change) => Promise<SendResult>;
   /** Sends what is waiting and loads everything again. False when that did not work. */
   refresh: () => Promise<boolean>;
@@ -87,6 +85,11 @@ export interface Me extends Snapshot {
 }
 
 const Context = createContext<Me | null>(null);
+/** Apart from the rest, because it changes twice with every step that is sent. */
+const WaitingContext = createContext(0);
+
+/** How many changes are still on this phone only. */
+export const useWaiting = (): number => useContext(WaitingContext);
 
 export function useMe(): Me {
   const me = useContext(Context);
@@ -108,13 +111,14 @@ export function MeProvider({ person, children, loading, failed }: Props) {
   const waiting = useSyncExternalStore(outbox.subscribe, outbox.waiting);
 
   const queryKey = useMemo(() => ['me', id], [id]);
+  const [kept] = useState(() => readCache(id));
   const { data, isError, refetch } = useQuery({
     queryKey,
     queryFn: async () => {
       const fresh = await store.load();
       return outbox.changes().reduce(apply, fresh);
     },
-    initialData: () => readCache(id),
+    initialData: kept,
     initialDataUpdatedAt: 0,
     staleTime: 30_000,
     // Without internet it fails at once and says so, where the default would wait in silence.
@@ -123,8 +127,8 @@ export function MeProvider({ person, children, loading, failed }: Props) {
   });
 
   useEffect(() => {
-    if (data) localStorage.setItem(cacheKey(id), JSON.stringify(data));
-  }, [data, id]);
+    if (data && data !== kept) localStorage.setItem(cacheKey(id), JSON.stringify(data));
+  }, [data, kept, id]);
 
   // Send what is waiting whenever there may be a connection again.
   useEffect(() => {
@@ -144,11 +148,15 @@ export function MeProvider({ person, children, loading, failed }: Props) {
 
   const save = useCallback(
     async (change: Change) => {
+      const cut = client.isFetching({ queryKey }) > 0;
       await client.cancelQueries({ queryKey });
       outbox.add(change);
       client.setQueryData<Snapshot>(queryKey, (s) => s && apply(s, change));
       try {
-        return await outbox.flush();
+        const sent = await outbox.flush();
+        // What was stopped above still has to arrive. Otherwise the phone already knows everything.
+        if (cut) void refetch();
+        return sent;
       } catch (error) {
         await refetch();
         throw error;
@@ -169,26 +177,20 @@ export function MeProvider({ person, children, loading, failed }: Props) {
     client.removeQueries({ queryKey });
   }, [client, id, outbox, queryKey]);
 
-  const me = useMemo<Me | null>(
-    () =>
-      data
-        ? {
-            ...data,
-            history: buildHistory({
-              checkIns: data.checkIns,
-              health: data.health,
-              firstDay: data.profile.firstDay,
-              targets: data.targets,
-            }),
-            waiting,
-            save,
-            refresh,
-            forget,
-          }
-        : null,
-    [data, waiting, save, refresh, forget],
+  const { checkIns, health, targets } = data ?? {};
+  const firstDay = data?.profile.firstDay;
+  const history = useMemo(
+    () => (checkIns && health && targets && firstDay ? buildHistory({ checkIns, health, targets, firstDay }) : null),
+    [checkIns, health, targets, firstDay],
   );
+  const me = useMemo<Me | null>(() => (data && history ? { ...data, history, save, refresh, forget } : null), [data, history, save, refresh, forget]);
 
-  if (me) return <Context value={me}>{children}</Context>;
+  if (me) {
+    return (
+      <Context value={me}>
+        <WaitingContext value={waiting}>{children}</WaitingContext>
+      </Context>
+    );
+  }
   return isError ? failed(() => void refetch()) : loading;
 }

@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
-import { useMemo, type ReactNode } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useMe } from '@/data/me';
 import { toDay } from '@/domain/day';
@@ -10,8 +10,10 @@ import { lastSeven, todaySoFar } from '@/domain/home';
 import { FOOD_KEYS, type FoodKey, type Level } from '@/domain/score';
 import { pointFor } from '@/domain/stats';
 import type { CheckIn } from '@/domain/types';
+import { verdict } from '@/domain/verdict';
 import { Roll } from '@/ui/Roll';
-import { FILL, MOVE } from '@/ui/springs';
+import { fresh, slideX, slideY } from '@/ui/slide';
+import { Tick } from '@/ui/Tick';
 import { TONE, type Tone } from '@/ui/tone';
 import { useWaking } from './waking';
 
@@ -19,14 +21,14 @@ import { useWaking } from './waking';
 export function Rise({ order, className, children }: { order: number; className?: string; children: ReactNode }) {
   const waking = useWaking();
   return (
-    <motion.div className={className} initial={waking ? { opacity: 0, y: 26 } : false} animate={{ opacity: 1, y: 0 }} transition={{ ...MOVE, delay: 0.06 + order * 0.07 }}>
+    <div className={clsx('rise', className)} {...fresh(waking)} style={{ transitionDelay: `${0.06 + order * 0.07}s` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 /** Today's four pillars, and only today's. Each tile is a small live chart and opens its trend. */
-export function Tiles({ now }: { now: Date }) {
+export const Tiles = memo(function Tiles({ now }: { now: Date }) {
   const { history, targets } = useMe();
   const still = !useWaking();
   const seen = useMemo(() => {
@@ -47,7 +49,10 @@ export function Tiles({ now }: { now: Date }) {
     <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-2.5">
       <Rise order={0} className="col-span-full">
         <Tile tone="steps">
-          <Head name="Steps" aside={`of ${formatNumber(targets.steps)}`} />
+          <Head name="Steps">
+            <Reached on={steps !== null && verdict('steps', steps, targets).hit} tone="steps" />
+            of {formatNumber(targets.steps)}
+          </Head>
           <div className="mt-2 flex items-end justify-between gap-4">
             {steps !== null ? <Roll text={formatNumber(steps)} still={still} delay={0.15} className="text-4xl font-semibold" /> : <Nothing />}
             <MiniBars values={seen.stepDays} goal={targets.steps} tone="steps" className="h-16 min-w-0 max-w-32 flex-1" delay={0.25} />
@@ -59,7 +64,10 @@ export function Tiles({ now }: { now: Date }) {
           <Head name="Sleep" />
           <MiniBars values={seen.sleepDays} goal={targets.sleepMinutes} tone="sleep" className="mt-3 h-12" delay={0.35} />
           <p className="mt-3 text-2xl leading-[1.1] font-semibold">{sleepMinutes !== null ? <Roll text={formatMinutes(sleepMinutes)} still={still} delay={0.25} /> : <Nothing />}</p>
-          <p className="mt-1 text-sm text-quiet">of {formatMinutes(targets.sleepMinutes)}</p>
+          <p className="mt-1 text-sm text-quiet">
+            <Reached on={sleepMinutes !== null && verdict('sleepMinutes', sleepMinutes, targets).hit} tone="sleep" />
+            of {formatMinutes(targets.sleepMinutes)}
+          </p>
         </Tile>
       </Rise>
       <Rise order={2}>
@@ -89,7 +97,7 @@ export function Tiles({ now }: { now: Date }) {
       </Rise>
     </div>
   );
-}
+});
 
 const exerciseWord = (c: CheckIn): string => {
   if (c.exercise === 'done') return TYPE_LABEL[c.exerciseType ?? 'cardio'];
@@ -102,10 +110,17 @@ const Tile = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
   </Link>
 );
 
-const Head = ({ name, aside }: { name: string; aside?: string }) => (
+/** Draws itself the moment a goal is reached. A goal that was reached before keeps its tick. */
+function Reached({ on, tone }: { on: boolean; tone: Tone }) {
+  const waking = useWaking();
+  const [before] = useState(on);
+  return on && <Tick still={before && !waking} delay={before ? 0.9 : 0.3} className={clsx('mr-1.5 inline align-[-0.12em] text-base', TONE[tone].icon)} />;
+}
+
+const Head = ({ name, children }: { name: string; children?: ReactNode }) => (
   <p className="flex items-baseline justify-between gap-3">
     <span className="font-medium">{name}</span>
-    {aside && <span className="text-sm text-quiet">{aside}</span>}
+    {children && <span className="text-sm text-quiet">{children}</span>}
   </p>
 );
 
@@ -120,11 +135,10 @@ function MiniBars({ values, goal, tone, className, delay }: { values: (number | 
       {values.map((v, i) => (
         <span key={i} className={clsx('relative w-2.5 min-w-1', v && 'overflow-hidden rounded-b-bar')}>
           {v ? (
-            <motion.span
-              className={clsx('absolute inset-0 rounded-bar', i === values.length - 1 ? TONE[tone].fill : TONE[tone].dim)}
-              initial={waking ? { y: '100%' } : false}
-              animate={{ y: `${(1 - v / top) * 100}%` }}
-              transition={{ ...MOVE, delay: waking ? delay + i * 0.05 : 0 }}
+            <span
+              className={clsx('slide spring-move absolute inset-0 rounded-bar', i === values.length - 1 ? TONE[tone].fill : TONE[tone].dim)}
+              {...fresh(waking)}
+              style={{ ...slideY(`${(1 - v / top) * 100}%`, '100%'), transitionDelay: waking ? `${delay + i * 0.05}s` : undefined }}
             />
           ) : (
             <span className="absolute inset-x-0 bottom-0 h-0.75 rounded-full bg-line" />
@@ -173,11 +187,10 @@ function FoodBars({ levels }: { levels?: Record<FoodKey, Level> }) {
         <span key={k} className="text-center text-xs tracking-tight text-quiet">
           <span aria-hidden className="mb-1.5 block h-1.75 overflow-hidden rounded-full bg-line">
             {levels && (
-              <motion.span
-                className="block size-full rounded-full bg-food"
-                initial={waking ? { x: '-101%' } : false}
-                animate={{ x: `${(FULLNESS[levels[k]] - 1) * 100}%` }}
-                transition={{ ...FILL, delay: waking ? 0.5 + i * 0.06 : 0 }}
+              <span
+                className="slide spring-fill block size-full rounded-full bg-food"
+                {...fresh(waking)}
+                style={{ ...slideX(`${(FULLNESS[levels[k]] - 1) * 100}%`, '-101%'), transitionDelay: waking ? `${0.5 + i * 0.06}s` : undefined }}
               />
             )}
           </span>

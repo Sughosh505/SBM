@@ -5,23 +5,23 @@ export type Day = string;
 export const OPEN_HOUR = 18;
 
 const pad = (n: number) => String(n).padStart(2, '0');
-// Day sums run at noon UTC, so a clock change can never skip or repeat a day.
-const noon = (day: Day) => new Date(`${day}T12:00:00Z`);
+const MS = 86_400_000;
+// Day sums run on whole days since 1970 in UTC, so a clock change can never skip or repeat a day. The
+// charts ask for thousands of them, which is why no date is read from text here.
+const count = (day: Day) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8))) / MS;
 
 export const toDay = (d: Date): Day =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function addDays(day: Day, n: number): Day {
-  const d = noon(day);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
+  const d = new Date((count(day) + n) * MS);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
-export const diffDays = (from: Day, to: Day): number =>
-  Math.round((noon(to).getTime() - noon(from).getTime()) / 86_400_000);
+export const diffDays = (from: Day, to: Day): number => count(to) - count(from);
 
 /** Monday is 0, Sunday is 6. */
-export const weekday = (day: Day): number => (noon(day).getUTCDay() + 6) % 7;
+export const weekday = (day: Day): number => (count(day) + 3) % 7;
 
 export const weekStart = (day: Day): Day => addDays(day, -weekday(day));
 

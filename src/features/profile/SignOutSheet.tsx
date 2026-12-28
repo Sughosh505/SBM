@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMe } from '@/data/me';
+import { useMe, useWaiting } from '@/data/me';
 import { signOut } from '@/data/session';
 import { dropDraft } from '@/features/checkin/draft';
 import { Button } from '@/ui/Button';
@@ -7,7 +7,8 @@ import { Sheet } from '@/ui/Sheet';
 
 /** Asks first. Answers that are only on this phone go with it, so they can be sent from here. */
 export function SignOutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { profile, waiting, refresh, forget } = useMe();
+  const { profile, refresh, forget } = useMe();
+  const waiting = useWaiting();
   // Whether there was something to send when the sheet opened, to say that it went.
   const [unsent] = useState(waiting > 0);
   const [sending, setSending] = useState(false);

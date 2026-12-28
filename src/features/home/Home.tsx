@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { grow, GROWS } from '@/app/grow';
 import { useNow } from '@/app/now';
 import { useSteps, useWatch } from '@/app/PhoneLink';
-import { useMe } from '@/data/me';
+import { useMe, useWaiting } from '@/data/me';
 import { toDay, type Day } from '@/domain/day';
 import { dayDate, daysAgo, formatKg, greeting } from '@/domain/format';
 import { totalStars } from '@/domain/history';
@@ -24,7 +24,7 @@ export function Home() {
 }
 
 function Today() {
-  const { profile, history, weights, waiting, refresh } = useMe();
+  const { profile, history, weights, refresh } = useMe();
   const watch = useWatch();
   useSteps();
   const now = useNow();
@@ -32,14 +32,20 @@ function Today() {
   const location = useLocation();
   // Stars that were just earned. Read once, then dropped, so a reload does not fly them again.
   const [landing] = useState<Landing[]>(() => location.state?.stars ?? []);
+  const [landingDay, setLandingDay] = useState<Day | null>(() => location.state?.day ?? null);
   const first = useFirstLook() && !landing.length;
   useEffect(() => {
     if (location.state) navigate('.', { replace: true, preventScrollReset: true });
   }, [location.state, navigate]);
 
+  // Once they have landed, swiping through the weeks must not light them up again.
+  useEffect(() => {
+    const timer = setTimeout(() => setLandingDay(null), 3_000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const [opened, setOpened] = useState<Day | null>(null);
   const [stale, setStale] = useState(false);
-  const stuck = useStuck(waiting > 0);
   const stars = useMemo(() => totalStars(history), [history]);
   const due = weighInDue(weights, toDay(now));
   const checkIn = (from: 'steps' | 'tile') => navigate('/check-in', grow('in', from));
@@ -66,12 +72,7 @@ function Today() {
             </h1>
           </header>
 
-          {(stuck || stale) && (
-            <output className="mt-4 flex items-center gap-2 text-sm text-soft">
-              <CloudSlashIcon className="shrink-0 text-xl" aria-hidden />
-              {stuck ? 'Your last change is safe on this phone. It is sent as soon as there is internet.' : 'No connection. This is what the phone remembers.'}
-            </output>
-          )}
+          <Offline stale={stale} />
 
           <div className="mt-4 flex flex-col gap-2.5">
             {due && <WeightTile now={now} due />}
@@ -82,7 +83,7 @@ function Today() {
           </div>
 
           <Rise order={5}>
-            <Week now={now} opened={opened} onOpen={setOpened} />
+            <Week now={now} opened={opened} onOpen={setOpened} landing={landingDay} />
             {!due && (
               <div className="mt-2.5">
                 <WeightTile now={now} />
@@ -97,13 +98,26 @@ function Today() {
 }
 
 /** Steps are sent all the time while someone walks. Only a change that stays behind is worth a word. */
-function useStuck(waiting: boolean): boolean {
+function useStuck(): boolean {
+  const waiting = useWaiting() > 0;
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setStuck(waiting), waiting ? 2_500 : 0);
     return () => clearTimeout(timer);
   }, [waiting]);
   return waiting && stuck;
+}
+
+/** On its own, so that sending a change draws only this line again and not all of Home. */
+function Offline({ stale }: { stale: boolean }) {
+  const stuck = useStuck();
+  if (!stuck && !stale) return null;
+  return (
+    <output className="mt-4 flex items-center gap-2 text-sm text-soft">
+      <CloudSlashIcon className="shrink-0 text-xl" aria-hidden />
+      {stuck ? 'Your last change is safe on this phone. It is sent as soon as there is internet.' : 'No connection. This is what the phone remembers.'}
+    </output>
+  );
 }
 
 /** The one thing to do today, and until when. */
