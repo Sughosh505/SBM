@@ -97,7 +97,6 @@ test('a day opens into everything that was logged', async ({ page }) => {
   await button(page, 'Later week').click({ timeout: 1_500 });
   await expect(page.locator('#week')).toHaveText('This week');
 
-  if (weekday(TODAY) === 0) await button(page, 'Earlier week').click();
   await page.keyboard.press('Escape');
   await cell(page, TODAY).click();
   await expect(page.getByText('Nothing logged yet. This check-in is open until 6 pm tomorrow.')).toBeVisible();
