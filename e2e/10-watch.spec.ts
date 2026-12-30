@@ -136,7 +136,7 @@ test('a check-in starts with what the watch says', async ({ page }) => {
 
 test('connecting, half and whole', async ({ page }) => {
   const who = await makePerson();
-  await onPhone(page, { data: DATA, health: { available: 'yes', steps: false, sleep: false, fails: false }, answers: { notifications: true, steps: true, sleep: false } });
+  await onPhone(page, { data: DATA, health: { available: 'yes', steps: false, sleep: false, workouts: false, fails: false }, answers: { notifications: true, steps: true, sleep: false, workouts: false } });
   await enter(page, who);
   await toWatch(page);
   await expect(page.getByRole('heading', { name: 'Connect your watch' })).toBeVisible();
@@ -144,31 +144,34 @@ test('connecting, half and whole', async ({ page }) => {
   await shot(page, '10-2-connect', true);
   await sound(page);
   await page.getByRole('button', { name: 'Allow' }).click();
-  await expect(page.getByRole('heading', { name: 'SBM may not read your sleep' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SBM may not read your sleep and workouts' })).toBeVisible();
   await expect(page.getByText('It is still not allowed.')).toBeVisible();
   await expect.poll(async () => (await healthOf(who.id)).map((h) => h.sleep_minutes)).toEqual([null, null]);
   await shot(page, '10-3-half', true);
   await sound(page);
   await page.getByRole('button', { name: 'Open Health Connect' }).click();
-  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, fails: false } });
+  // Someone who connected before SBM read workouts sees only those missing.
+  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, workouts: false, fails: false } });
+  await expect(page.getByRole('heading', { name: 'SBM may not read your workouts' })).toBeVisible();
+  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, workouts: true, fails: false } });
   await expect(page.getByRole('button', { name: 'Allow' })).toHaveCount(0);
   await expect.poll(async () => (await healthOf(who.id)).at(-1)!.sleep_minutes).toBe(455);
 });
 
 test('a phone without Health Connect, a read that fails, and nothing recorded', async ({ page }) => {
-  await onPhone(page, { health: { available: 'install', steps: false, sleep: false, fails: false } });
+  await onPhone(page, { health: { available: 'install', steps: false, sleep: false, workouts: false, fails: false } });
   await enter(page, await makePerson());
   await toWatch(page);
   await expect(page.getByRole('heading', { name: 'Health Connect is missing' })).toBeVisible();
   await page.getByRole('button', { name: 'Get Health Connect' }).click();
   await expect.poll(async () => (await phoneOf(page)).calls).toContain('Health.open');
 
-  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, fails: true } });
+  await comeBack(page, { health: { available: 'yes', steps: true, sleep: true, workouts: true, fails: true } });
   await expect(page.getByText('That did not work')).toBeVisible();
   await page.evaluate(() => ((window as any).phone.health.fails = false));
   await page.getByRole('button', { name: 'Read again' }).click();
   await expect(page.getByText('Up to date')).toBeVisible();
-  await expect(page.getByText('Nothing in the last 30 days')).toHaveCount(2);
+  await expect(page.getByText('Nothing in the last 30 days')).toHaveCount(3);
   await shot(page, '10-4-nothing', true);
   await sound(page);
 });

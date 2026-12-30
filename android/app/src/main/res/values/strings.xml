@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">SBM</string>
     <string name="privacy_title">What SBM does with your health data</string>
-    <string name="privacy_text">SBM reads two things from Health Connect: your steps and your sleep. It reads nothing else and never changes anything there.\n\nIt uses them to fill in your daily check-in and your charts. They are stored in your own SBM account, where only you can see them in the app. They are not shared, sold or used for ads.\n\nYou can take the permission back at any time in Health Connect. SBM then asks you to type your steps and sleep yourself.</string>
+    <string name="privacy_text">SBM reads three things from Health Connect: your steps, your sleep and your workouts. It reads nothing else and never changes anything there.\n\nIt uses them to fill in your daily check-in and your charts. They are stored in your own SBM account, where only you can see them in the app. They are not shared, sold or used for ads.\n\nYou can take the permission back at any time in Health Connect. SBM then asks you to fill in the check-in yourself.</string>
 </resources>

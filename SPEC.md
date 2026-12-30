@@ -11,12 +11,12 @@ unless marked **open**.
 
 | Part | Choice | Why |
 |---|---|---|
-| Phone app | Android APK, installed directly | Only an installed app can read steps and sleep from Health Connect, and reminders fire from the phone itself |
+| Phone app | Android APK, installed directly | Only an installed app can read steps, sleep and workouts from Health Connect, and reminders fire from the phone itself |
 | Screens | React and TypeScript, bundled in the APK | Opens instantly and offline |
 | Updates | The APK fetches new screens from Vercel and uses them at the next start | A small fix never means reinstalling |
 | Data and sign-in | A small server on Vercel with a Postgres database (Neon) | One free project of its own. Row level security keeps each person's data their own |
 
-The web build on Vercel hosts the updates. It also works in a browser, without steps, sleep or
+The web build on Vercel hosts the updates. It also works in a browser, without a watch or
 reminders. A build that has no database yet can be tried: it keeps everything on the phone.
 
 ## 2. The day
@@ -51,6 +51,8 @@ One question per screen, in this order. The words and the answers are the ones i
 
 - Everyone sets these goals during the first setup, starting from the ones above.
 - Steps and sleep are filled in when the watch has sent them, and can be changed by hand.
+- Questions 3 and 4 are filled in when the watch recorded a workout that day, and can be changed by hand. Without a
+  workout question 3 stays open, because the watch may not have been worn. Question 5 is always asked.
 - Questions 7 to 12 are filled in with what was added in Meals that day, and can be changed by hand. An answer
   that came from the meals keeps following them, so a dinner added after the check-in still counts. An answer set
   by hand stays, until the person hands it back to the meals.
@@ -158,10 +160,10 @@ Scheduled on the phone, so they work offline. Tapping one opens the right screen
 
 A check-in reminder is cancelled as soon as that check-in is saved.
 
-## 9. Steps and sleep from the watch
+## 9. Steps, sleep and workouts from the watch
 
-- Samsung Health and OHealth write to Android's Health Connect. SBM reads steps and sleep from
-  there, and nothing else. It never writes.
+- Samsung Health and OHealth write to Android's Health Connect. SBM reads steps, sleep and
+  workouts from there, and nothing else. It never writes.
 - On every opening, and when a check-in starts, SBM reads the last 30 days and stores one row per
   day.
 - Steps are Health Connect's own daily total, which already removes double counting.
@@ -169,6 +171,12 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 - An answer that came from the watch keeps following the watch, so steps walked after the evening
   check-in still count. An answer typed by hand stays as typed.
 - Weekly totals and trends also use watch numbers from days without a check-in. Stars do not.
+- A workout is what was recorded as exercise on the watch: its kind, such as a run, and its minutes. It belongs to
+  the day it was started on. A walk is never exercise, since it is already in the steps.
+- Of workouts that share time only one counts: the one that says what it was, then the longest.
+- The kind settles the type of exercise where it can: a run is Endurance, weights are Strength, both on one day are
+  Hybrid. For yoga and the like the type is asked.
+- Workouts fill in the check-in while it is being answered. A saved answer about exercise does not change by itself.
 
 ## 10. Accounts
 
@@ -188,7 +196,7 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 | `targets` | person | the goals |
 | `checkins` | person and day | answers, where steps and sleep came from, which answers follow the meals, goals that day |
 | `meals` | person, day and meal | servings of each food. The water of the day is a row of its own |
-| `health_days` | person and day | steps and sleep read from the watch |
+| `health_days` | person and day | steps, sleep and workouts read from the watch |
 | `weights` | person and day | kilograms |
 
 Accounts, the keys of signed-in phones and the number of places are in a part of the database that only
@@ -200,4 +208,5 @@ the answers.
 ## 12. Later
 
 Google sign-in, a shared view for both people, reading steps while the app is closed, languages
-other than English, a library of guides and recipes.
+other than English, a library of guides and recipes. Built on the workouts: how intense they were from the heart
+rate, workouts on Home and in Stats, distance and pace, and a saved check-in that follows a later workout.

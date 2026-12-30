@@ -7,6 +7,7 @@ export interface WatchLink {
   /** What SBM may read. */
   steps: boolean;
   sleep: boolean;
+  workouts: boolean;
 }
 
 interface HealthPlugin {

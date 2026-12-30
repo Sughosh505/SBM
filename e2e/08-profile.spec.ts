@@ -273,7 +273,7 @@ test('help answers one question at a time, and can be linked to', async ({ page 
   await expect(questions).toHaveText([
     'When can I check in?', 'Can I change an answer later?', 'Can I add my food during the day?', 'What are the stars?', 'What are food points?', 'What is a serving?',
     'Does a rest day cost me a star?', 'What does the day score mean?', 'What happens if I miss a day?', 'What happens without internet?',
-    'Why are my steps or my sleep missing?', 'Why did a reminder not come?', 'Who can see my answers?', 'I forgot my password',
+    'Why are my steps or my sleep missing?', 'Which workouts does the check-in know about?', 'Why did a reminder not come?', 'Who can see my answers?', 'I forgot my password',
   ]);
   await shot(page, '08-9-help', true);
   await sound(page);

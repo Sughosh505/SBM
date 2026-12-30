@@ -10,6 +10,7 @@ import { inTime } from '@/data/saver';
 import { openDay } from '@/domain/day';
 import { longDate } from '@/domain/format';
 import { flow, type Draft, type QuestionId } from '@/domain/questions';
+import { withWorkouts } from '@/domain/workouts';
 import { Button, IconButton } from '@/ui/Button';
 import { Flow, QuestionTitle } from '@/ui/Flow';
 import { TONE } from '@/ui/tone';
@@ -46,7 +47,9 @@ export function CheckInPage() {
 
   const targets = saved?.targets ?? me.targets;
   const seen: Seen = { watch: me.history.health.get(day), eaten: me.history.eaten.get(day) };
-  const questions = flow(working.answers);
+  /** With what the workouts say, which becomes an answer once the person has seen it and goes on. */
+  const filled = withWorkouts(working.answers, seen.watch?.workouts);
+  const questions = flow(filled);
   const index = Math.max(0, questions.findIndex((q) => q.id === working.at));
   const q = questions[index]!;
 
@@ -82,11 +85,12 @@ export function CheckInPage() {
     return path.find((p) => p.id !== q.id && (answers[p.id] ?? null) === null);
   };
 
-  /** Moves on, and keeps the number that was on screen even when it was never touched. */
+  const value = q.kind === 'amount' ? shownValue(working, q, targets, seen) : filled[q.id];
+  /** The answers with the one that is on screen, even when it was never touched. */
+  const settled = { ...working, answers: { ...working.answers, [q.id]: value } };
+
   const next = async () => {
-    const answers = q.kind === 'amount' ? { ...working.answers, [q.id]: shownValue(working, q, targets, seen) } : working.answers;
-    const settled = { ...working, answers };
-    const following = after(answers);
+    const following = after(settled.answers);
     if (following) {
       setDirection(1);
       update({ ...settled, at: following.id });
@@ -154,8 +158,7 @@ export function CheckInPage() {
     );
   }
 
-  const value = q.kind === 'amount' ? shownValue(working, q, targets, seen) : working.answers[q.id];
-  const last = !after(working.answers);
+  const last = !after(settled.answers);
   const nothing = q.kind === 'amount' && value === 0 && !follows(working, q.id, seen);
   const label = last ? 'Save' : 'Next';
 
@@ -198,7 +201,7 @@ export function CheckInPage() {
             onFollow={() => update({ ...working, typed: working.typed.filter((t) => t !== q.id) })}
           />
         ) : (
-          <ChoiceStep q={q} working={working} targets={targets} now={now} onChange={(v) => answer(q.id, v)} />
+          <ChoiceStep q={q} working={working} value={filled[q.id]} targets={targets} now={now} seen={seen} onChange={(v) => answer(q.id, v)} />
         )}
       </Flow>
     </main>

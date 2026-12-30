@@ -10,7 +10,8 @@ only has to be installed again when its Android part changes.
   there the next time. A half-finished check-in is kept on the phone and goes on at the same question. Pages that do not say within
   ten seconds that they work are thrown out, and the last ones come back.
 - **A newer app** is needed when the pages expect more of the phone than it can do. Raise `level` under
-  `Phone` in `capacitor.config.json` whenever pages need something new from Kotlin or from a plugin.
+  `Phone` in `capacitor.config.json` whenever pages need something new from Kotlin or from a plugin. Level 2 can
+  read workouts.
 - **Profile** says when a newer version is ready, or has to be installed.
 
 ## Making a release

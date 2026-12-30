@@ -66,11 +66,20 @@ export interface CheckIn extends Answers {
   targets: Targets;
 }
 
+/** Something that was recorded as exercise on the watch. */
+export interface Workout {
+  /** Health Connect's own number for it, see workouts.ts. */
+  kind: number;
+  minutes: number;
+}
+
 /** What the watch recorded for a day. */
 export interface HealthDay {
   day: Day;
   steps: number | null;
   sleepMinutes: number | null;
+  /** In the order they were started. Missing on a phone copy from before workouts were read. */
+  workouts?: Workout[] | null;
 }
 
 export interface Weight {

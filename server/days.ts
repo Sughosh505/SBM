@@ -8,7 +8,7 @@ const COLUMNS = {
     'sleep_minutes', 'steps', 'sleep_source', 'steps_source', 'exercise', 'exercise_type', 'intensity', 'hunger',
     'protein', 'fiber', 'starch', 'fun', 'milk', 'water', 'targets', 'from_meals',
   ],
-  health_days: ['steps', 'sleep_minutes'],
+  health_days: ['steps', 'sleep_minutes', 'workouts'],
   weights: ['kg'],
   meals: ['name', 'protein', 'fiber', 'starch', 'fun', 'milk', 'water'],
 } as const;
@@ -66,7 +66,7 @@ export async function saveRows(db: Database, id: string, table: Table, rows: Row
   }
   const columns = COLUMNS[table];
   const keys = keysOf(table);
-  // The watch may know only half of a day. What is known already stays.
+  // The watch may know only a part of a day. What is known already stays.
   const kept = (c: string) => (table === 'health_days' ? `${c} = coalesce(excluded.${c}, kept.${c})` : `${c} = excluded.${c}`);
   await asPerson(db, id, (c) =>
     c.query(

@@ -2,11 +2,13 @@ import { WatchIcon } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useNow } from '@/app/now';
-import { useWatch } from '@/app/PhoneLink';
+import { readsAny, useWatch } from '@/app/PhoneLink';
 import { useMe } from '@/data/me';
 import { addDays, toDay } from '@/domain/day';
 import { formatMinutes, formatNumber, relativeDay } from '@/domain/format';
-import { Health } from '@/native/health';
+import type { HealthDay } from '@/domain/types';
+import { workoutsText } from '@/domain/workouts';
+import { Health, type WatchLink } from '@/native/health';
 import { native } from '@/native/phone';
 import { Button } from '@/ui/Button';
 import { Roll } from '@/ui/Roll';
@@ -16,7 +18,7 @@ import { Ask, SubPage, Waiting } from './parts';
 
 const openHealth = () => void Health.open().catch(() => {});
 
-/** Where steps and sleep come from, and whether they arrive. */
+/** Where steps, sleep and workouts come from, and whether they arrive. */
 export function Watch() {
   const { link, connect } = useWatch();
   const [asked, setAsked] = useState(false);
@@ -27,10 +29,10 @@ export function Watch() {
 
   return (
     <SubPage title="Watch">
-      <p className="mt-1.5 text-soft">SBM reads your steps and your sleep from Health Connect, where your watch app puts them. It reads nothing else, and writes nothing.</p>
+      <p className="mt-1.5 text-soft">SBM reads your steps, your sleep and your workouts from Health Connect, where your watch app puts them. It reads nothing else, and writes nothing.</p>
       <Waiting />
-      {!native && <Ask title="Only in the Android app">A browser cannot read a watch. You can still type steps and sleep in the check-in.</Ask>}
-      {link?.available === 'no' && <Ask title="Not on this phone">This phone does not have Health Connect. You can still type steps and sleep in the check-in.</Ask>}
+      {!native && <Ask title="Only in the Android app">A browser cannot read a watch. You can still answer everything in the check-in yourself.</Ask>}
+      {link?.available === 'no' && <Ask title="Not on this phone">This phone does not have Health Connect. You can still answer everything in the check-in yourself.</Ask>}
       {link?.available === 'install' && (
         <Ask title="Health Connect is missing" action="Get Health Connect" onClick={openHealth}>
           It is a free app by Google. Install it, then come back here.
@@ -38,10 +40,10 @@ export function Watch() {
       )}
       {link?.available === 'yes' && (
         <>
-          {(link.steps || link.sleep) && <Numbers />}
-          {!(link.steps && link.sleep) && (
-            <Ask title={missing(link.steps, link.sleep)} action="Allow" onClick={() => void ask()}>
-              {asked ? 'It is still not allowed. You can also allow it in Health Connect, under app permissions.' : 'Android asks you what SBM may read. Allow steps and sleep.'}
+          {readsAny(link) && <Numbers />}
+          {missing(link).length > 0 && (
+            <Ask title={readsAny(link) ? `SBM may not read your ${missing(link).join(' and ')}` : 'Connect your watch'} action="Allow" onClick={() => void ask()}>
+              {asked ? 'It is still not allowed. You can also allow it in Health Connect, under app permissions.' : 'Android asks you what SBM may read. Allow steps, sleep and exercise.'}
             </Ask>
           )}
           <Setup />
@@ -54,8 +56,7 @@ export function Watch() {
   );
 }
 
-const missing = (steps: boolean, sleep: boolean) =>
-  steps || sleep ? `SBM may not read your ${steps ? 'sleep' : 'steps'}` : 'Connect your watch';
+const missing = (link: WatchLink) => (['steps', 'sleep', 'workouts'] as const).filter((what) => !link[what]);
 
 const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
@@ -67,19 +68,19 @@ function Numbers() {
   const today = toDay(now);
   const reading = state === 'reading';
   // The newest day that says anything. A watch that was not worn yet today has not failed.
-  const newest = (key: 'steps' | 'sleepMinutes') => {
+  const newest = (say: (h: HealthDay) => string | false) => {
     for (let i = 0; i < 30; i++) {
       const day = addDays(today, -i);
-      const value = history.health.get(day)?.[key];
-      if (value != null) return { day, value };
+      const known = history.health.get(day);
+      const text = known && say(known);
+      if (text) return { day, text };
     }
     return null;
   };
-  const steps = newest('steps');
-  const sleep = newest('sleepMinutes');
   const rows = [
-    { label: 'Steps', seen: steps, text: steps && formatNumber(steps.value), show: link?.steps },
-    { label: 'Sleep', seen: sleep, text: sleep && formatMinutes(sleep.value), show: link?.sleep },
+    { label: 'Steps', seen: newest((h) => h.steps !== null && formatNumber(h.steps)), show: link?.steps },
+    { label: 'Sleep', seen: newest((h) => h.sleepMinutes !== null && formatMinutes(h.sleepMinutes)), show: link?.sleep },
+    { label: 'Workouts', seen: newest((h) => !!h.workouts?.length && workoutsText(h.workouts)), show: link?.workouts, words: true },
   ].filter((r) => r.show);
 
   return (
@@ -92,13 +93,13 @@ function Numbers() {
         </button>
       </div>
       <ul className="mt-4 flex flex-col gap-2.5">
-        {rows.map(({ label, seen, text }) => (
+        {rows.map(({ label, seen, words }) => (
           <li key={label} className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 rounded-tile glass px-5 py-3">
             <span>
               <span className="block text-soft">{label}</span>
               <span className="block text-sm text-quiet">{seen ? capital(relativeDay(seen.day, now)) : 'Nothing in the last 30 days'}</span>
             </span>
-            {text && <Roll text={text} className="text-2xl font-semibold" />}
+            {seen && (words ? <span className="font-semibold">{seen.text}</span> : <Roll text={seen.text} className="text-2xl font-semibold" />)}
           </li>
         ))}
       </ul>
@@ -134,10 +135,11 @@ function Ring({ state }: { state: 'rest' | 'reading' | 'done' | 'failed' }) {
 /** The part that no app can do for them: the watch's own app has to share. */
 const Setup = () => (
   <section className="mt-7">
-    <h2 className="font-semibold">If numbers are missing</h2>
+    <h2 className="font-semibold">If something is missing</h2>
     <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-soft marker:text-quiet">
       <li>Open the app of your watch, such as Samsung Health or OHealth.</li>
-      <li>Find Health Connect in its settings, and let it share steps and sleep.</li>
+      <li>Find Health Connect in its settings, and let it share steps, sleep and exercise.</li>
+      <li>Start a workout on the watch when you train. A walk counts as steps, not as exercise.</li>
       <li>Sync the watch, then come back here.</li>
     </ol>
   </section>

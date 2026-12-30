@@ -55,6 +55,49 @@ describe('sleep', () => {
   });
 });
 
+describe('workouts', () => {
+  const RUN = 56;
+  const WALK = 79;
+  const WEIGHTS = 81;
+  const OTHER = 0;
+  const session = (kind: number, from: Date, to: Date) => ({ kind, start: from.getTime(), end: to.getTime() });
+  const trained = (...workouts: ReturnType<typeof session>[]) =>
+    read({ workouts }).filter((d) => d.workouts!.length).map((d) => [d.day, d.workouts!.map((w) => [w.kind, w.minutes])]);
+
+  it('belong to the day they were started on, in order', () => {
+    expect(trained(session(WEIGHTS, at(TODAY, 18), at(TODAY, 18, 45)), session(RUN, at(TODAY, 7), at(TODAY, 7, 32)), session(RUN, at('2026-12-25', 23, 40), at(TODAY, 0, 20)))).toEqual([
+      ['2026-12-25', [[RUN, 40]]],
+      [TODAY, [[RUN, 32], [WEIGHTS, 45]]],
+    ]);
+  });
+  it('are never a walk', () => {
+    expect(trained(session(WALK, at(TODAY, 7), at(TODAY, 8)))).toEqual([]);
+    // A walk that the phone saw at the same time does not hide the run.
+    expect(trained(session(WALK, at(TODAY, 7), at(TODAY, 9)), session(RUN, at(TODAY, 7, 10), at(TODAY, 7, 40)))).toEqual([[TODAY, [[RUN, 30]]]]);
+  });
+  it('recorded by two apps count once', () => {
+    const run = session(RUN, at(TODAY, 7), at(TODAY, 7, 30));
+    expect(trained(run, run)).toEqual([[TODAY, [[RUN, 30]]]]);
+    expect(trained(run, session(RUN, at(TODAY, 7, 5), at(TODAY, 7, 45)))).toEqual([[TODAY, [[RUN, 40]]]]);
+    // The one that says what it was wins, also when it is shorter.
+    expect(trained(session(OTHER, at(TODAY, 6, 55), at(TODAY, 7, 40)), run)).toEqual([[TODAY, [[RUN, 30]]]]);
+    // One that starts as the other ends is another one.
+    expect(trained(run, session(WEIGHTS, at(TODAY, 7, 30), at(TODAY, 8)))).toEqual([[TODAY, [[RUN, 30], [WEIGHTS, 30]]]]);
+  });
+  it('that were started by mistake or never ended are left out', () => {
+    expect(trained(session(RUN, at(TODAY, 7), new Date(at(TODAY, 7).getTime() + 59_000)), session(RUN, at('2026-12-24', 7), at(TODAY, 8)))).toEqual([]);
+  });
+  it('stay within what the database takes', () => {
+    const many = Array.from({ length: 25 }, (_, i) => session(RUN, at(TODAY, 6, i * 2), at(TODAY, 6, i * 2 + 1)));
+    expect(read({ workouts: many })[WATCH_DAYS - 1]!.workouts).toHaveLength(20);
+  });
+  it('are not known when SBM may not read them, which is not the same as none', () => {
+    const steps = [{ day: TODAY, steps: 5 }];
+    expect(read({ steps })[0]!.workouts).toBeUndefined();
+    expect(read({ steps, workouts: [] }).at(-1)!.workouts).toEqual([]);
+  });
+});
+
 describe('what is new', () => {
   const known = [{ day: TODAY, steps: 100, sleepMinutes: 420 }];
   it('is only what differs', () => {
@@ -64,6 +107,19 @@ describe('what is new', () => {
     expect(newDays(known, [more])).toEqual([more]);
     const longer = { day: TODAY, steps: null, sleepMinutes: 435 };
     expect(newDays(known, [longer])).toEqual([longer]);
+  });
+  it('is a workout that came, changed or was deleted, and not a day without one', () => {
+    const day = { day: TODAY, steps: 100, sleepMinutes: 420 };
+    const run = { ...day, workouts: [{ kind: 56, minutes: 32 }] };
+    const none = { ...day, workouts: [] };
+    const longer = { ...day, workouts: [{ kind: 56, minutes: 33 }] };
+    const other = { ...day, workouts: [{ kind: 8, minutes: 32 }] };
+    expect(newDays([day], [none])).toEqual([]);
+    expect(newDays([], [{ day: TODAY, steps: null, sleepMinutes: null, workouts: [] }])).toEqual([]);
+    expect(newDays([day], [run])).toEqual([run]);
+    expect(newDays([run], [structuredClone(run)])).toEqual([]);
+    for (const next of [longer, other, none]) expect(newDays([run], [next])).toEqual([next]);
+    expect(newDays([run], [day])).toEqual([]);
   });
   it('is every day that was not known', () => {
     const other = { day: '2026-12-25', steps: 0, sleepMinutes: null };

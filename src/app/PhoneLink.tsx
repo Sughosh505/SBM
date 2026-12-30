@@ -36,6 +36,8 @@ export function useSteps() {
   }, [follow]);
 }
 
+export const readsAny = (l: WatchLink) => l.steps || l.sleep || l.workouts;
+
 const ASKED = 'sbm.asked';
 
 /** Calls this now, whenever it changed, and whenever the app comes back. */
@@ -88,7 +90,7 @@ function useWatchReader(): Watch {
       try {
         const now = await Health.status();
         setLink(now);
-        if (now.available !== 'yes' || !(now.steps || now.sleep)) {
+        if (now.available !== 'yes' || !readsAny(now)) {
           setState('rest');
           return;
         }
@@ -107,7 +109,7 @@ function useWatchReader(): Watch {
     return running.current;
   }, [save]);
 
-  const allowed = link?.available === 'yes' && (link.steps || link.sleep);
+  const allowed = link?.available === 'yes' && readsAny(link);
   const following = useRef(false);
   const follow = useCallback(async () => {
     if (!allowed || running.current || following.current) return;

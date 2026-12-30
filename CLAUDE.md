@@ -1,7 +1,7 @@
 # SBM
 
 Private Android app for two people: a daily check-in with fixed questions and goals, reminders, and
-steps and sleep read from the watch. React inside Capacitor. A small server and its Postgres on Vercel.
+steps, sleep and workouts read from the watch. React inside Capacitor. A small server and its Postgres on Vercel.
 
 **Start every session with [`docs/RULES.md`](docs/RULES.md).** It has the working loop, the rules and
 the module tracker. After every module go back to it, tick what was built and tested with evidence,
@@ -48,6 +48,8 @@ then take the next one. What to build is in [`SPEC.md`](SPEC.md). Notes per modu
 - `src/domain/testing.ts` has `perfect(day, change)` for tests. With the test clock held still, a page
   loaded a second time animates nothing: move around inside the app instead of using `page.goto` again.
 - Goal limits, and the sentences that say what is on target, live in `src/domain/goals.ts`.
+- What counts as a workout, its name and its type live in `src/domain/workouts.ts`, by Health Connect's own
+  numbers. The phone sends every session, so a change there needs no new app.
 - Screens change data only through `useMe().save()`, which keeps it safe without internet.
 - A new table needs row security, explicit grants, its columns in `server/days.ts`, and privacy tests in
   the same commit. A migration that has reached `main` is never edited: add the next one.

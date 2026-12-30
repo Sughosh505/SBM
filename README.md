@@ -5,7 +5,7 @@ about sleep, steps, exercise and food, compares the answers with goals set in ad
 the week is going. Food is counted in servings, not calories.
 
 - Android app, installed as an APK
-- Steps and sleep come from the watch through Health Connect
+- Steps, sleep and workouts come from the watch through Health Connect
 - Reminders are scheduled on the phone and work offline
 - Data lives in a Postgres database, where each person can reach only their own rows
 - New screens arrive by themselves from Vercel, without reinstalling

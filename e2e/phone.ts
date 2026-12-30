@@ -5,14 +5,14 @@ import { TEST_PORT } from '../scripts/ports.mjs';
 export interface PretendPhone {
   notifications: 'granted' | 'denied' | 'prompt';
   /** What Android's question is answered with. */
-  answers: { notifications: boolean; steps: boolean; sleep: boolean };
+  answers: { notifications: boolean; steps: boolean; sleep: boolean; workouts: boolean };
   exactAlarms: boolean;
   batteryFree: boolean;
   maker: string;
   fontScale: number;
   level: number;
-  health: { available: 'yes' | 'install' | 'no'; steps: boolean; sleep: boolean; fails: boolean };
-  data: { steps: { day: string; steps: number }[]; sleep: { start: number; end: number }[] };
+  health: { available: 'yes' | 'install' | 'no'; steps: boolean; sleep: boolean; workouts: boolean; fails: boolean };
+  data: { steps: { day: string; steps: number }[]; sleep: { start: number; end: number }[]; workouts?: { kind: number; start: number; end: number }[] };
   /** Notifications that wait, by their number. */
   alarms: Record<string, { id: number; title: string; body: string; at: string; exact: boolean; route: string }>;
   /** Every call in order, such as "Phone.freeBattery". */
@@ -23,13 +23,13 @@ export interface PretendPhone {
 
 export const PHONE: PretendPhone = {
   notifications: 'granted',
-  answers: { notifications: true, steps: true, sleep: true },
+  answers: { notifications: true, steps: true, sleep: true, workouts: true },
   exactAlarms: true,
   batteryFree: true,
   maker: 'google',
   fontScale: 1,
-  level: 1,
-  health: { available: 'yes', steps: true, sleep: true, fails: false },
+  level: 2,
+  health: { available: 'yes', steps: true, sleep: true, workouts: true, fails: false },
   data: { steps: [], sleep: [] },
   alarms: {},
   calls: [],
@@ -60,7 +60,7 @@ export async function onPhone(page: Page, change: Partial<PretendPhone> = {}, la
     const p: PretendPhone = kept ? JSON.parse(kept) : start;
     const keep = () => localStorage.setItem('test.phone', JSON.stringify(p));
     const listeners: Record<string, (data: unknown) => void> = {};
-    const link = () => ({ available: p.health.available, steps: p.health.steps, sleep: p.health.sleep });
+    const link = () => ({ available: p.health.available, steps: p.health.steps, sleep: p.health.sleep, workouts: p.health.workouts });
     const info = () => ({ level: p.level, maker: p.maker, fontScale: p.fontScale, batteryFree: p.batteryFree });
     const exact = () => ({ exact_alarm: p.exactAlarms ? 'granted' : 'denied' });
 
@@ -83,6 +83,7 @@ export async function onPhone(page: Page, change: Partial<PretendPhone> = {}, la
         connect: () => {
           p.health.steps ||= p.answers.steps;
           p.health.sleep ||= p.answers.sleep;
+          p.health.workouts ||= p.answers.workouts;
           return link();
         },
         read: ({ days }) => {
@@ -92,10 +93,12 @@ export async function onPhone(page: Page, change: Partial<PretendPhone> = {}, la
           from.setHours(0, 0, 0, 0);
           from.setDate(from.getDate() - days + 1);
           const first = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+          const morning = from.getTime();
           const nights = from.setDate(from.getDate() - 1);
           return {
             steps: p.health.steps ? p.data.steps.filter((s) => s.day >= first) : [],
             sleep: p.health.sleep ? p.data.sleep.filter((s) => s.start >= nights) : [],
+            ...(p.health.workouts && { workouts: (p.data.workouts ?? []).filter((s) => s.start >= morning) }),
           };
         },
         open: () => {},

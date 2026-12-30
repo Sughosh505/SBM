@@ -113,12 +113,14 @@ export const toHealth = (r: Row): HealthDay => ({
   day: r.day as Day,
   steps: r.steps as number | null,
   sleepMinutes: r.sleep_minutes as number | null,
+  workouts: (r.workouts ?? null) as HealthDay['workouts'],
 });
 
 export const fromHealth = (h: HealthDay): Row => ({
   day: h.day,
   steps: h.steps,
   sleep_minutes: h.sleepMinutes,
+  workouts: h.workouts ?? null,
 });
 
 export const toWeight = (r: Row): Weight => ({ day: r.day as Day, kg: r.kg as number });

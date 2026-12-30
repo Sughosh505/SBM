@@ -12,6 +12,7 @@
     <!-- Read only. SBM never writes to Health Connect. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
 
     <queries>
         <!-- Up to Android 13 Health Connect is an app of its own. -->

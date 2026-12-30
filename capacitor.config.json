@@ -6,7 +6,7 @@
   "loggingBehavior": "debug",
   "plugins": {
     "Phone": {
-      "level": 1
+      "level": 2
     },
     "SystemBars": {
       "insetsHandling": "native",

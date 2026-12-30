@@ -21,7 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/** Steps and sleep from the watch, by way of Health Connect. */
+/** Steps, sleep and workouts from the watch, by way of Health Connect. */
 @CapacitorPlugin(name = "Health")
 class HealthPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -34,8 +34,8 @@ class HealthPlugin : Plugin() {
     @PluginMethod
     fun connect(call: PluginCall) {
         if (available() != "yes") return status(call)
-        val both = setOf(HealthReader.STEPS, HealthReader.SLEEP)
-        startActivityForResult(call, question.createIntent(context, both), "asked")
+        val all = setOf(HealthReader.STEPS, HealthReader.SLEEP, HealthReader.WORKOUTS)
+        startActivityForResult(call, question.createIntent(context, all), "asked")
     }
 
     @ActivityCallback
@@ -60,7 +60,16 @@ class HealthPlugin : Plugin() {
                 sleep.put(JSObject().put("start", one.start.toEpochMilli()).put("end", one.end.toEpochMilli()))
             }
         }
-        JSObject().put("steps", steps).put("sleep", sleep)
+        val answer = JSObject().put("steps", steps).put("sleep", sleep)
+        // Not being allowed to look is not the same as no workouts.
+        if (HealthReader.WORKOUTS in granted) {
+            val workouts = JSArray()
+            for (one in reader.workouts(first, last)) {
+                workouts.put(JSObject().put("kind", one.kind).put("start", one.start.toEpochMilli()).put("end", one.end.toEpochMilli()))
+            }
+            answer.put("workouts", workouts)
+        }
+        answer
     }
 
     /** Health Connect itself, or its page in the Play Store while it is missing. */
@@ -101,6 +110,7 @@ class HealthPlugin : Plugin() {
             .put("available", available)
             .put("steps", HealthReader.STEPS in granted)
             .put("sleep", HealthReader.SLEEP in granted)
+            .put("workouts", HealthReader.WORKOUTS in granted)
     }
 
     private fun answer(call: PluginCall, work: suspend () -> JSObject) {

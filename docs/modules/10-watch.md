@@ -16,6 +16,8 @@ what to do when numbers are missing.
 - Only steps or only sleep can be allowed. The page then names the one that is missing.
 - Up to Android 13 Health Connect is an app of its own, and the page leads to it.
 
+Workouts came with [module 16](16-workouts.md).
+
 The phone's side is `HealthPlugin.kt` and `HealthReader.kt`. They only ask for reading.
 
 ## Tests

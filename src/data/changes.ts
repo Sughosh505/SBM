@@ -29,6 +29,7 @@ const mergeHealth = (known: HealthDay | undefined, h: HealthDay): HealthDay => (
   day: h.day,
   steps: h.steps ?? known?.steps ?? null,
   sleepMinutes: h.sleepMinutes ?? known?.sleepMinutes ?? null,
+  workouts: h.workouts ?? known?.workouts,
 });
 
 /** Joins a new change with one that is still waiting. */

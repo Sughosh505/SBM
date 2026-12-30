@@ -73,6 +73,11 @@ export function answers(t: Targets): Answer[] {
       link: { to: '/profile/watch', label: 'Open Watch' },
     },
     {
+      id: 'workouts',
+      question: 'Which workouts does the check-in know about?',
+      text: 'Those that your watch recorded that day, such as a run or weights. They fill in that you exercised and which type it was, and you can change both. A walk counts as steps, not as exercise. How intense it was is always yours to say.',
+    },
+    {
       id: 'reminder',
       question: 'Why did a reminder not come?',
       text: 'The phone may have put SBM to sleep to save battery. The Reminders page shows what to check.',

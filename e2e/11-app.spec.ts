@@ -32,7 +32,7 @@ test('pages that are older, broken, or made for a newer app are left alone', asy
   await page.waitForTimeout(200);
   expect((await phoneOf(page)).next).toBeNull();
 
-  for (const latest of [{ ...newer, version: '1.0.1' }, { ...newer, level: 2 }]) {
+  for (const latest of [{ ...newer, version: '1.0.1' }, { ...newer, level: 3 }]) {
     const other = await page.context().browser()!.newPage({ baseURL: new URL(page.url()).origin });
     await onPhone(other, {}, latest);
     const asked = other.waitForResponse('**/updates/latest.json');
@@ -52,7 +52,7 @@ test('Profile says when a newer version is ready, or has to be installed', async
   await sound(page);
 
   const other = await page.context().browser()!.newPage({ baseURL: new URL(page.url()).origin });
-  await onPhone(other, {}, { ...newer, level: 2 });
+  await onPhone(other, {}, { ...newer, level: 3 });
   await enter(other, await makePerson(), '/profile');
   await expect(other.getByText('There is a newer SBM that has to be installed.')).toBeVisible();
   await other.close();

@@ -7,6 +7,7 @@ import { guide } from '@/domain/guide';
 import { ask, formatAmount, type AmountQuestion, type ChoiceQuestion } from '@/domain/questions';
 import type { Targets } from '@/domain/types';
 import { glasses, verdict } from '@/domain/verdict';
+import { workoutsText } from '@/domain/workouts';
 import { BigNumber } from '@/ui/BigNumber';
 import { Button } from '@/ui/Button';
 import { Choices } from '@/ui/Choices';
@@ -144,14 +145,17 @@ export function AmountStep({ q, working, targets, now, seen, onChange, onFollow 
 interface ChoiceProps {
   q: ChoiceQuestion;
   working: Working;
+  value: string | null | undefined;
   targets: Targets;
   now: Date;
+  seen: Seen;
   onChange: (value: string) => void;
 }
 
-export function ChoiceStep({ q, working, targets, now, onChange }: ChoiceProps) {
+export function ChoiceStep({ q, working, value, targets, now, seen, onChange }: ChoiceProps) {
   const { history } = useMe();
-  const { day, answers } = working;
+  const { day } = working;
+  const workouts = q.id === 'exercise' || q.id === 'exerciseType' ? seen.watch?.workouts : null;
   const done = weekOf(day).filter((d) => d !== day && history.byDay.get(d)?.exercise === 'done').length;
   const room = 7 - targets.exerciseDays;
   const note = {
@@ -167,8 +171,14 @@ export function ChoiceStep({ q, working, targets, now, onChange }: ChoiceProps) 
     <>
       <QuestionTitle>{title}</QuestionTitle>
       <div className="mt-6">
-        <Choices name={q.id} legend={title} choices={choicesFor(q.id)} value={answers[q.id] ?? undefined} onChange={onChange} />
+        <Choices name={q.id} legend={title} choices={choicesFor(q.id)} value={value ?? undefined} onChange={onChange} />
       </div>
+      {!!workouts?.length && (
+        <p className="mt-5 flex items-center gap-2 text-soft">
+          <WatchIcon className="shrink-0 text-xl" aria-hidden />
+          On your watch: {workoutsText(workouts)}
+        </p>
+      )}
       {note && <p className="mt-5 text-soft">{note}</p>}
     </>
   );

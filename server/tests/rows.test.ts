@@ -41,6 +41,33 @@ it('keeps what is known when the watch sends only half of a day', async () => {
   expect(days).toEqual([[today(-1), 50, 420], [today(), 900, 400]]);
 });
 
+it('keeps the workouts of a day until the watch sends others, also from an app that does not know them', async () => {
+  const day = today(-4);
+  const workouts = [{ kind: 56, minutes: 32 }, { kind: 81, minutes: 45 }];
+  const kept = async () => (await mine('health_days')).find((h: { day: string }) => h.day === day);
+  expect(await save('health_days', { day, steps: null, sleep_minutes: null, workouts })).toBe('saved');
+  expect(await save('health_days', { day, steps: 900, sleep_minutes: null })).toBe('saved');
+  expect(await save('health_days', { day, steps: 950, sleep_minutes: null, workouts: null })).toBe('saved');
+  expect(await kept()).toMatchObject({ steps: 950, workouts });
+  expect(await save('health_days', { day, workouts: [] })).toBe('saved');
+  expect(await kept()).toMatchObject({ steps: 950, workouts: [] });
+});
+
+it.each([
+  ['something else than a list', { kind: 56, minutes: 32 }],
+  ['a word', 'run'],
+  ['a workout without a length', [{ kind: 56 }]],
+  ['a workout without a kind', [{ minutes: 32 }]],
+  ['a length in words', [{ kind: 56, minutes: '32' }]],
+  ['a workout of no time', [{ kind: 56, minutes: 0 }]],
+  ['a workout longer than a day', [{ kind: 56, minutes: 1_441 }]],
+  ['one bad workout among good ones', [{ kind: 56, minutes: 32 }, { kind: -1, minutes: 32 }]],
+  ['more workouts than a day has room for', Array.from({ length: 21 }, () => ({ kind: 56, minutes: 1 }))],
+  ['a long story', [{ kind: 56, minutes: 32, note: Array.from({ length: 2_000 }, (_, i) => i).join() }]],
+])('refuses %s as the workouts of a day', async (_, workouts) => {
+  expect(await save('health_days', { day: today(-4), workouts })).toBe(`refused ${CHECK}`);
+});
+
 it('writes all rows of a change or none', async () => {
   const before = await mine('health_days');
   expect(await save('health_days', { day: today(-5), steps: 10 }, { day: today(-6), steps: -1 })).toBe(`refused ${CHECK}`);

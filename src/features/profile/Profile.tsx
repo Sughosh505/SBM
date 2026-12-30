@@ -11,7 +11,7 @@ import { SignOutSheet } from './SignOutSheet';
 const PAGES = [
   { to: '/profile/goals', label: 'Goals', note: 'Sleep, steps, exercise and food', Icon: TargetIcon },
   { to: '/profile/reminders', label: 'Reminders', note: 'When SBM reminds you', Icon: BellIcon },
-  { to: '/profile/watch', label: 'Watch', note: 'Steps and sleep', Icon: WatchIcon },
+  { to: '/profile/watch', label: 'Watch', note: 'Steps, sleep and workouts', Icon: WatchIcon },
   { to: '/profile/help', label: 'Help', note: 'How SBM works', Icon: QuestionIcon },
 ] as const;
 

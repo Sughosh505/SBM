@@ -77,9 +77,11 @@ A module is done when all three boxes are ticked.
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
 | 14 | Speed, and motions 28 to 33 | [x] | [x] | [ ] | 245 unit, 78 browser and 59 server tests pass, MCP walks 03 to 10 pass. Measured before and after, in [`14-speed.md`](modules/14-speed.md). Two mistakes made on purpose in the saving of steps, both caught. Looked at 20 screens, and at the slides in slow motion. A stray dot in front of a waiting tick was found that way and fixed. Design linter not run. GitHub first failed on a step of a Home test that was wrong on Mondays, for the app before this module too. Fixed. Not tried on a real phone |
 | 15 | Meals, added one by one during the day | [x] | [x] | [ ] | 262 unit, 85 browser and 71 server tests pass, MCP walks 04, 05, 06, 08 and 15 pass. 11 rules broken on purpose, 10 caught. The other was a condition that did nothing, and is gone. Looked at 9 screens, 2 of them with the largest text. Design linter not run. On a branch of its own, so GitHub's tests have not run. Not tried on a real phone |
+| 16 | Workouts from the watch, which fill in the check-in | [x] | [x] | [ ] | 277 unit, 90 browser and 82 server tests pass, MCP walks 04, 10 and 16 pass. 16 rules broken on purpose, all 16 caught. The Kotlin and its emulator test compile. Looked at 6 screens, 1 of them with the largest text. Design linter not run. On a branch of its own. Needs a newly installed app, `level` is 2. Not tried with a real watch |
 
 ## Waiting on the owner
 
 - Setting up the accounts on the live app, and trying it on a phone.
-- Installing the Android app, with real alarms and a real watch.
+- Installing the Android app, with real alarms and a real watch. For module 16: one recorded workout on the OnePlus and one on
+  the Samsung watch, to see that both arrive.
 - Keeping the signing key (`sbm.p12` and `sbm-password.txt`) safe, with a backup.

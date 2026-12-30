@@ -97,7 +97,7 @@ test('the phone gets the alarms, and only those that are still needed', async ({
 
 test('Android is asked once, and a no can be taken back', async ({ page }) => {
   const who = await makePerson();
-  await onPhone(page, { notifications: 'prompt', answers: { notifications: false, steps: true, sleep: true }, maker: 'samsung', batteryFree: false });
+  await onPhone(page, { notifications: 'prompt', answers: { notifications: false, steps: true, sleep: true, workouts: true }, maker: 'samsung', batteryFree: false });
   await enter(page, who);
   await expect.poll(async () => (await phoneOf(page)).notifications).toBe('denied');
   await toReminders(page);

@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_REMINDERS } from '@/domain/reminders';
 import { emptyMeal } from '@/domain/meals';
 import { perfect } from '@/domain/testing';
-import { DEFAULT_TARGETS, type MealId } from '@/domain/types';
+import { DEFAULT_TARGETS, type MealId, type Workout } from '@/domain/types';
 import { apply, combine, keyOf, type Change } from './changes';
 import { createOutbox, type SendResult } from './outbox';
-import { fromCheckIn, fromMeal, fromProfile, fromTargets, toCheckIn, toMeal, toTargets, type Snapshot } from './rows';
+import { fromCheckIn, fromHealth, fromMeal, fromProfile, fromTargets, toCheckIn, toHealth, toMeal, toTargets, type Snapshot } from './rows';
 
 const shelf = () => {
   const m = new Map<string, string>();
@@ -112,6 +112,14 @@ describe('changes', () => {
     const health: Change = { kind: 'health', days: [{ day: '2026-12-24', steps: 6_000, sleepMinutes: null }] };
     expect(apply(snapshot, health).health).toEqual([{ day: '2026-12-24', steps: 6_000, sleepMinutes: 400 }]);
   });
+  it('keep the workouts of a day until the watch says something else about them', () => {
+    const health = (workouts?: Workout[]): Change => ({ kind: 'health', days: [{ day: '2026-12-24', steps: 6_000, sleepMinutes: null, workouts }] });
+    const run = [{ kind: 56, minutes: 32 }];
+    const after = (...changes: Change[]) => changes.reduce(apply, snapshot).health[0]!.workouts;
+    expect(after(health(run), health())).toEqual(run);
+    expect(after(health(run), health([]))).toEqual([]);
+    expect(combine(health(run), health())).toEqual(health(run));
+  });
   it('replace a meal, and leave the other meals and days alone', () => {
     const meal = (day: string, id: MealId, protein: number): Change => ({ kind: 'meal', meal: { ...emptyMeal(day, id), protein } });
     const changes = [meal('2026-12-24', 'lunch', 1), meal('2026-12-24', 'dinner', 2), meal('2026-12-23', 'lunch', 3), meal('2026-12-24', 'lunch', 4)];
@@ -131,6 +139,8 @@ describe('rows', () => {
   it('survive the trip to the database and back', () => {
     const c = perfect('2026-12-24', { exercise: 'rest', exerciseType: null, intensity: null, water: 2.25, fromMeals: ['protein', 'water'] });
     expect(toCheckIn(fromCheckIn(c))).toEqual(c);
+    const trained = { day: '2026-12-24', steps: null, sleepMinutes: null, workouts: [{ kind: 56, minutes: 32 }] };
+    expect(toHealth(fromHealth(trained))).toEqual(trained);
     const snack = { ...emptyMeal('2026-12-24', 'extra-1', 'Tea'), milk: 0.5 };
     expect(toMeal(fromMeal(snack))).toEqual(snack);
     expect(toTargets(fromTargets(DEFAULT_TARGETS))).toEqual(DEFAULT_TARGETS);

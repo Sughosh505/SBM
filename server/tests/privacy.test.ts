@@ -13,7 +13,7 @@ beforeAll(async () => {
   [asha, ben] = await Promise.all([newPerson('Asha'), newPerson('Ben')]);
   const saved = await Promise.all([
     ask('save', { key: asha.key, body: { table: 'checkins', rows: [checkInRow()] } }),
-    ask('save', { key: asha.key, body: { table: 'health_days', rows: [{ day: today(), steps: 9_481, sleep_minutes: 455 }] } }),
+    ask('save', { key: asha.key, body: { table: 'health_days', rows: [{ day: today(), steps: 9_481, sleep_minutes: 455, workouts: [{ kind: 56, minutes: 32 }] }] } }),
     ask('save', { key: asha.key, body: { table: 'weights', rows: [{ day: today(), kg: 71.4 }] } }),
     ask('save', { key: asha.key, body: { table: 'meals', rows: [{ ...NOTHING, day: today(), meal: 'lunch', protein: 1.5 }] } }),
   ]);
