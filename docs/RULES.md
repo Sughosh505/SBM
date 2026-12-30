@@ -76,7 +76,7 @@ A module is done when all three boxes are ticked.
 | 12 | Live server and database on Vercel | [ ] | [ ] | [ ] | Online since 26 December 2026. A Neon database is connected, its tables were made by the build, and `/api` answers ok. No account has been tried on it yet |
 | 13 | Full regression, accessibility and docs | [ ] | [ ] | [ ] | |
 | 14 | Speed, and motions 28 to 33 | [x] | [x] | [ ] | 245 unit, 78 browser and 59 server tests pass, MCP walks 03 to 10 pass. Measured before and after, in [`14-speed.md`](modules/14-speed.md). Two mistakes made on purpose in the saving of steps, both caught. Looked at 20 screens, and at the slides in slow motion. A stray dot in front of a waiting tick was found that way and fixed. Design linter not run. GitHub first failed on a step of a Home test that was wrong on Mondays, for the app before this module too. Fixed. Not tried on a real phone |
-| 15 | Meals, added one by one during the day | [x] | [x] | [ ] | 262 unit, 85 browser and 71 server tests pass, MCP walks 04, 05, 06, 08 and 15 pass. 11 rules broken on purpose, 10 caught. The other was a condition that did nothing, and is gone. Looked at 9 screens, 2 of them with the largest text. Design linter not run. On a branch of its own, so GitHub's tests have not run. Not tried on a real phone |
+| 15 | Meals, added one by one during the day | [x] | [x] | [x] | 262 unit, 85 browser and 71 server tests pass, MCP walks 04, 05, 06, 08 and 15 pass. 11 rules broken on purpose, 10 caught. The other was a condition that did nothing, and is gone. Looked at 9 screens, 2 of them with the largest text. Design linter not run. GitHub's tests pass, and it is online since 30 December 2026, with its table made by the build. Not tried on a real phone |
 
 ## Waiting on the owner
 
