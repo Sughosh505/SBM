@@ -15,6 +15,19 @@ workout, and shares it with Health Connect.
 - **The Watch page** shows the last workouts and asks for the permission. Someone who had already allowed steps
   and sleep has to allow workouts once.
 
+## Home and Stats
+
+The owner asked for these on the same day, and for the questions of the check-in to stay as they are.
+
+- **The Exercise tile** says "Run 32m" as soon as the watch has it, where it said "Nothing yet". After the check-in it
+  shows the answer, with the workouts below it.
+- **A day of the week row** shows its workouts, with and without a check-in.
+- **Stats** has "On your watch" below the exercise chart: each kind of workout, how often and how long, for the week or
+  for the eight weeks.
+- **Counting**: `moved()` in `src/domain/history.ts` says whether a day had exercise. The check-in decides, and without
+  one the watch does, the way it is with steps and sleep. Stars still need a check-in.
+- The line "2 of 4 days done this week" inside the check-in counts check-ins only, as before.
+
 ## Rules
 
 `src/domain/workouts.ts` has the list of kinds, by Health Connect's own numbers: which ones are exercise, what they
@@ -45,7 +58,8 @@ permission of their own, and with it a new app.
 
 ## Tests
 
-`e2e/16-workouts.spec.ts`, 5 tests against a pretend phone: a run up to the saved check-in, a walk and nothing at all,
-workouts that arrive while the question is open, answers by hand, a no that becomes a yes, and the Watch page with
-the largest text. Rules in `src/domain/workouts.test.ts` and `watch.test.ts`, the column in `server/tests`.
+`e2e/16-workouts.spec.ts`, 8 tests against a pretend phone: a run up to the saved check-in, a walk and nothing at all,
+workouts that arrive while the question is open, answers by hand, a no that becomes a yes, the Watch page with
+the largest text, Home before and after the check-in, and Stats for one week and eight. The counting is in
+`src/domain/stats.test.ts`. Rules in `src/domain/workouts.test.ts` and `watch.test.ts`, the column in `server/tests`.
 `HealthReaderTest.kt` asks the real Health Connect of an emulator, on GitHub.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Draft } from './questions';
-import { isExercise, typeOf, withWorkouts, workoutsText } from './workouts';
+import { isExercise, totalWorkouts, typeOf, withWorkouts, workoutsText } from './workouts';
 
 const run = { kind: 56, minutes: 32 };
 const weights = { kind: 81, minutes: 75 };
@@ -20,8 +20,16 @@ describe('kinds of workouts', () => {
     expect(typeOf([yoga, run])).toBe('cardio');
     expect(typeOf([])).toBeNull();
   });
+  it('add up by name, the longest first', () => {
+    expect(totalWorkouts([run, weights, run, { kind: 73, minutes: 20 }, { kind: 74, minutes: 25 }])).toEqual([
+      { name: 'Weights', times: 1, minutes: 75 },
+      { name: 'Run', times: 2, minutes: 64 },
+      { name: 'Swim', times: 2, minutes: 45 },
+    ]);
+    expect(totalWorkouts([])).toEqual([]);
+  });
   it('are named in plain words', () => {
-    expect(workoutsText([run, weights])).toBe('Run 32m, Weights 1h 15m');
+    expect(workoutsText([run, weights])).toBe('Run\u00a032m, Weights\u00a01h\u00a015m');
   });
 });
 

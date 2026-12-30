@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { badges } from './badges';
 import { addDays } from './day';
-import { buildHistory, goalsOn } from './history';
-import { exerciseKinds, longTrend, pointFor, weekStars, weekTrend, type TrendId } from './stats';
+import { buildHistory, goalsOn, summariseWeek } from './history';
+import { exerciseKinds, longTrend, pointFor, weekStars, weekTrend, workoutTotals, type TrendId } from './stats';
 import { perfect } from './testing';
 import { answerFigure, averageText, changeText, dayNote, targetText, weekNote } from './trendText';
 import { DEFAULT_TARGETS as T, type CheckIn, type HealthDay } from './types';
@@ -137,5 +137,40 @@ describe('in words', () => {
     const weeks = longTrend(h, 'steps', MON, TODAY).points;
     expect(weekNote(weeks.at(-1)!)).toBe('7 Dec to 13 Dec, not on target');
     expect(weekNote(weeks[0]!)).toMatch(/nothing logged$/);
+  });
+});
+
+describe('workouts from the watch', () => {
+  const aRun = { kind: 56, minutes: 32 };
+  const weights = { kind: 81, minutes: 45 };
+  const on = (day: string, ...workouts: (typeof aRun)[]): HealthDay => ({ day, steps: null, sleepMinutes: null, workouts });
+  const TUE = addDays(MON, 1);
+  const WED = addDays(MON, 2);
+
+  it('count as exercise on a day without a check-in, and earn no star', () => {
+    const h = build([perfect(MON)], [on(TUE, aRun)]);
+    expect(pointFor(h, 'exercise', TUE, TODAY)).toMatchObject({ value: 1, hit: true, logged: false });
+    expect(weekTrend(h, 'exercise', MON, TODAY)).toMatchObject({ summary: 2, known: 2, hits: 1, of: 1 });
+    expect(summariseWeek(h, MON, new Date(2026, 11, 26, 20)).exercise.value).toBe(2);
+    expect(exerciseKinds(h, MON)).toEqual([{ type: 'strength', days: 1 }, { type: 'cardio', days: 1 }]);
+  });
+  it('never overrule a check-in', () => {
+    const h = build([perfect(MON, { exercise: 'rest', exerciseType: null, intensity: null })], [on(MON, aRun)]);
+    expect(pointFor(h, 'exercise', MON, TODAY).value).toBe(0);
+    expect(summariseWeek(h, MON, new Date(2026, 11, 26, 20)).exercise.value).toBe(0);
+    expect(exerciseKinds(h, MON)).toEqual([]);
+  });
+  it('are named by their type when a day is read, or as exercise when that is not settled', () => {
+    expect(answerFigure('exercise', 1, undefined, [weights]).text).toBe('Strength');
+    expect(answerFigure('exercise', 1, undefined, [{ kind: 83, minutes: 40 }]).text).toBe('Exercise');
+    expect(answerFigure('exercise', 0, perfect(MON, { exercise: 'missed', exerciseType: null, intensity: null }), [aRun]).text).toBe('None');
+  });
+  it('that were read and not there leave the day unknown', () => {
+    expect(pointFor(build([], [on(TUE)]), 'exercise', TUE, TODAY).value).toBeNull();
+  });
+  it('add up over the week, or over the weeks up to it', () => {
+    const h = build([], [on(addDays(MON, -50), aRun), on(addDays(MON, -49), aRun), on(addDays(MON, -1), weights), on(MON, aRun), on(WED, aRun, weights), on(addDays(MON, 7), aRun)]);
+    expect(workoutTotals(h, WED)).toEqual([{ name: 'Run', times: 2, minutes: 64 }, { name: 'Weights', times: 1, minutes: 45 }]);
+    expect(workoutTotals(h, WED, 8)).toEqual([{ name: 'Run', times: 3, minutes: 96 }, { name: 'Weights', times: 2, minutes: 90 }]);
   });
 });

@@ -1,7 +1,8 @@
 import { addDays, weekOf, weekStart, type Day } from './day';
-import { goalsOn, type History } from './history';
+import { goalsOn, moved, type History } from './history';
 import { level, SLEEP_SLACK, STEPS_SHARE, type FoodKey, type Level } from './score';
 import type { ExerciseType, Hunger, Intensity, Targets } from './types';
+import { totalWorkouts, typeOf, type WorkoutTotal } from './workouts';
 
 /** Everything with its own trend: the two overall scores, then each check-in question. */
 export const TRENDS = [
@@ -23,6 +24,9 @@ export type TrendId = (typeof TRENDS)[number];
 /** Choices drawn on a scale. */
 export const HUNGER_STEP: Record<Hunger, number> = { none: 0, short: 1, medium: 2, long: 3 };
 export const INTENSITY_STEP: Record<Intensity, number> = { light: 1, moderate: 2, hard: 3 };
+
+/** The watch does not say how intense a workout was, so its bar only just reaches the line. */
+const UNKNOWN_INTENSITY = INTENSITY_STEP.light;
 
 export interface Point {
   /** The day, or the Monday of the week in the 8 week view. */
@@ -105,9 +109,10 @@ export function pointFor(h: History, id: TrendId, day: Day, today: Day): Point {
   const r = h.results.get(day);
   const goal = goalRange(goalsOn(h, day, today), id);
   if (!c || !r) {
-    // Steps and sleep are known from the watch even without a check-in.
+    // Steps, sleep and workouts are known from the watch even without a check-in.
     const watch = h.health.get(day);
-    const value = (id === 'steps' ? watch?.steps : id === 'sleep' ? watch?.sleepMinutes : null) ?? null;
+    const seen = { steps: watch?.steps, sleep: watch?.sleepMinutes, exercise: moved(h, day) ? UNKNOWN_INTENSITY : null };
+    const value = seen[id as keyof typeof seen] ?? null;
     return { day, value, hit: value !== null && within(value, goal), level: null, goal, logged: false, partial: id === 'steps' && day >= today };
   }
   const known = { day, goal, logged: true, partial: false };
@@ -218,8 +223,12 @@ export const weekStars = (h: History, anyDay: Day): number =>
 
 /** What kind of exercise it was, in the order it is asked, without the kinds that did not happen. */
 export function exerciseKinds(h: History, anyDay: Day): { type: ExerciseType; days: number }[] {
-  const done = weekOf(anyDay).flatMap((d) => h.byDay.get(d)?.exerciseType ?? []);
+  const done = weekOf(anyDay).map((d) => (h.byDay.has(d) ? h.byDay.get(d)!.exerciseType : typeOf(h.health.get(d)?.workouts ?? [])));
   return (['strength', 'cardio', 'both'] as const)
     .map((type) => ({ type, days: done.filter((t) => t === type).length }))
     .filter((k) => k.days > 0);
 }
+
+/** What the watch recorded in this week, or in the weeks up to it. */
+export const workoutTotals = (h: History, anyDay: Day, weeks = 1): WorkoutTotal[] =>
+  totalWorkouts(Array.from({ length: weeks * 7 }, (_, i) => addDays(weekStart(anyDay), 6 - i)).flatMap((d) => h.health.get(d)?.workouts ?? []));

@@ -75,7 +75,7 @@ export function answers(t: Targets): Answer[] {
     {
       id: 'workouts',
       question: 'Which workouts does the check-in know about?',
-      text: 'Those that your watch recorded that day, such as a run or weights. They fill in that you exercised and which type it was, and you can change both. A walk counts as steps, not as exercise. How intense it was is always yours to say.',
+      text: 'Those that your watch recorded that day, such as a run or weights. They fill in that you exercised and which type it was, and you can change both. A walk counts as steps, not as exercise. How intense it was is always yours to say. Home and Stats show them too.',
     },
     {
       id: 'reminder',

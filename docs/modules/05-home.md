@@ -7,7 +7,8 @@
   numbers are always today's. What is not known yet says "Nothing yet", and yesterday never stands in for
   it. Exercise and food arrive with today's check-in. In the Android app the steps go up while someone
   walks: today is read again every 10 seconds for as long as Home is on screen. A tick next to the goal of
-  steps or sleep draws itself when today reaches it. Each opens its trend in Stats.
+  steps or sleep draws itself when today reaches it. Exercise names a workout of today as soon as the watch has it
+  (module 16). Each opens its trend in Stats.
 - **Check-in button**: start, continue a half finished one, or see the answers. Below it, how long the
   check-in is open or when the next one opens.
 - **Week**: seven days with a dot for every star, back to the week the person joined. Swipe or use the

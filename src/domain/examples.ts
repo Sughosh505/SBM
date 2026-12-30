@@ -20,9 +20,10 @@ export function someWeeks(today: Day, weeks = 7): Examples {
     const d = addDays(today, -i);
     const steps = Math.round(10_800 + wave(i, 1.7, 0.4) * 2_900 + (days - i) * 25);
     const sleepMinutes = Math.round(445 + wave(i, 1.1, 2) * 55);
-    health.push({ day: d, steps, sleepMinutes });
-    if (i % 11 === 5) continue; // A day now and then without a check-in.
     const moved = [0, 2, 3, 5].includes(i % 7);
+    const workouts = moved ? [i % 2 ? { kind: 56, minutes: 25 + (i % 4) * 4 } : { kind: 81, minutes: 40 + (i % 3) * 5 }] : [];
+    health.push({ day: d, steps, sleepMinutes, workouts });
+    if (i % 11 === 5) continue; // A day now and then without a check-in.
     checkIns.push(
       perfect(d, {
         steps,

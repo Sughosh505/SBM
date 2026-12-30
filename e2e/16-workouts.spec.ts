@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { at } from '../src/domain/day';
+import { addDays, at, weekStart } from '../src/domain/day';
+import { longDate } from '../src/domain/format';
 import { perfect } from '../src/domain/testing';
 import { day, enter, expect, largeText, makePerson, said, shot, sound, sql, test, TODAY } from './support';
 import { comeBack, onPhone } from './phone';
@@ -141,4 +142,82 @@ test('the Watch page shows the last workout, and one deleted on the watch goes a
   await comeBack(page, { data: data() });
   await expect.poll(() => said(row)).toBe('WorkoutsNothing in the last 30 days');
   await expect.poll(async () => (await workoutsOf(who.id))[0]).toEqual([day(-1), []]);
+});
+
+const seen = (d: string, ...workouts: { kind: number; minutes: number }[]) => ({ day: d, steps: 8_000, sleepMinutes: 450, workouts });
+const aRun = { kind: RUN, minutes: 32 };
+const someWeights = { kind: WEIGHTS, minutes: 45 };
+/** The Monday of last week, a week that is over whatever day the tests run. */
+const MON = addDays(weekStart(TODAY), -7);
+const on = (n: number) => addDays(MON, n);
+
+test('Home shows a workout as soon as the watch has it, and next to the answer later', async ({ page }) => {
+  const who = await makePerson({ firstDay: TODAY });
+  await onPhone(page, { data: data() });
+  await enter(page, who);
+  const tile = page.getByRole('link', { name: /^Exercise / });
+  await expect(tile).toHaveAccessibleName('Exercise Nothing yet 0 of 4 this week');
+  await comeBack(page, { data: data(run) });
+  await expect(tile).toHaveAccessibleName('Exercise Run 32m 1 of 4 this week');
+  // The line of the week draws itself first.
+  await page.waitForTimeout(1_500);
+  await shot(page, '16-4-home', true);
+  await sound(page);
+  // The day says it too, before its check-in.
+  await page.getByRole('button', { name: new RegExp(`^${longDate(TODAY)}`) }).click();
+  await expect(page.getByRole('dialog').getByText('On your watch: Run 32m')).toBeVisible();
+  await shot(page, '16-5-open-day');
+  await sound(page);
+});
+
+test('a logged day keeps its answer, with the workouts below it', async ({ page }) => {
+  const who = await makePerson({
+    firstDay: TODAY,
+    checkIns: [perfect(TODAY, { exercise: 'rest', exerciseType: null, intensity: null })],
+    health: [seen(TODAY, aRun, someWeights)],
+  });
+  await enter(page, who);
+  // The answer decides what counts.
+  await expect(page.getByRole('link', { name: /^Exercise / })).toHaveAccessibleName('Exercise Rest day Run 32m, Weights 45m 0 of 4 this week');
+  await page.getByRole('button', { name: new RegExp(`^${longDate(TODAY)}`) }).click();
+  const row = page.getByRole('dialog').getByRole('listitem').filter({ hasText: 'Exercise' });
+  await expect(row).toContainText('Rest day');
+  await expect(row).toContainText('On your watch: Run 32m, Weights 45m');
+  await shot(page, '16-6-logged-day');
+  await sound(page);
+});
+
+test('Stats counts a workout without a check-in, and adds up the week and eight weeks', async ({ page }) => {
+  const who = await makePerson({
+    firstDay: day(-70),
+    checkIns: [perfect(on(0), { exerciseType: 'cardio', intensity: 'hard' })],
+    health: [seen(on(-7), aRun), seen(on(0), aRun), seen(on(2), someWeights), seen(on(3)), seen(on(4), aRun)],
+  });
+  await enter(page, who, '/stats');
+  await page.getByRole('button', { name: 'Earlier week', exact: true }).click();
+  const card = page.getByRole('region', { name: 'Exercise', exact: true });
+  await expect(card).toContainText('Out of 3 logged, goal 4 a week');
+  await expect(card).toContainText('1 star from 1 check-in');
+  await expect(card).toContainText('Strength 1, endurance 2. A taller bar was harder. A day that only the watch knows has a low bar.');
+  const totals = async () => Promise.all((await card.getByRole('listitem').all()).map(said));
+  expect(await totals()).toEqual(['Run2 times 1h 4m', 'Weights1 time 45m']);
+  const days = await Promise.all((await card.getByRole('row').all()).map(said));
+  expect(days.slice(0, 4)).toEqual([
+    `${longDate(on(0))}Endurance, high intensity, star`,
+    `${longDate(on(1))}nothing logged`,
+    `${longDate(on(2))}Strength, from the watch`,
+    `${longDate(on(3))}nothing logged`,
+  ]);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1_500);
+  await expect(card.locator('[data-bar="reached"]')).toHaveCount(3);
+  await card.screenshot({ path: 'e2e/shots/16-7-stats.png' });
+  await sound(page);
+  await page.getByRole('radio', { name: '8 weeks', exact: true }).click();
+  await expect.poll(totals).toEqual(['Run3 times 1h 36m', 'Weights1 time 45m']);
+  await largeText(page);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await card.screenshot({ path: 'e2e/shots/16-8-stats-large.png' });
+  await sound(page);
 });

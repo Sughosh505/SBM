@@ -1,13 +1,14 @@
 import { StarIcon, WatchIcon, XIcon } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useBack } from '@/app/back';
 import { useMe } from '@/data/me';
 import { openDay, toDay, type Day } from '@/domain/day';
 import { formatMinutes, formatNumber, HUNGER_LABEL, INTENSITY_LABEL, longDate, TYPE_LABEL } from '@/domain/format';
 import { FOOD_KEYS, STAR_KEYS, type DayResult, type FoodKey, type Level, type StarKey } from '@/domain/score';
 import type { CheckIn, HealthDay } from '@/domain/types';
+import { workoutsText } from '@/domain/workouts';
 import { SHORT } from '@/features/checkin/labels';
 import { Button, IconButton } from '@/ui/Button';
 import { MOVE } from '@/ui/springs';
@@ -87,7 +88,7 @@ function Panel({ day, now, onClose, onCheckIn }: Props & { day: Day }) {
             </header>
             {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- what scrolls needs a stop for the keyboard */}
             <section aria-labelledby={id} tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 focus-visible:-outline-offset-3">
-              {checkIn && result ? <Logged c={checkIn} r={result} /> : <Nothing open={open} today={day === toDay(now)} watch={history.health.get(day)} />}
+              {checkIn && result ? <Logged c={checkIn} r={result} watch={history.health.get(day)} /> : <Nothing open={open} today={day === toDay(now)} watch={history.health.get(day)} />}
               {open && (
                 <Button look={checkIn ? 'light' : 'main'} className="mt-5" onClick={onCheckIn}>
                   {checkIn ? 'Change answers' : 'Start check-in'}
@@ -113,7 +114,7 @@ function exerciseText(c: CheckIn): string {
 const foodText = (k: FoodKey, c: CheckIn): string =>
   k === 'hunger' ? HUNGER_LABEL[c.hunger] : `${formatNumber(c[k])} of ${formatNumber(c.targets[k])}${k === 'water' ? ' litres' : ''}`;
 
-function Logged({ c, r }: { c: CheckIn; r: DayResult }) {
+function Logged({ c, r, watch }: { c: CheckIn; r: DayResult; watch?: HealthDay }) {
   const t = c.targets;
   const value: Record<StarKey, [string, string?]> = {
     sleep: [formatMinutes(c.sleepMinutes), `of ${formatMinutes(t.sleepMinutes)}`],
@@ -143,6 +144,7 @@ function Logged({ c, r }: { c: CheckIn; r: DayResult }) {
                 <span className="font-semibold">{value[k][0]}</span>
                 {value[k][1] && <span className="text-sm text-quiet"> {value[k][1]}</span>}
               </span>
+              {k === 'exercise' && !!watch?.workouts?.length && <OnWatch className="w-full justify-end text-sm">On your watch: {workoutsText(watch.workouts)}</OnWatch>}
             </span>
           </motion.li>
         ))}
@@ -176,6 +178,13 @@ function Logged({ c, r }: { c: CheckIn; r: DayResult }) {
   );
 }
 
+const OnWatch = ({ className, children }: { className: string; children: ReactNode }) => (
+  <span className={clsx('flex items-center gap-2 text-soft', className)}>
+    <WatchIcon className="shrink-0 text-xl" aria-hidden />
+    <span>{children}</span>
+  </span>
+);
+
 function Nothing({ open, today, watch }: { open: boolean; today: boolean; watch?: HealthDay }) {
   const seen = [
     watch?.steps != null && `${formatNumber(watch.steps)} steps`,
@@ -184,12 +193,8 @@ function Nothing({ open, today, watch }: { open: boolean; today: boolean; watch?
   return (
     <>
       <p className="pt-1 text-soft">{open ? `Nothing logged yet. This check-in is open until 6\u00a0pm${today ? ' tomorrow' : ''}.` : 'Nothing was logged this day.'}</p>
-      {seen.length > 0 && (
-        <p className="mt-3 flex items-center gap-2 text-soft">
-          <WatchIcon className="shrink-0 text-xl" aria-hidden />
-          Your watch counted {seen.join(' and ')}.
-        </p>
-      )}
+      {seen.length > 0 && <OnWatch className="mt-3">Your watch counted {seen.join(' and ')}.</OnWatch>}
+      {!!watch?.workouts?.length && <OnWatch className="mt-3">On your watch: {workoutsText(watch.workouts)}</OnWatch>}
     </>
   );
 }

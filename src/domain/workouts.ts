@@ -80,9 +80,27 @@ export function typeOf(workouts: readonly Workout[]): ExerciseType | null {
   return [...types][0] ?? null;
 }
 
-/** Such as "Run 32m, Weights 45m". */
-export const workoutsText = (workouts: readonly Workout[]): string =>
-  workouts.map((w) => `${KINDS[w.kind]?.[0] ?? 'Workout'} ${formatMinutes(w.minutes)}`).join(', ');
+const nameOf = (w: Workout): string => KINDS[w.kind]?.[0] ?? 'Workout';
+
+/** Such as "Run 32m, Weights 45m". A name never parts from its time. */
+export const workoutsText = (workouts: readonly Workout[]): string => workouts.map((w) => `${nameOf(w)} ${formatMinutes(w.minutes)}`.replaceAll(' ', '\u00a0')).join(', ');
+
+export interface WorkoutTotal {
+  name: string;
+  times: number;
+  minutes: number;
+}
+
+/** What some workouts add up to under each name, the longest first. */
+export function totalWorkouts(workouts: readonly Workout[]): WorkoutTotal[] {
+  const totals = new Map<string, WorkoutTotal>();
+  for (const w of workouts) {
+    const name = nameOf(w);
+    const { times, minutes } = totals.get(name) ?? { times: 0, minutes: 0 };
+    totals.set(name, { name, times: times + 1, minutes: minutes + w.minutes });
+  }
+  return [...totals.values()].toSorted((a, b) => b.minutes - a.minutes);
+}
 
 /**
  * The answers so far, with what the workouts say in the places that are still open. No workout says nothing:

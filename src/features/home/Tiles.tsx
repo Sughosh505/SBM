@@ -5,12 +5,13 @@ import { Link } from 'react-router';
 import { useMe } from '@/data/me';
 import { toDay } from '@/domain/day';
 import { formatMinutes, formatNumber, TYPE_LABEL } from '@/domain/format';
-import { summariseWeek } from '@/domain/history';
+import { moved, summariseWeek } from '@/domain/history';
 import { lastSeven, todaySoFar } from '@/domain/home';
 import { FOOD_KEYS, type FoodKey, type Level } from '@/domain/score';
 import { pointFor } from '@/domain/stats';
 import type { CheckIn } from '@/domain/types';
 import { verdict } from '@/domain/verdict';
+import { workoutsText } from '@/domain/workouts';
 import { Roll } from '@/ui/Roll';
 import { fresh, slideX, slideY } from '@/ui/slide';
 import { Tick } from '@/ui/Tick';
@@ -38,11 +39,12 @@ export const Tiles = memo(function Tiles({ now }: { now: Date }) {
       ...today,
       stepDays: [...days('steps').slice(0, -1), today.steps],
       sleepDays: days('sleep'),
-      moved: lastSeven(now, (d) => history.byDay.get(d)?.exercise === 'done'),
+      moved: lastSeven(now, (d) => moved(history, d)),
+      workouts: workoutsText(history.health.get(toDay(now))?.workouts ?? []),
       week: summariseWeek(history, toDay(now), now),
     };
   }, [history, now]);
-  const { steps, sleepMinutes, checkIn, week } = seen;
+  const { steps, sleepMinutes, checkIn, week, workouts } = seen;
   const food = checkIn && history.results.get(checkIn.day)!;
 
   return (
@@ -74,7 +76,8 @@ export const Tiles = memo(function Tiles({ now }: { now: Date }) {
         <Tile tone="exercise">
           <Head name="Exercise" />
           <Pulse days={seen.moved} />
-          <p className="mt-3 text-2xl leading-[1.1] font-semibold tracking-tight">{checkIn ? exerciseWord(checkIn) : <Nothing />}</p>
+          <p className="mt-3 text-2xl leading-[1.1] font-semibold tracking-tight">{checkIn ? exerciseWord(checkIn) : workouts || <Nothing />}</p>
+          {checkIn && workouts && <p className="mt-1 text-sm text-soft">{workouts}</p>}
           <p className="mt-1 text-sm text-quiet">
             {week.exercise.value} of {week.exercise.goal} this week
           </p>

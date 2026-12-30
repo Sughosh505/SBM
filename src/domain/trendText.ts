@@ -2,8 +2,9 @@ import { addDays, type DayStatus } from './day';
 import { dayDate, formatMinutes, formatNumber, HUNGER_LABEL, INTENSITY_LABEL, shortDate, TYPE_LABEL } from './format';
 import { onTarget, type GoalId } from './goals';
 import { GOOD_SCORE, HUNGER_STEP, type Point, type Trend, type TrendId } from './stats';
-import type { CheckIn, Hunger, Targets } from './types';
+import type { CheckIn, Hunger, Targets, Workout } from './types';
 import { round1 } from './weight';
+import { typeOf } from './workouts';
 
 /** The four that earn stars. */
 export const STARRED: ReadonlySet<TrendId> = new Set(['sleep', 'steps', 'exercise', 'food']);
@@ -54,10 +55,14 @@ export function averageText(id: TrendId, value: number): Figure {
   return { text: written(id, v), unit: unit(id, v) };
 }
 
-/** The answer of one day, as it was given. */
-export function answerFigure(id: TrendId, value: number, c?: CheckIn): Figure {
+/** The answer of one day, as it was given, or without one what the watch says. */
+export function answerFigure(id: TrendId, value: number, c?: CheckIn, workouts?: readonly Workout[] | null): Figure {
   if (id !== 'exercise') return { text: written(id, value), unit: unit(id, value) };
-  if (c?.exercise !== 'done') return { text: c?.exercise === 'rest' ? 'Rest day' : 'None', unit: '' };
+  if (!c) {
+    const type = typeOf(workouts ?? []);
+    return { text: type ? TYPE_LABEL[type] : 'Exercise', unit: '' };
+  }
+  if (c.exercise !== 'done') return { text: c.exercise === 'rest' ? 'Rest day' : 'None', unit: '' };
   return { text: TYPE_LABEL[c.exerciseType!], unit: '' };
 }
 

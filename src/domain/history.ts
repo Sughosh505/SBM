@@ -77,6 +77,12 @@ export function goalsOn(h: History, day: Day, today: Day): Targets {
 export const totalStars = (h: History): number =>
   [...h.results.values()].reduce((n, r) => n + r.starCount, 0);
 
+/** Was there exercise on this day? The check-in knows, and without one the watch does. */
+export function moved(h: History, day: Day): boolean {
+  const c = h.byDay.get(day);
+  return c ? c.exercise === 'done' : !!h.health.get(day)?.workouts?.length;
+}
+
 /** Days in a row with a check-in, ending on `until`, or the day before while that one is open. */
 export function streak(h: History, until: Day): number {
   let day = h.byDay.has(until) ? until : addDays(until, -1);
@@ -147,7 +153,7 @@ export function summariseWeek(h: History, anyDay: Day, now: Date): WeekSummary {
       sum(done.map((c) => c.steps)) + sum(watch.map((w) => w.steps ?? 0)),
       targets.steps * 7,
     ),
-    exercise: effort(done.filter((c) => c.exercise === 'done').length, targets.exerciseDays),
+    exercise: effort(days.filter((d) => moved(h, d)).length, targets.exerciseDays),
     food: effort(sum(results.map((r) => r.food)), targets.foodPoints * 7),
   };
 }

@@ -32,7 +32,8 @@ The rules are in `src/domain/stats.ts`, `chart.ts` and `trendText.ts`, with test
 - A day without an answer has no bar, only a small dash. None at all still has a sliver of a bar. It is never zero and not in the average.
 - Every day has the goal of that day behind it. A day without a check-in has the goals of the check-in before
   it, and today and later have the goals in force now (`goalsOn` in `history.ts`).
-- Steps and sleep from the watch count in the average also without a check-in, and earn no star.
+- Steps, sleep and workouts from the watch count also without a check-in, and earn no star. The watch does not say how
+  intense a workout was, so its bar only just reaches the line, and the card says so.
 - Steps of today are drawn, but are not in the average until the check-in is done, because the day goes on.
 - Exercise of this week is not compared with a whole week. The running week and the week someone joined are
   not in the 8 week average of exercise.
@@ -51,4 +52,6 @@ the two views slide, and the largest text without motion.
 - Days with only watch numbers were counted as stars.
 - The badge for a week of walking left out days without a check-in, so Home could say the weekly goal was
   reached while the badge did not.
+- A test tapped Food and Stats so fast that it never left Stats, 4 times in 40 on a busy computer. It now waits for
+  Food.
 - Without motion, the four colours of a badge were drawn over each other as one full ring.

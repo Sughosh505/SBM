@@ -1,10 +1,10 @@
-import { StarIcon } from '@phosphor-icons/react';
+import { StarIcon, WatchIcon } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import { memo, useId, useMemo } from 'react';
 import { useMe } from '@/data/me';
 import { addDays, dayStatus, toDay, weekday, type Day } from '@/domain/day';
-import { longDate, shortDate, TYPE_LABEL } from '@/domain/format';
-import { exerciseKinds, longTrend, weekStars, weekTrend, type Point, type TrendId } from '@/domain/stats';
+import { formatMinutes, longDate, shortDate, TYPE_LABEL } from '@/domain/format';
+import { exerciseKinds, longTrend, weekStars, weekTrend, workoutTotals, type Point, type TrendId } from '@/domain/stats';
 import { answerFigure, averageText, changeText, dayNote, lineText, STARRED, targetText, TREND_NAME, weekNote } from '@/domain/trendText';
 import { Roll } from '@/ui/Roll';
 import { Scrub } from '@/ui/Scrub';
@@ -40,7 +40,7 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
 
   const figure = (p: Point) => {
     if (p.value === null) return { text: '–', unit: '' };
-    return long ? averageText(id, p.value) : answerFigure(id, p.value, history.byDay.get(p.day));
+    return long ? averageText(id, p.value) : answerFigure(id, p.value, history.byDay.get(p.day), history.health.get(p.day)?.workouts);
   };
   const note = (p: Point) => {
     if (long) return weekNote(p);
@@ -61,6 +61,8 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
         : `Average of ${many(known, long ? 'week' : 'day')}`;
   const change = changeText(trend, long);
   const kinds = days ? exerciseKinds(history, monday) : [];
+  const watchOnly = days && points.some((p) => p.value !== null && !p.logged);
+  const workouts = useMemo(() => (id === 'exercise' ? workoutTotals(history, monday, long ? 8 : 1) : []), [history, id, monday, long]);
   const Chart = (
     <Scrub
       label={`${name}, ${long ? 'week by week' : 'day by day'}`}
@@ -122,12 +124,31 @@ export const TrendCard = memo(function TrendCard({ id, monday, long, now, at, on
             )}
           </p>
         )}
-        {kinds.length > 0 && <p className="text-soft">{kinds.map((k, i) => `${i ? TYPE_LABEL[k.type].toLowerCase() : TYPE_LABEL[k.type]} ${k.days}`).join(', ')}. A taller bar was harder.</p>}
+        {kinds.length > 0 && <p className="text-soft">{kinds.map((k, i) => `${i ? TYPE_LABEL[k.type].toLowerCase() : TYPE_LABEL[k.type]} ${k.days}`).join(', ')}. A taller bar was harder.{watchOnly && ' A day that only the watch knows has a low bar.'}</p>}
         {change && <p className="text-soft">{change}.</p>}
         <p className="mt-1 text-sm text-quiet">
           {long && id === 'exercise' ? `Goal: ${many(targets.exerciseDays, 'day')} a week.` : targetText(id, targets)} {lineText(trend, long)}
           {trend.goalChanged && ' Your goal changed along the way, so the line moves too.'}
         </p>
+        {workouts.length > 0 && (
+          <div className="mt-4 border-t border-line pt-3">
+            <h3 className="flex items-center gap-2 font-medium">
+              <WatchIcon className="shrink-0 text-xl text-soft" aria-hidden />
+              On your watch
+            </h3>
+            <ul className="mt-1.5 flex flex-col gap-1.5">
+              {workouts.map((w) => (
+                <li key={w.name} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-soft">{w.name}</span>
+                  <span className="ml-auto">
+                    <span className="text-sm text-quiet">{many(w.times, 'time')} </span>
+                    <span className="font-semibold">{formatMinutes(w.minutes)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* The same numbers without the picture. */}

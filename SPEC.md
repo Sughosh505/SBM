@@ -99,7 +99,7 @@ The goals in force are stored with each check-in, so changing a goal never rewri
 
 **Home.** Greeting, total stars, weigh-in card when the last one is 7 or more days old, one live tile
 for each pillar with today's number and its last seven days (yesterday never stands in for today, and
-steps go up while someone walks), the check-in button with when it closes or opens, the week
+steps go up while someone walks, and exercise names a workout as soon as the watch has it), the check-in button with when it closes or opens, the week
 with arrows and swiping to earlier weeks, each day's status (tap for that day's answers), the four
 daily goals, weekly effort for sleep, steps, exercise and food, and update weight. Pulling down
 refreshes. A bar at the bottom leads to Home, Meals, Food, Stats and Profile.
@@ -113,7 +113,8 @@ away for today, and for yesterday until its check-in closes at 18:00.
 day that adds up exactly to the default goals.
 
 **Stats.** *Effort*: week picker, day score, and one bar chart for every check-in question with
-its target as a dashed line, average and stars, plus an 8 week view of weekly averages. *Progress*: weight from
+its target as a dashed line, average and stars, plus an 8 week view of weekly averages. Below exercise stands what the
+watch recorded: each kind of workout, how often and how long. *Progress*: weight from
 start to next milestone, the BMI scale with its five ranges and what they mean, weigh-ins as bars, badges.
 
 **Profile.** Name, height, goals, reminders, watch connection, help, sign out, app version.
@@ -176,6 +177,8 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 - Of workouts that share time only one counts: the one that says what it was, then the longest.
 - The kind settles the type of exercise where it can: a run is Endurance, weights are Strength, both on one day are
   Hybrid. For yoga and the like the type is asked.
+- A day without a check-in counts as an exercise day of its week when the watch recorded a workout. It earns no star.
+  With a check-in only the answer counts.
 - Workouts fill in the check-in while it is being answered. A saved answer about exercise does not change by itself.
 
 ## 10. Accounts
@@ -209,4 +212,4 @@ the answers.
 
 Google sign-in, a shared view for both people, reading steps while the app is closed, languages
 other than English, a library of guides and recipes. Built on the workouts: how intense they were from the heart
-rate, workouts on Home and in Stats, distance and pace, and a saved check-in that follows a later workout.
+rate, distance and pace, and a saved check-in that follows a later workout.
