@@ -3,7 +3,7 @@ import { Arrive } from '@/ui/Arrive';
 import { TabBar, TABS } from './TabBar';
 import { usePageWay } from './way';
 
-/** The four main pages, with the bar to move between them. */
+/** The five main pages, with the bar to move between them. */
 export function Shell() {
   const { pathname } = useLocation();
   const way = usePageWay();

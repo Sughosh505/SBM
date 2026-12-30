@@ -10,7 +10,8 @@ const KEY = 'sbm.tryout';
 
 /** Takes the place of the database in a copy that has none, so it can still be tried. */
 export const phone = {
-  load: async (): Promise<Snapshot> => JSON.parse(localStorage.getItem(KEY)!),
+  // What was filled before there were meals has none.
+  load: async (): Promise<Snapshot> => ({ meals: [], ...JSON.parse(localStorage.getItem(KEY)!) }),
   send: async (change: Change): Promise<SendResult> => {
     localStorage.setItem(KEY, JSON.stringify(apply(await phone.load(), change)));
     return 'sent';
@@ -29,6 +30,7 @@ export function fillPhone(id: string, name: string, today: Day, examples: boolea
         // Today so far, as a watch would have sent it.
         health: [...health, { day: today, steps: 9_480, sleepMinutes: 430 }],
         weights,
+        meals: [],
       }
     : {
         profile: { ...profile, heightCm: null, startWeightKg: null, goalWeightKg: null, firstDay: today, ready: false },
@@ -36,6 +38,7 @@ export function fillPhone(id: string, name: string, today: Day, examples: boolea
         checkIns: [],
         health: [],
         weights: [],
+        meals: [],
       };
   localStorage.setItem(KEY, JSON.stringify(snapshot));
 }

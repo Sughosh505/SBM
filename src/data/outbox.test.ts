@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_REMINDERS } from '@/domain/reminders';
+import { emptyMeal } from '@/domain/meals';
 import { perfect } from '@/domain/testing';
-import { DEFAULT_TARGETS } from '@/domain/types';
-import { apply, combine, type Change } from './changes';
+import { DEFAULT_TARGETS, type MealId } from '@/domain/types';
+import { apply, combine, keyOf, type Change } from './changes';
 import { createOutbox, type SendResult } from './outbox';
-import { fromCheckIn, fromProfile, fromTargets, toCheckIn, toTargets, type Snapshot } from './rows';
+import { fromCheckIn, fromMeal, fromProfile, fromTargets, toCheckIn, toMeal, toTargets, type Snapshot } from './rows';
 
 const shelf = () => {
   const m = new Map<string, string>();
@@ -100,6 +101,7 @@ describe('changes', () => {
     checkIns: [perfect('2026-12-24')],
     health: [{ day: '2026-12-24', steps: 5_000, sleepMinutes: 400 }],
     weights: [{ day: '2026-12-20', kg: 70 }],
+    meals: [],
   };
   it('show at once, in day order', () => {
     const s = [checkin('2026-12-23', 5), checkin('2026-12-24', 6), weight('2026-12-20', 69.5)].reduce(apply, snapshot);
@@ -110,6 +112,15 @@ describe('changes', () => {
     const health: Change = { kind: 'health', days: [{ day: '2026-12-24', steps: 6_000, sleepMinutes: null }] };
     expect(apply(snapshot, health).health).toEqual([{ day: '2026-12-24', steps: 6_000, sleepMinutes: 400 }]);
   });
+  it('replace a meal, and leave the other meals and days alone', () => {
+    const meal = (day: string, id: MealId, protein: number): Change => ({ kind: 'meal', meal: { ...emptyMeal(day, id), protein } });
+    const changes = [meal('2026-12-24', 'lunch', 1), meal('2026-12-24', 'dinner', 2), meal('2026-12-23', 'lunch', 3), meal('2026-12-24', 'lunch', 4)];
+    expect(changes.reduce(apply, snapshot).meals.map((m) => [m.day, m.meal, m.protein])).toEqual([
+      ['2026-12-24', 'dinner', 2], ['2026-12-23', 'lunch', 3], ['2026-12-24', 'lunch', 4],
+    ]);
+    // Without internet each of them waits on its own.
+    expect(new Set(changes.map(keyOf)).size).toBe(3);
+  });
   it('join profile edits instead of replacing them', () => {
     const joined = combine({ kind: 'profile', patch: { heightCm: 170 } }, { kind: 'profile', patch: { ready: true } });
     expect(joined).toEqual({ kind: 'profile', patch: { heightCm: 170, ready: true } });
@@ -118,8 +129,10 @@ describe('changes', () => {
 
 describe('rows', () => {
   it('survive the trip to the database and back', () => {
-    const c = perfect('2026-12-24', { exercise: 'rest', exerciseType: null, intensity: null, water: 2.25 });
+    const c = perfect('2026-12-24', { exercise: 'rest', exerciseType: null, intensity: null, water: 2.25, fromMeals: ['protein', 'water'] });
     expect(toCheckIn(fromCheckIn(c))).toEqual(c);
+    const snack = { ...emptyMeal('2026-12-24', 'extra-1', 'Tea'), milk: 0.5 };
+    expect(toMeal(fromMeal(snack))).toEqual(snack);
     expect(toTargets(fromTargets(DEFAULT_TARGETS))).toEqual(DEFAULT_TARGETS);
   });
   it('send only the parts of the profile that changed', () => {

@@ -31,7 +31,7 @@ go of it, and the water in the glass.
 
 | # | Motion | Where | State |
 |---|---|---|---|
-| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home | works |
+| 1 | Tiles arrive one after the other, bars grow, the exercise line draws itself, numbers run up | Home. Bars and digits also follow what is added in Meals | works |
 | 2 | The white circle leaves for the tab with the tap itself, its icon fills in, the page slides the same way | Tab bar. The white pill also in the switches of Stats | works |
 | 3 | Buttons give under the finger. Saving says so, then a tick draws itself | Everywhere | works |
 | 4 | The four bars of the mark breathe while data loads, and the page appears in the same places | Everywhere | works |
@@ -44,7 +44,7 @@ go of it, and the water in the glass.
 | 11 | The ruler glides and snaps with a soft tick, number and bar follow | Check-in, setup | works |
 | 12 | Passing the goal lights the line, pops a star and gives a firm tap. For food a tick, since single foods earn no star | Check-in | works |
 | 13 | The fill slides from one answer to the other and the tick pops in | Check-in | works |
-| 14 | A sheet springs up and can be dragged away | Check-in, profile, goals | works |
+| 14 | A sheet springs up and can be dragged away | Check-in, meals, profile, goals | works |
 | 15 | The day fills four bars, stars drop, the score runs up, four stars bring confetti | Finish | works |
 | 16 | The bars of a chart grow once, one after the other, when it is first reached | Stats | works |
 | 17 | A finger along the bars reads any day, the number rolls with it | Stats | works |
@@ -55,7 +55,7 @@ go of it, and the water in the glass.
 | 22 | The switch slides and the bell swings | Reminders | works |
 | 23 | An example of the reminder drops in | Reminders | works |
 | 24 | The ring turns while the watch is read, closes into a tick, digits roll | Watch | works |
-| 25 | A glass fills with the water of the day and is full at the goal. It sloshes, then comes to rest | Check-in, water | works |
+| 25 | A glass fills with the water of the day and is full at the goal. It sloshes, then comes to rest | Check-in, water, and Meals | works |
 | 26 | The moon climbs behind the bars with every hour slept, and the stars come out | Check-in, sleep | works |
 | 27 | The needle swings from the left end of the BMI scale to its place, once | Stats | works |
 | 28 | A page opened from another comes in from the right, and the one under it comes back from the left | Goals, reminders, watch, help, weigh-in | works |

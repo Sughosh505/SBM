@@ -65,6 +65,39 @@ it('takes as much water as the slider has', async () => {
   expect(await save('checkins', checkInRow({ water: 8 }))).toBe('saved');
 });
 
+const mealRow = (change: Record<string, unknown> = {}) => ({ day: today(), meal: 'lunch', name: null, protein: 1, fiber: 0.5, starch: 1, fun: 0, milk: 0, water: 0, ...change });
+
+it('keeps every meal of a day apart, and saving one again replaces only that one', async () => {
+  const drink = mealRow({ meal: 'water', protein: 0, fiber: 0, starch: 0, water: 0.75 });
+  for (const row of [mealRow(), mealRow({ meal: 'extra-1', name: 'Tea' }), drink, mealRow({ day: today(-1) }), mealRow({ protein: 2 })]) {
+    expect(await save('meals', row)).toBe('saved');
+  }
+  expect(await mine('meals')).toEqual([mealRow({ day: today(-1) }), mealRow({ meal: 'extra-1', name: 'Tea' }), mealRow({ protein: 2 }), drink]);
+});
+
+it.each([
+  ['a meal nobody knows', { meal: 'brunch' }],
+  ['more meals than a day has room for', { meal: 'extra-13', name: 'Snack' }],
+  ['a meal of your own before the first', { meal: 'extra-0', name: 'Snack' }],
+  ['more servings than the check-in can hold', { starch: 8.5 }],
+  ['less than nothing in a meal', { fun: -0.5 }],
+  ['a name made of spaces', { meal: 'extra-1', name: '  ' }],
+  ['water in a meal', { water: 0.25 }],
+  ['food in the water', { meal: 'water', water: 1 }],
+])('refuses %s', async (_, change) => {
+  expect(await save('meals', mealRow(change))).toBe(`refused ${CHECK}`);
+});
+
+it('remembers which answers follow the meals, and takes a check-in from an app that does not know about them', async () => {
+  const day = today(-2);
+  expect(await save('checkins', checkInRow({ day, from_meals: ['protein', 'water'] }))).toBe('saved');
+  const kept = async () => (await mine('checkins')).find((c: { day: string }) => c.day === day).from_meals;
+  expect(await kept()).toEqual(['protein', 'water']);
+  expect(await save('checkins', checkInRow({ day, from_meals: ['steps'] }))).toBe(`refused ${CHECK}`);
+  expect(await save('checkins', checkInRow({ day }))).toBe('saved');
+  expect(await kept()).toBeNull();
+});
+
 it('refuses impossible weights and goals', async () => {
   expect(await save('weights', { day: today(), kg: 29.9 })).toBe(`refused ${CHECK}`);
   expect(await save('targets', { exercise_days: 8 })).toBe(`refused ${CHECK}`);

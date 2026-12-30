@@ -1,6 +1,6 @@
 import type { Day } from '@/domain/day';
 import { readReminders, type ReminderSettings } from '@/domain/reminders';
-import type { CheckIn, HealthDay, Targets, Weight } from '@/domain/types';
+import type { CheckIn, HealthDay, Meal, Targets, Weight } from '@/domain/types';
 
 export interface Profile {
   id: string;
@@ -21,6 +21,7 @@ export interface Snapshot {
   checkIns: CheckIn[];
   health: HealthDay[];
   weights: Weight[];
+  meals: Meal[];
 }
 
 type Row = Record<string, unknown>;
@@ -85,6 +86,7 @@ export const toCheckIn = (r: Row): CheckIn => ({
   milk: r.milk as number,
   water: r.water as number,
   targets: r.targets as Targets,
+  fromMeals: (r.from_meals ?? []) as CheckIn['fromMeals'],
 });
 
 export const fromCheckIn = (c: CheckIn): Row => ({
@@ -104,6 +106,7 @@ export const fromCheckIn = (c: CheckIn): Row => ({
   milk: c.milk,
   water: c.water,
   targets: c.targets,
+  from_meals: c.fromMeals ?? [],
 });
 
 export const toHealth = (r: Row): HealthDay => ({
@@ -120,3 +123,8 @@ export const fromHealth = (h: HealthDay): Row => ({
 
 export const toWeight = (r: Row): Weight => ({ day: r.day as Day, kg: r.kg as number });
 export const fromWeight = (w: Weight): Row => ({ day: w.day, kg: w.kg });
+
+/** The columns of a meal are called what the app calls them. */
+export const toMeal = ({ day, meal, name, protein, fiber, starch, fun, milk, water }: Row): Meal =>
+  ({ day, meal, name, protein, fiber, starch, fun, milk, water }) as Meal;
+export const fromMeal = (m: Meal): Row => ({ ...m });

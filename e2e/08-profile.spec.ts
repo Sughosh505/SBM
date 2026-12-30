@@ -271,7 +271,7 @@ test('help answers one question at a time, and can be linked to', async ({ page 
   await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
   const questions = page.getByRole('main').getByRole('heading', { level: 2 });
   await expect(questions).toHaveText([
-    'When can I check in?', 'Can I change an answer later?', 'What are the stars?', 'What are food points?', 'What is a serving?',
+    'When can I check in?', 'Can I change an answer later?', 'Can I add my food during the day?', 'What are the stars?', 'What are food points?', 'What is a serving?',
     'Does a rest day cost me a star?', 'What does the day score mean?', 'What happens if I miss a day?', 'What happens without internet?',
     'Why are my steps or my sleep missing?', 'Why did a reminder not come?', 'Who can see my answers?', 'I forgot my password',
   ]);
@@ -295,6 +295,7 @@ test('help answers one question at a time, and can be linked to', async ({ page 
   await expect(page).toHaveURL('/profile/help');
 
   for (const [question, label, path] of [
+    ['Can I add my food during the day?', 'Open Meals', '/meals'],
     ['What is a serving?', 'Open the food guide', '/food'],
     ['Why are my steps or my sleep missing?', 'Open Watch', '/profile/watch'],
     ['Why did a reminder not come?', 'Open Reminders', '/profile/reminders'],

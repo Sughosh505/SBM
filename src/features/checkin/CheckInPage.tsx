@@ -14,7 +14,7 @@ import { Button, IconButton } from '@/ui/Button';
 import { Flow, QuestionTitle } from '@/ui/Flow';
 import { TONE } from '@/ui/tone';
 import { Celebration } from './Celebration';
-import { dropDraft, finish, followsWatch, fromCheckIn, keepDraft, loadDraft, shownValue, type Measured, type Working } from './draft';
+import { dropDraft, finish, follows, fromCheckIn, isKnown, keepDraft, loadDraft, shownValue, type Known, type Seen, type Working } from './draft';
 import { answerText, QUESTION_TONE, SHORT } from './labels';
 import { AmountStep, ChoiceStep } from './Steps';
 
@@ -45,7 +45,7 @@ export function CheckInPage() {
   const changed = view === 'review' && edited?.saved ? edited.id : null;
 
   const targets = saved?.targets ?? me.targets;
-  const watch = me.history.health.get(day);
+  const seen: Seen = { watch: me.history.health.get(day), eaten: me.history.eaten.get(day) };
   const questions = flow(working.answers);
   const index = Math.max(0, questions.findIndex((q) => q.id === working.at));
   const q = questions[index]!;
@@ -71,7 +71,7 @@ export function CheckInPage() {
     if (!saved) keepDraft(me.profile.id, next);
   }
   const answer = (id: QuestionId, value: unknown) => {
-    const typed = id === 'steps' || id === 'sleepMinutes' ? [...new Set<Measured>([...working.typed, id])] : working.typed;
+    const typed = isKnown(id) ? [...new Set<Known>([...working.typed, id])] : working.typed;
     update({ ...working, answers: { ...working.answers, [id]: value }, typed });
   };
 
@@ -84,7 +84,7 @@ export function CheckInPage() {
 
   /** Moves on, and keeps the number that was on screen even when it was never touched. */
   const next = async () => {
-    const answers = q.kind === 'amount' ? { ...working.answers, [q.id]: shownValue(working, q, targets, watch) } : working.answers;
+    const answers = q.kind === 'amount' ? { ...working.answers, [q.id]: shownValue(working, q, targets, seen) } : working.answers;
     const settled = { ...working, answers };
     const following = after(answers);
     if (following) {
@@ -92,7 +92,7 @@ export function CheckInPage() {
       update({ ...settled, at: following.id });
       return;
     }
-    const checkIn = finish(settled, targets, watch);
+    const checkIn = finish(settled, targets, seen);
     if (!checkIn) return;
     setBusy(true);
     setProblem(false);
@@ -154,9 +154,9 @@ export function CheckInPage() {
     );
   }
 
-  const value = q.kind === 'amount' ? shownValue(working, q, targets, watch) : working.answers[q.id];
+  const value = q.kind === 'amount' ? shownValue(working, q, targets, seen) : working.answers[q.id];
   const last = !after(working.answers);
-  const nothing = q.kind === 'amount' && value === 0 && !followsWatch(working, q.id, watch);
+  const nothing = q.kind === 'amount' && value === 0 && !follows(working, q.id, seen);
   const label = last ? 'Save' : 'Next';
 
   return (
@@ -193,6 +193,7 @@ export function CheckInPage() {
             working={working}
             targets={targets}
             now={now}
+            seen={seen}
             onChange={(v) => answer(q.id, v)}
             onFollow={() => update({ ...working, typed: working.typed.filter((t) => t !== q.id) })}
           />

@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ask, checkInRow, newPerson, put, refusal, sql, today, type Someone } from './local';
 
-const TABLES = ['profiles', 'targets', 'checkins', 'health_days', 'weights'] as const;
+const TABLES = ['profiles', 'targets', 'checkins', 'health_days', 'weights', 'meals'] as const;
 const owner = (table: string) => (table === 'profiles' ? 'id' : 'user_id');
 const DENIED = '42501';
+const NOTHING = { protein: 0, fiber: 0, starch: 0, fun: 0, milk: 0, water: 0 };
 
 let asha: Someone;
 let ben: Someone;
@@ -14,8 +15,9 @@ beforeAll(async () => {
     ask('save', { key: asha.key, body: { table: 'checkins', rows: [checkInRow()] } }),
     ask('save', { key: asha.key, body: { table: 'health_days', rows: [{ day: today(), steps: 9_481, sleep_minutes: 455 }] } }),
     ask('save', { key: asha.key, body: { table: 'weights', rows: [{ day: today(), kg: 71.4 }] } }),
+    ask('save', { key: asha.key, body: { table: 'meals', rows: [{ ...NOTHING, day: today(), meal: 'lunch', protein: 1.5 }] } }),
   ]);
-  expect(saved.map((s) => s.status)).toEqual([204, 204, 204]);
+  expect(saved.map((s) => s.status)).toEqual([204, 204, 204, 204]);
 });
 
 describe('through the server', () => {
@@ -26,13 +28,14 @@ describe('through the server', () => {
     for (const table of ['checkins', 'health_days', 'weights']) {
       expect(body[table].map((r: { user_id: string }) => r.user_id)).toEqual([asha.id]);
     }
+    expect(body.meals).toEqual([{ ...NOTHING, day: today(), meal: 'lunch', name: null, protein: 1.5 }]);
   });
 
   it('shows the other person nothing of it', async () => {
     const { status, body } = await ask('me', { key: ben.key });
     expect(status).toBe(200);
     expect(JSON.stringify(body)).not.toContain(asha.id);
-    expect([body.checkins, body.health_days, body.weights]).toEqual([[], [], []]);
+    expect([body.checkins, body.health_days, body.weights, body.meals]).toEqual([[], [], [], []]);
   });
 
   it('is closed to anyone signed out', async () => {
@@ -85,7 +88,7 @@ describe.each(TABLES)('the database itself, %s', (table) => {
   });
 
   it('lets nobody change or delete a row of the other person', async () => {
-    const change = { profiles: "display_name = 'X'", targets: 'steps = 1000', checkins: 'steps = 1', health_days: 'steps = 1', weights: 'kg = 30' }[table];
+    const change = { profiles: "display_name = 'X'", targets: 'steps = 1000', checkins: 'steps = 1', health_days: 'steps = 1', weights: 'kg = 30', meals: 'protein = 8' }[table];
     expect(await sql(`update public.${table} set ${change} where ${owner(table)} = $1 returning 1`, [asha.id], ben.id)).toEqual([]);
     expect(await refusal(sql(`delete from public.${table}`, [], ben.id))).toBe(DENIED);
     expect(await sql(`select 1 from public.${table} where ${owner(table)} = $1`, [asha.id])).toHaveLength(1);
@@ -99,18 +102,20 @@ describe('the database itself', () => {
       expect(await refusal(put('checkins', { user_id: asha.id, ...checkInRow({ day }) }, as))).toBe(DENIED);
       expect(await refusal(put('health_days', { user_id: asha.id, day, steps: 1 }, as))).toBe(DENIED);
       expect(await refusal(put('weights', { user_id: asha.id, day, kg: 60 }, as))).toBe(DENIED);
+      expect(await refusal(put('meals', { user_id: asha.id, day, meal: 'dinner', ...NOTHING }, as))).toBe(DENIED);
     }
   });
 
   it('does not let a person hand over a row, make a profile, or move the joining day', async () => {
     const tries = [
       sql('update public.weights set user_id = $1', [ben.id], asha.id),
+      sql('update public.meals set user_id = $1', [ben.id], asha.id),
       sql('update public.targets set user_id = $1', [ben.id], asha.id),
       sql("update public.profiles set first_day = '2020-01-01'", [], asha.id),
       put('profiles', { id: asha.id, display_name: 'Me', first_day: today() }, asha.id),
       put('targets', { user_id: asha.id }, asha.id),
     ];
-    expect(await Promise.all(tries.map(refusal))).toEqual([DENIED, DENIED, DENIED, DENIED, DENIED]);
+    expect(await Promise.all(tries.map(refusal))).toEqual([DENIED, DENIED, DENIED, DENIED, DENIED, DENIED]);
   });
 
   it('keeps accounts, keys and settings out of reach', async () => {

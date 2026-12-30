@@ -1,5 +1,6 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
-import { useEffect, useRef } from 'react';
+import { clsx } from 'clsx';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { tap } from '@/native/haptics';
 import { Ruler } from './Ruler';
 import type { Tape } from './Ruler';
@@ -47,8 +48,16 @@ export function Stepper(props: Props) {
   );
 }
 
+interface HoldProps {
+  label: string;
+  disabled: boolean;
+  act: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
 /** Keeps going while it is held down, and speeds up. */
-function Hold({ label, disabled, act, children }: { label: string; disabled: boolean; act: () => void; children: React.ReactNode }) {
+export function Hold({ label, disabled, act, className = 'size-14', children }: HoldProps) {
   const timer = useRef<number>(undefined);
   const held = useRef(false);
   const go = useRef(act);
@@ -82,7 +91,7 @@ function Hold({ label, disabled, act, children }: { label: string; disabled: boo
         if (!held.current) act();
         held.current = false;
       }}
-      className="press grid size-14 shrink-0 place-content-center rounded-full glass text-xl text-text"
+      className={clsx('press grid shrink-0 place-content-center rounded-full glass text-xl text-text', className)}
     >
       {children}
     </button>

@@ -48,9 +48,9 @@ export default async function steps(w) {
   await w.see('100 points');
   await w.shot('05-3-day');
   await w.click('button', 'Close');
-  for (const [tab, title] of [['Food', 'Food guide'], ['Stats', 'Stats'], ['Profile', 'Profile'], ['Home', 'Good evening, Asha']]) {
+  for (const [tab, title] of [['Meals', 'Meals'], ['Food', 'Food guide'], ['Stats', 'Stats'], ['Profile', 'Profile'], ['Home', 'Good evening, Asha']]) {
     await w.click('link', tab);
     await w.find('heading', title);
   }
-  w.say('the day opens with its answers, and the four tabs lead where they say');
+  w.say('the day opens with its answers, and the five tabs lead where they say');
 }

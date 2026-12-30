@@ -23,6 +23,12 @@ export function answers(t: Targets): Answer[] {
       text: 'Yes, until that check-in closes. Tap "Check-in complete" on Home, then the answer. After that the day can only be read.',
     },
     {
+      id: 'meals',
+      question: 'Can I add my food during the day?',
+      text: 'Yes, in Meals. Add the servings after each meal and count your water by the glass. The check-in then starts from what they add up to. A meal added after the check-in still counts until 6\u00a0pm the next day, except where you set a number by hand.',
+      link: { to: '/meals', label: 'Open Meals' },
+    },
+    {
       id: 'stars',
       question: 'What are the stars?',
       text: 'Up to four a day: sleep within one hour of your goal or longer, at least 95% of your step goal, exercise or a planned rest day, and reaching your food points goal.',

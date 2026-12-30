@@ -6,6 +6,7 @@ import { TryOut } from '@/features/auth/TryOut';
 import { CheckInPage } from '@/features/checkin/CheckInPage';
 import { FoodGuide } from '@/features/food/FoodGuide';
 import { Home } from '@/features/home/Home';
+import { Meals } from '@/features/meals/Meals';
 import { Goals } from '@/features/profile/Goals';
 import { Help } from '@/features/profile/Help';
 import { Profile } from '@/features/profile/Profile';
@@ -29,6 +30,7 @@ const routes: RouteObject[] = [
             element: <Shell />,
             children: [
               { path: '/', element: <Home /> },
+              { path: '/meals', element: <Meals /> },
               { path: '/food', element: <FoodGuide /> },
               { path: '/stats', element: <Stats /> },
               { path: '/profile', element: <Profile /> },

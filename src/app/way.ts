@@ -4,7 +4,7 @@ import type { Day } from '@/domain/day';
 /** 1 comes in from the right, -1 from the left, 0 is simply there. */
 export type Way = 1 | -1 | 0;
 
-const TABS = ['/', '/food', '/stats', '/profile'];
+const TABS = ['/', '/meals', '/food', '/stats', '/profile'];
 const OVER = ['/weigh-in', '/profile/goals', '/profile/reminders', '/profile/watch', '/profile/help'];
 
 /**

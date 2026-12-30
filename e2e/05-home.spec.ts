@@ -256,7 +256,7 @@ test('the tab bar', async ({ page }) => {
   const who = await makePerson({ firstDay: day(-3) });
   await enter(page, who);
   const nav = page.getByRole('navigation', { name: 'Main' });
-  for (const [name, path] of [['Food', '/food'], ['Stats', '/stats'], ['Profile', '/profile'], ['Home', '/']] as const) {
+  for (const [name, path] of [['Meals', '/meals'], ['Food', '/food'], ['Stats', '/stats'], ['Profile', '/profile'], ['Home', '/']] as const) {
     await nav.getByRole('link', { name }).click();
     await expect(page).toHaveURL(path);
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');

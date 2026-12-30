@@ -161,13 +161,13 @@ export const guideInHash = (hash: string): GuideId | null => GUIDES.find((g) => 
 
 type Counted = Pick<Targets, 'protein' | 'fiber' | 'starch' | 'milk' | 'fun' | 'water'>;
 
-export interface Meal {
+export interface SampleMeal {
   name: string;
   items: { food: string; servings: Partial<Counted> }[];
 }
 
 /** A day that adds up exactly to the default goals. A test keeps it that way. */
-export const SAMPLE_DAY: readonly Meal[] = [
+export const SAMPLE_DAY: readonly SampleMeal[] = [
   {
     name: 'Breakfast',
     items: [

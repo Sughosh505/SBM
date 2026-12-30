@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { formatNumber } from '@/domain/format';
-import { SAMPLE_DAY, sampleTotals, type Meal } from '@/domain/guide';
+import { SAMPLE_DAY, sampleTotals, type SampleMeal } from '@/domain/guide';
 import { tap } from '@/native/haptics';
 import { MOVE } from '@/ui/springs';
 
@@ -16,8 +16,8 @@ const ROWS: { key: Counted; name: string }[] = [
   { key: 'water', name: 'Water' },
 ];
 const TOTAL = sampleTotals();
-const share = (meal: Meal, key: Counted) => meal.items.reduce((sum, item) => sum + (item.servings[key] ?? 0), 0);
-const adds = (meal: Meal) =>
+const share = (meal: SampleMeal, key: Counted) => meal.items.reduce((sum, item) => sum + (item.servings[key] ?? 0), 0);
+const adds = (meal: SampleMeal) =>
   ROWS.flatMap(({ key, name }) => {
     const n = share(meal, key);
     return n ? `${formatNumber(n)} ${key === 'water' ? 'litres of water' : name.toLowerCase()}` : [];

@@ -1,4 +1,4 @@
-import { BowlFoodIcon, ChartBarIcon, HouseIcon, UserIcon } from '@phosphor-icons/react';
+import { BowlFoodIcon, ChartBarIcon, ForkKnifeIcon, HouseIcon, UserIcon } from '@phosphor-icons/react';
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { POP } from '@/ui/springs';
 
 export const TABS = [
   { to: '/', label: 'Home', Icon: HouseIcon },
+  { to: '/meals', label: 'Meals', Icon: ForkKnifeIcon },
   { to: '/food', label: 'Food', Icon: BowlFoodIcon },
   { to: '/stats', label: 'Stats', Icon: ChartBarIcon },
   { to: '/profile', label: 'Profile', Icon: UserIcon },
@@ -20,7 +21,7 @@ export function TabBar({ at }: { at: number }) {
   if (page !== at) setAim({ page: at, aim: at });
   return (
     <nav aria-label="Main" className="fixed inset-x-5 bottom-(--edge-bottom) z-10 mx-auto flex max-w-sm rounded-full glass-over p-1.5">
-      <span aria-hidden className="slide spring-snap absolute top-2 left-1.5 w-[calc((100%-0.75rem)/4)]" style={slideX(`${aim * 100}%`)}>
+      <span aria-hidden className="slide spring-snap absolute top-2 left-1.5 w-[calc((100%-0.75rem)/5)]" style={slideX(`${aim * 100}%`)}>
         <span className="mx-auto block size-10 rounded-full bg-text" />
       </span>
       {TABS.map(({ to, label, Icon }, i) => {

@@ -1,11 +1,12 @@
 import type { Day } from '@/domain/day';
-import type { CheckIn, HealthDay, Targets, Weight } from '@/domain/types';
+import type { CheckIn, HealthDay, Meal, Targets, Weight } from '@/domain/types';
 import type { ProfilePatch, Snapshot } from './rows';
 
 /** Something the person did that has to reach the database. */
 export type Change =
   | { kind: 'checkin'; checkIn: CheckIn }
   | { kind: 'weight'; weight: Weight }
+  | { kind: 'meal'; meal: Meal }
   | { kind: 'health'; days: HealthDay[] }
   | { kind: 'targets'; targets: Targets }
   | { kind: 'profile'; patch: ProfilePatch };
@@ -13,6 +14,7 @@ export type Change =
 /** Two changes with the same key are about the same thing. */
 export const keyOf = (c: Change): string => {
   if (c.kind === 'checkin') return `checkin:${c.checkIn.day}`;
+  if (c.kind === 'meal') return `meal:${c.meal.day}:${c.meal.meal}`;
   return c.kind === 'weight' ? `weight:${c.weight.day}` : c.kind;
 };
 
@@ -48,6 +50,10 @@ export function apply(s: Snapshot, c: Change): Snapshot {
       return { ...s, checkIns: put(s.checkIns, c.checkIn) };
     case 'weight':
       return { ...s, weights: put(s.weights, c.weight) };
+    case 'meal': {
+      const { day, meal } = c.meal;
+      return { ...s, meals: [...s.meals.filter((m) => m.day !== day || m.meal !== meal), c.meal] };
+    }
     case 'health': {
       const known = new Map(s.health.map((h) => [h.day, h]));
       return { ...s, health: put(s.health, ...c.days.map((h) => mergeHealth(known.get(h.day), h))) };

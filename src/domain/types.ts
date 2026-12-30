@@ -40,10 +40,29 @@ export interface Answers {
   water: number;
 }
 
+/** The servings that a meal is made of. */
+export const SERVINGS = ['protein', 'fiber', 'starch', 'fun', 'milk'] as const;
+export type Serving = (typeof SERVINGS)[number];
+/** The answers that what was added during the day fills in. */
+export const EATEN = [...SERVINGS, 'water'] as const;
+export type EatenId = (typeof EATEN)[number];
+
+export type MealId = 'breakfast' | 'lunch' | 'dinner' | 'water' | `extra-${number}`;
+
+/** One meal of a day. Water is counted for the whole day, as if it were a meal of its own. */
+export interface Meal extends Record<EatenId, number> {
+  day: Day;
+  meal: MealId;
+  /** Only a meal that the person added has a name of its own. */
+  name: string | null;
+}
+
 export interface CheckIn extends Answers {
   day: Day;
   sleepSource: Source;
   stepsSource: Source;
+  /** The answers that follow the meals. Missing on a check-in from before there were meals. */
+  fromMeals?: EatenId[];
   targets: Targets;
 }
 

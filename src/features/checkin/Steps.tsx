@@ -1,4 +1,4 @@
-import { QuestionIcon, WatchIcon } from '@phosphor-icons/react';
+import { ForkKnifeIcon, QuestionIcon, WatchIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useMe } from '@/data/me';
 import { addDays, weekOf } from '@/domain/day';
@@ -16,7 +16,7 @@ import { Sheet } from '@/ui/Sheet';
 import { Stepper } from '@/ui/Stepper';
 import { TAPES } from '@/ui/tapes';
 import { Portions, Tips } from '../food/Portions';
-import { followsWatch, shownValue, watchValue, type Working } from './draft';
+import { follows, isEaten, seenValue, shownValue, type Seen, type Working } from './draft';
 import { Glass } from './Glass';
 import { choicesFor, HELP, QUESTION_TONE, SHORT } from './labels';
 import { NightSky } from './NightSky';
@@ -26,20 +26,22 @@ interface AmountProps {
   working: Working;
   targets: Targets;
   now: Date;
+  seen: Seen;
   onChange: (value: number) => void;
   onFollow: () => void;
 }
 
 const UNIT = { time: undefined, steps: undefined, servings: 'servings', litres: 'litres' } as const;
 
-export function AmountStep({ q, working, targets, now, onChange, onFollow }: AmountProps) {
+export function AmountStep({ q, working, targets, now, seen, onChange, onFollow }: AmountProps) {
   const { history } = useMe();
   const [help, setHelp] = useState(false);
   const { day } = working;
-  const watch = history.health.get(day);
-  const value = shownValue(working, q, targets, watch);
-  const fromWatch = followsWatch(working, q.id, watch);
-  const seen = watchValue(q.id, watch);
+  const value = shownValue(working, q, targets, seen);
+  const following = follows(working, q.id, seen);
+  const counted = seenValue(q.id, seen);
+  const Source = isEaten(q.id) ? ForkKnifeIcon : WatchIcon;
+  const source = q.id === 'water' ? 'Meals' : isEaten(q.id) ? 'your meals' : 'your watch';
   const goal = targets[q.id];
   const { text, hit } = verdict(q.id, value, targets);
   const tone = QUESTION_TONE(q.id);
@@ -50,7 +52,7 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
 
   const bars = Array.from({ length: 7 }, (_, i) => {
     const d = addDays(day, i - 6);
-    const known = history.byDay.get(d)?.[q.id] ?? watchValue(q.id, history.health.get(d));
+    const known = history.byDay.get(d)?.[q.id] ?? seenValue(q.id, { watch: history.health.get(d) });
     return { day: d, value: d === day ? value : known };
   });
 
@@ -109,17 +111,17 @@ export function AmountStep({ q, working, targets, now, onChange, onFollow }: Amo
           tone={tone}
           onChange={onChange}
         />
-        {seen !== null && (
+        {counted !== null && (
           <div className="-mt-3 flex min-h-12 items-center">
-            {fromWatch ? (
+            {following ? (
               <p className="flex items-center gap-2 text-soft">
-                <WatchIcon className="text-xl" aria-hidden />
-                From your watch
+                <Source className="text-xl" aria-hidden />
+                From {source}
               </p>
             ) : (
               <button type="button" onClick={onFollow} className="press flex min-h-12 items-center gap-2 rounded-full text-soft underline decoration-edge underline-offset-4">
-                <WatchIcon className="text-xl" aria-hidden />
-                Use {formatAmount(q, seen)} from your watch
+                <Source className="text-xl" aria-hidden />
+                Use {formatAmount(q, counted)} from {source}
               </button>
             )}
           </div>

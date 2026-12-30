@@ -8,16 +8,19 @@ import {
   type Day,
   type DayStatus,
 } from './day';
+import { eatenByDay, withMeals, type Eaten } from './meals';
 import { scoreDay, withWatch, type DayResult } from './score';
-import type { CheckIn, HealthDay, Targets } from './types';
+import type { CheckIn, HealthDay, Meal, Targets } from './types';
 
 /** Everything the screens need about the past, worked out once from the raw rows. */
 export interface History {
-  /** Oldest first, with watch numbers already applied. */
+  /** Oldest first, with the watch and the meals already applied. */
   checkIns: CheckIn[];
   byDay: Map<Day, CheckIn>;
   results: Map<Day, DayResult>;
   health: Map<Day, HealthDay>;
+  /** What the meals of a day add up to. */
+  eaten: Map<Day, Eaten>;
   /** The day the person joined. Earlier days are never "missed". */
   firstDay: Day;
   /** The goals in force now. */
@@ -27,12 +30,14 @@ export interface History {
 export function buildHistory(input: {
   checkIns: readonly CheckIn[];
   health: readonly HealthDay[];
+  meals?: readonly Meal[];
   firstDay: Day;
   targets: Targets;
 }): History {
   const health = new Map(input.health.map((h) => [h.day, h]));
+  const eaten = eatenByDay(input.meals ?? []);
   const checkIns = input.checkIns
-    .map((c) => withWatch(c, health.get(c.day)))
+    .map((c) => withMeals(withWatch(c, health.get(c.day)), eaten.get(c.day)))
     .toSorted((a, b) => (a.day < b.day ? -1 : 1));
   // A day is only ever scored together with its own week, so the past does not slow it down as it grows.
   const results = new Map<Day, DayResult>();
@@ -50,6 +55,7 @@ export function buildHistory(input: {
     byDay: new Map(checkIns.map((c) => [c.day, c])),
     results,
     health,
+    eaten,
     firstDay: input.firstDay,
     targets: input.targets,
   };

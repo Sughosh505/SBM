@@ -51,6 +51,9 @@ One question per screen, in this order. The words and the answers are the ones i
 
 - Everyone sets these goals during the first setup, starting from the ones above.
 - Steps and sleep are filled in when the watch has sent them, and can be changed by hand.
+- Questions 7 to 12 are filled in with what was added in Meals that day, and can be changed by hand. An answer
+  that came from the meals keeps following them, so a dinner added after the check-in still counts. An answer set
+  by hand stays, until the person hands it back to the meals.
 - Food questions link to the matching page of the food guide.
 - A half-finished check-in is kept on the phone and picked up again.
 - If there is no internet the check-in is kept on the phone and sent later.
@@ -97,7 +100,12 @@ for each pillar with today's number and its last seven days (yesterday never sta
 steps go up while someone walks), the check-in button with when it closes or opens, the week
 with arrows and swiping to earlier weeks, each day's status (tap for that day's answers), the four
 daily goals, weekly effort for sleep, steps, exercise and food, and update weight. Pulling down
-refreshes. A bar at the bottom leads to Home, Food, Stats and Profile.
+refreshes. A bar at the bottom leads to Home, Meals, Food, Stats and Profile.
+
+**Meals.** Breakfast, lunch, dinner and up to 12 meals of one's own with a name, each added after it was
+eaten, in half servings of protein, fiber, starch, fun foods and milk or curd. They add up by themselves next
+to the goals. Water is one count for the whole day, in glasses of 250 ml. Meals can be added, changed and taken
+away for today, and for yesterday until its check-in closes at 18:00.
 
 **Food guide.** Fiber, protein, starch, milk or curd, fun foods, water, other drinks, and a sample
 day that adds up exactly to the default goals.
@@ -178,7 +186,8 @@ A check-in reminder is cancelled as soon as that check-in is saved.
 |---|---|---|
 | `profiles` | person | name, height, start and goal weight, reminders |
 | `targets` | person | the goals |
-| `checkins` | person and day | answers, where steps and sleep came from, goals that day |
+| `checkins` | person and day | answers, where steps and sleep came from, which answers follow the meals, goals that day |
+| `meals` | person, day and meal | servings of each food. The water of the day is a row of its own |
 | `health_days` | person and day | steps and sleep read from the watch |
 | `weights` | person and day | kilograms |
 

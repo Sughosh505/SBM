@@ -7,11 +7,13 @@ import { phone } from './phone';
 import {
   fromCheckIn,
   fromHealth,
+  fromMeal,
   fromProfile,
   fromTargets,
   fromWeight,
   toCheckIn,
   toHealth,
+  toMeal,
   toProfile,
   toTargets,
   toWeight,
@@ -31,6 +33,7 @@ async function load(): Promise<Snapshot> {
     checkIns: (body.checkins as Rows).map(toCheckIn),
     health: (body.health_days as Rows).map(toHealth),
     weights: (body.weights as Rows).map(toWeight),
+    meals: (body.meals as Rows).map(toMeal),
   };
 }
 
@@ -43,6 +46,8 @@ function rowsOf(change: Change): { table: string; rows: Rows } {
       return { table: 'checkins', rows: [fromCheckIn(change.checkIn)] };
     case 'weight':
       return { table: 'weights', rows: [fromWeight(change.weight)] };
+    case 'meal':
+      return { table: 'meals', rows: [fromMeal(change.meal)] };
     case 'health':
       return { table: 'health_days', rows: change.days.map(fromHealth) };
     case 'targets':
@@ -69,7 +74,9 @@ export const badgesKey = (id: string) => `sbm.badges.${id}`;
 
 function readCache(id: string): Snapshot | undefined {
   try {
-    return JSON.parse(localStorage.getItem(cacheKey(id)) ?? 'null') ?? undefined;
+    const saved = JSON.parse(localStorage.getItem(cacheKey(id)) ?? 'null');
+    // A copy from before there were meals has none.
+    return saved ? { meals: [], ...saved } : undefined;
   } catch {
     return undefined;
   }
@@ -177,11 +184,11 @@ export function MeProvider({ person, children, loading, failed }: Props) {
     client.removeQueries({ queryKey });
   }, [client, id, outbox, queryKey]);
 
-  const { checkIns, health, targets } = data ?? {};
+  const { checkIns, health, meals, targets } = data ?? {};
   const firstDay = data?.profile.firstDay;
   const history = useMemo(
-    () => (checkIns && health && targets && firstDay ? buildHistory({ checkIns, health, targets, firstDay }) : null),
-    [checkIns, health, targets, firstDay],
+    () => (checkIns && health && targets && firstDay ? buildHistory({ checkIns, health, meals, targets, firstDay }) : null),
+    [checkIns, health, meals, targets, firstDay],
   );
   const me = useMemo<Me | null>(() => (data && history ? { ...data, history, save, refresh, forget } : null), [data, history, save, refresh, forget]);
 

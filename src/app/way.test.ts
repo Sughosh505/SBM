@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { pageWay } from './way';
 
 it('slides between tabs in the order of the bar', () => {
-  expect(pageWay('/', '/food')).toBe(1);
+  expect(pageWay('/', '/meals')).toBe(1);
+  expect(pageWay('/food', '/meals')).toBe(-1);
   expect(pageWay('/profile', '/stats')).toBe(-1);
   expect(pageWay('/stats', '/')).toBe(-1);
 });

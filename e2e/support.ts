@@ -1,9 +1,9 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
-import { fromCheckIn, fromHealth, fromWeight } from '../src/data/rows';
+import { fromCheckIn, fromHealth, fromMeal, fromWeight } from '../src/data/rows';
 import { addDays, toDay, type Day } from '../src/domain/day';
 import { someWeeks as examples } from '../src/domain/examples';
-import type { CheckIn, HealthDay, Weight } from '../src/domain/types';
+import type { CheckIn, HealthDay, Meal, Weight } from '../src/domain/types';
 import { change, newPerson, put, type Someone } from '../server/tests/local';
 
 export { change, newEmail, PASSWORD, sql } from '../server/tests/local';
@@ -27,6 +27,7 @@ export interface Seed {
   checkIns?: CheckIn[];
   health?: HealthDay[];
   weights?: Weight[];
+  meals?: Meal[];
   profile?: Record<string, unknown>;
   targets?: Record<string, unknown>;
 }
@@ -47,6 +48,7 @@ export async function makePerson(seed: Seed = {}): Promise<Someone> {
   if (seed.checkIns?.length) await put('checkins', theirs(seed.checkIns.map(fromCheckIn)));
   if (seed.health?.length) await put('health_days', theirs(seed.health.map(fromHealth)));
   if (seed.weights?.length) await put('weights', theirs(seed.weights.map(fromWeight)));
+  if (seed.meals?.length) await put('meals', theirs(seed.meals.map(fromMeal)));
   return who;
 }
 
