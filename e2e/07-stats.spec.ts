@@ -233,6 +233,8 @@ test('the bars move into the next week, and grow only once', async ({ page }) =>
   await expect(page.getByText(weekRange(on(-7)))).toBeVisible();
 
   await link(page, 'Food').click();
+  // Two taps faster than a page never leave Stats, which then keeps its week.
+  await expect(page.getByRole('heading', { level: 1, name: 'Stats' })).toHaveCount(0);
   await link(page, 'Stats').click();
   await button(page, 'Earlier week').click();
   // Seen before, so it is there without being reached again.
